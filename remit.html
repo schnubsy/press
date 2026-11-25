@@ -711,6 +711,11 @@ background:var(--brass-faint);color:var(--brass);font:600 13px/1 var(--sans);cur
 .receipt .rchead .rstate.warn{color:var(--asked);white-space:normal;text-align:right}
 .receipt .rfoot .rstate.warn{color:var(--asked);white-space:normal;text-align:right;flex:1 1 100%}
 .receipt .rstate.muted{font:500 13px/1.4 var(--sans);color:var(--faint);padding:6px 0}
+.receipt .rfoot{column-gap:8px}
+.ynabpill.ynabignore{min-width:44px;background:transparent;color:var(--muted);border-color:var(--brass-faint)}
+.srow > .ynabpill.ynabignore{justify-self:end}
+.ynabok.muted{color:var(--faint);font-weight:500}
+.receipt .rchead .rstate.muted{padding:0;line-height:1.2}
 @media(max-width:374px){.receipt.srow{column-gap:8px}}
 .srow.credit .nm b{color:var(--brass)}
 .logsheet .f2.forrow{flex-direction:column;align-items:stretch;gap:2px}
@@ -1666,6 +1671,36 @@ nb.usd_split = (U != null && A > 0) ? usdSplitOf(part, cat, U, A) : null;
 nb.edited = true;
 return nb;
 }
+var LINE_KEYS = ['recurring', 'extras', 'kid_card', 'tuition', 'dad', 'sent_ahead', 'untagged'];
+function partKey(it) { return it.bucket === 'recurring' ? 'recurring' : (it.bucket === 'extras' || it.bucket === 'custom') ? 'extras' : (TAGS.indexOf(it.tag) === -1 ? 'untagged' : it.tag); }
+function resplitLog(model, t) {
+var b = t && t.breakdown;
+if (!b || b.kind !== 'log' || !b.parts || !model || !model.recurring) return b;
+var c = b.currency || t.currency;
+var rows = [].concat(model.recurring.rows, model.extras.rows, model.mine.rows, [].concat.apply([], (model.custom || []).map(function (x) { return x.rows; })))
+.filter(function (it) { return it && alive(it) && it.currency === c; });
+var ids = Array.isArray(b.split) ? b.split : (b.scope === 'all' || b.all) ? null : (Array.isArray(b.lines) ? b.lines : null);
+var at = t.created_at ? Date.parse(t.created_at) : NaN;
+var pick = ids ? rows.filter(function (it) { return ids.indexOf(it.id) !== -1; })
+: rows.filter(function (it) { return !(isFinite(at) && it.created_at && Date.parse(it.created_at) > at); });
+var w = {}; LINE_KEYS.forEach(function (k) { w[k] = 0; });
+pick.forEach(function (it) { w[partKey(it)] += cents(it.amount || 0); });
+var base = LINE_KEYS.reduce(function (a, k) { return a + w[k]; }, 0);
+if (!base) return b;
+var part = {}; PART_KEYS.forEach(function (k) { part[k] = cents(b.parts[k] || 0); });
+var oldLine = LINE_KEYS.reduce(function (a, k) { return a + part[k]; }, 0);
+var scaled = splitCents(oldLine, LINE_KEYS.map(function (k) { return w[k]; }), base);
+if (LINE_KEYS.every(function (k, i) { return scaled[i] === part[k]; })) return b;
+LINE_KEYS.forEach(function (k, i) { part[k] = scaled[i]; });
+var A = cents(b.arrived), U = c === 'USD' ? A : (b.usd == null || b.usd === '' ? null : cents(b.usd));
+var cat = { living: part.recurring + part.extras + part.kid_card + part.sent_ahead + part.untagged + part.adjust + part.extra + part.credit, tuition: part.tuition, dad: part.dad };
+var nb = JSON.parse(JSON.stringify(b));
+nb.parts = {}; PART_KEYS.forEach(function (k) { nb.parts[k] = fromCents(part[k]); });
+nb.cur = { living: fromCents(cat.living), tuition: fromCents(cat.tuition), dad: fromCents(cat.dad) };
+nb.usd_split = (U != null && A > 0) ? usdSplitOf(part, cat, U, A) : null;
+nb.resplit = true;
+return nb;
+}
 function paymentReceipt(model, t) {
 if (!model || !model.recurring || !t || t.kind === 'sent_ahead_credit') return null;
 var c = t.currency, A = cents(t.amount_delivered || 0);
@@ -1706,7 +1741,7 @@ return (c < 0 ? '-' : '') + Math.floor(abs / 100) + '.' + String(abs % 100).padS
 }
 Remit.money = {
 TAGS: TAGS, tagLabel: tagLabel, tagGroups: tagGroups,
-logScopes: logScopes, logPlan: logPlan, replanLog: replanLog, paymentReceipt: paymentReceipt, livingSubs: livingSubs, splitCents: splitCents, sentAheadLedger: sentAheadLedger, creditSources: creditSources,
+logScopes: logScopes, logPlan: logPlan, replanLog: replanLog, resplitLog: resplitLog, paymentReceipt: paymentReceipt, livingSubs: livingSubs, splitCents: splitCents, sentAheadLedger: sentAheadLedger, creditSources: creditSources,
 copyText: copyText, sectionUnpaid: sectionUnpaid, paymentBases: paymentBases, extraFor: extraFor, extraLine: extraLine,
 SYMBOLS: SYMBOLS, symbol: symbol, cents: cents, fromCents: fromCents, fmt: fmt,
 alive: alive, isTransferLine: isTransferLine, isPaidTick: isPaidTick,
@@ -2138,6 +2173,13 @@ var r = Object.assign({ id: uid('ob'), kind: 'post', status: 'pending', attempts
 if (i === -1) ob.push(r); else ob[i] = r;
 this._emit(); return clone(r);
 };
+FixtureStore.prototype.setOutboxPayload = async function (row, payload) {
+var ob = this.state.ynab_outbox || [];
+var i = ob.findIndex((o) => o.transfer_id === row.transfer_id && (o.kind || 'post') === (row.kind || 'post'));
+if (i === -1 || (ob[i].updated_at || null) !== (row.updated_at || null)) return null;
+ob[i] = Object.assign({}, ob[i], { payload: clone(payload), updated_at: nowISO() });
+this._emit(); return clone(ob[i]);
+};
 FixtureStore.prototype.insertOutbox = async function (row) {
 var ob = this.state.ynab_outbox = this.state.ynab_outbox || [];
 if (ob.some((o) => o.transfer_id === row.transfer_id && (o.kind || 'post') === (row.kind || 'post'))) return null;
@@ -2431,6 +2473,12 @@ var q = '/remit_ynab_outbox?transfer_id=eq.' + row.transfer_id + '&kind=eq.' + (
 var have = await this._get(q.replace('?', '?select=id&'));
 var r = have.length ? await this._patch(q, row) : await this._post('/remit_ynab_outbox', Object.assign({ kind: 'post' }, row));
 this._emit(); return r && r[0];
+};
+SupabaseStore.prototype.setOutboxPayload = async function (row, payload) {
+if (!row || !row.id || !row.updated_at) return null;
+var rows = await this._patch('/remit_ynab_outbox?id=eq.' + row.id + '&updated_at=eq.' + encodeURIComponent(row.updated_at), { payload: payload });
+if (!rows || !rows.length) return null;
+this._emit(); return rows[0];
 };
 SupabaseStore.prototype.insertOutbox = async function (row) {
 var r = await fetch(this.REST + '/remit_ynab_outbox', { method: 'POST', headers: this._h({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }), body: JSON.stringify(Object.assign({ kind: 'post' }, row)) });
@@ -2835,11 +2883,11 @@ var body = (has('living') ? line('living', kid + '’s Living') + subs : '') +
 (has('tuition') ? line('tuition', kid + '’s Tuition') : '') +
 (has('dad') ? line('dad', 'Dad') : '');
 var st = !derived && Remit.ui.ynabState ? Remit.ui.ynabState(ctrl, t) : null;
-var ok = st && st.posted && inUsd ? (st.differs
+var ok = st && st.posted && inUsd ? (st.ignored ? '<span class="rstate muted" data-ynab="ignored">YNAB left as is</span>' : st.differs
 ? '<span class="rstate warn" data-ynab="differs">' + (st.splitOnly ? 'YNAB has the old split' : 'In YNAB at ' + symHTML(esc(money.fmt(st.ynabAmount, 'USD')))) + '</span>'
 : '<span class="rstate ok" data-ynab="posted">✓ matches YNAB</span>') : '';
 var tail = derived ? '' : !inUsd ? (local ? '<span class="rstate muted">Add the $ that left the bank to send it to YNAB</span>' : '')
-: !st ? '' : st.posted ? (st.differs ? (st.manual ? '<span class="rstate warn" data-ynab="manual">' + symHTML(esc(st.manual)) + '</span> ' : '') + resendBtn(t, st, 'ynabpill rstate', st.manual ? 'Check again' : 'Re-send to YNAB') : '')
+: !st ? '' : st.posted ? (st.differs ? (st.manual ? '<span class="rstate warn" data-ynab="manual">' + symHTML(esc(st.manual)) + '</span> ' : '') + resendBtn(t, st, 'ynabpill rstate', st.manual ? 'Check again' : 'Re-send to YNAB') + ignoreBtn(t, 'ynabpill rstate') : '')
 : st.sending ? '<span class="rstate muted" data-ynab="sending">Sending to YNAB…</span>'
 : st.manual ? '<span class="rstate warn" data-ynab="manual">' + symHTML(esc(st.manual)) + '</span> <button type="button" class="ynabpill rstate" data-ynabretry="' + esc(t.id) + '" aria-label="Check YNAB again">Check again</button>'
 : '<button type="button" class="ynabpill rstate" data-ynabretry="' + esc(t.id) + '" aria-label="Not in YNAB yet (' + esc(st.why) + ') — retry">Not in YNAB yet · Retry</button>';
@@ -2855,10 +2903,14 @@ var what = st.splitOnly ? 'YNAB has the old split' : 'In YNAB at ' + money.fmt(s
 return '<button type="button" class="' + cls + '"' + (label ? '' : ' data-ynab="differs"') + ' data-ynabresend="' + esc(t.id) + '" aria-label="' + esc(what + ' — re-send to YNAB') + '">' +
 (label ? esc(label) : symHTML(esc(what)) + ' · Re-send') + '</button>';
 }
+function ignoreBtn(t, cls) {
+return '<button type="button" class="' + cls + ' ynabignore" data-ynabignore="' + esc(t.id) + '" title="Leave YNAB as it is — the warning comes back if this payment changes again">Ignore</button>';
+}
 function ynabPill(ctrl, t) {
 var st = Remit.ui.ynabState ? Remit.ui.ynabState(ctrl, t) : null;
 if (!st) return '';
-if (st.posted && st.differs) return resendBtn(t, st, 'ynabpill warn');   // S4 Y4 → arc/edit-posted-payments D4
+if (st.posted && st.ignored) return '<span class="ynabok muted" data-ynab="ignored">YNAB left as is</span>';   // D2
+if (st.posted && st.differs) return resendBtn(t, st, 'ynabpill warn') + ignoreBtn(t, 'ynabpill');   // S4 Y4 → arc/edit-posted-payments D4
 if (st.posted) return '<span class="ynabok" data-ynab="posted">✓ in YNAB</span>';
 if (st.sending) return '<span class="ynabok sending" data-ynab="sending">Sending to YNAB…</span>';   // S4: another call holds it
 if (st.manual) return '<button type="button" class="ynabpill warn" data-ynab="manual" data-ynabretry="' + esc(t.id) + '" aria-label="' + esc(st.manual) + ' — check again">YNAB needs a hand edit · Check again</button>';
@@ -3014,11 +3066,12 @@ if (await confirmDel(b, secName, { q: 'Delete section “' + esc(secName) + '”
 }));
 root.querySelectorAll('.srow[data-xfer]').forEach((rowEl) => {
 var xid = rowEl.getAttribute('data-xfer');
-rowEl.addEventListener('click', (e) => { if (e.target.closest('.swacts, [data-ynabretry], [data-ynabresend]')) return; ctrl.editTransfer(xid); });
+rowEl.addEventListener('click', (e) => { if (e.target.closest('.swacts, [data-ynabretry], [data-ynabresend], [data-ynabignore]')) return; ctrl.editTransfer(xid); });
 rowEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === rowEl) { e.preventDefault(); ctrl.editTransfer(xid); } });
 });
 root.querySelectorAll('[data-ynabretry]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (Remit.ui.retryYnab) Remit.ui.retryYnab(ctrl, b.getAttribute('data-ynabretry')); }));
 root.querySelectorAll('[data-ynabresend]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (Remit.ui.resendYnab) Remit.ui.resendYnab(ctrl, b.getAttribute('data-ynabresend'), b); }));
+root.querySelectorAll('[data-ynabignore]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (Remit.ui.ignoreYnab) Remit.ui.ignoreYnab(ctrl, b.getAttribute('data-ynabignore')); }));
 var rec = root.querySelector('#recordTransfer'); if (rec) rec.addEventListener('click', () => ctrl.recordTransfer());
 var more = root.querySelector('#moreBtn');
 if (more) more.addEventListener('click', () => openMore(ctrl, more));
@@ -3331,7 +3384,26 @@ ctrl._resplitTried[tid] = true; store.callYnab('resplit', { transfer_id: tid }).
 });
 }
 ctrl.model = money.monthModel(data.period || { id: '__none' }, data.items, { transfers: data.transfers, sections: data.sections });
+resplitAfterLineChange();
 render(ctrl);
+}
+function lineSig(it) { return [it.bucket, it.section_id || '', it.tag || '', money.cents(it.amount || 0), it.currency, it.deleted_at ? 1 : 0].join('|'); }
+function resplitAfterLineChange() {
+var data = ctrl._data, period = data && data.period; if (!period || !ctrl.model) return;
+var key = ctrl.personId + ':' + ctrl.year + ':' + ctrl.month + ':' + period.id, now = {};
+(data.items || []).forEach(function (it) { if (it.period_id === period.id) now[it.id] = lineSig(it); });
+var prev = ctrl._lineSigKey === key ? ctrl._lineSigs : null;
+ctrl._lineSigKey = key; ctrl._lineSigs = now;
+if (!prev) return;
+var changed = Object.keys(now).some(function (id) { return prev[id] !== now[id]; }) || Object.keys(prev).some(function (id) { return !(id in now); });
+if (!changed) return;
+(data.transfers || []).forEach(function (t) {
+var b = t.breakdown; if (!b || b.kind !== 'log') return;
+var nb = money.resplitLog(ctrl.model, t); if (!nb || nb === b) return;
+t.breakdown = nb;
+Promise.resolve().then(function () { return store.updateTransfer(t.id, { breakdown: nb }); })
+.catch(function () { Remit.ui.toast('Could not save the new split — showing the saved state.'); ctrl._lineSigs = null; ctrl.refresh(); });
+});
 }
 var _running = null, _again = false;
 ctrl.refresh = function () {
@@ -3436,6 +3508,7 @@ Object.assign(it, fields);
 var p = _pending[id] || (_pending[id] = { fields: {}, n: 0 }); Object.assign(p.fields, fields);
 });
 ctrl.model = money.monthModel(ctrl._data.period || { id: '__none' }, items, { transfers: ctrl._data.transfers, sections: ctrl._data.sections });
+resplitAfterLineChange();   // S1: a move across sections changes what a payment split
 };
 ctrl.writeQuiet = function (ids, patch) {
 var list = [].concat(ids);
@@ -3796,7 +3869,7 @@ row.addEventListener('pointerdown', function (e) {
 if (e.button != null && e.button !== 0) return;
 if (xMoving) return;
 if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;   // the swipe is a touch gesture; desktop right-clicks
-if (e.target.closest('.swacts, [data-ynabretry], [data-ynabresend], .cpy')) return;
+if (e.target.closest('.swacts, [data-ynabretry], [data-ynabresend], [data-ynabignore], .cpy')) return;
 clear();
 st = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, mode: null, base: row.classList.contains('swiped') ? -OPEN_W : 0 };
 document.addEventListener('pointermove', onMove, true); document.addEventListener('pointerup', onUp, true);
@@ -4444,7 +4517,7 @@ saving = false;
 if (!ok) return;
 }
 saving = true;
-var breakdown = { v: 1, kind: 'log', currency: c, arrived: p.arrived, usd: p.usd, rate: p.rate, scope: p.scope, lines: p.lines,
+var breakdown = { v: 1, kind: 'log', currency: c, arrived: p.arrived, usd: p.usd, rate: p.rate, scope: p.scope, lines: p.lines, split: p.split,
 due: p.due, credit_used: 0, credit_from: [], extra: p.extra, parts: p.parts, cur: p.cur, usd_split: p.usdSplit };
 var fields = { person_id: ctrl.personId, period_year: ctrl.year, period_month: ctrl.month, currency: c, sent_on: $('#t-date').value || todayISO(),
 amount_delivered: p.arrived, amount_sent_usd: p.usd != null && c !== 'USD' ? p.usd : (c === 'USD' ? p.arrived : null),
@@ -4578,6 +4651,8 @@ function planned(t) {
 var b = t.breakdown || {}, u = b.usd_split || {}, c = function (n) { return Math.round(Number(n || 0) * 100); };
 return { amount: -c(t.amount_sent_usd != null ? t.amount_sent_usd : b.usd) * 10, lines: [c(u.living), c(u.tuition), c(u.dad)].filter(function (x) { return x; }).map(function (x) { return -x * 10; }).sort() };
 }
+function fingerprint(x) { return x ? JSON.stringify({ amount: x.amount, lines: (x.lines || []).slice().sort() }) : ''; }
+function isIgnored(ob, t) { var p = (ob && ob.payload) || {}; return !!(p.ignored && fingerprint(p.ignored) === fingerprint(planned(t))); }
 function ynabDiffers(ob, t) {
 var p = (ob && ob.payload) || {};
 if (typeof p.amount !== 'number' || !ynabBound(t)) return null;
@@ -4615,13 +4690,32 @@ var b = t.breakdown || {}, now = t.amount_sent_usd != null ? Number(t.amount_sen
 if (!(await confirmYnab(btn, Remit.ui.ynabHeld(ctrl, t), now))) return;
 return editYnab(ctrl, t);
 }
+async function ignoreYnab(ctrl, tid) {
+var t = (ctrl.model.transfers || []).find(function (x) { return x.id === tid; }), ob = (ctrl.outbox || {})[tid];
+if (!t || !ob || ob.status !== 'posted' || ob.kind === 'resplit' || sending(ob) || !ctrl.store.setOutboxPayload) return null;
+var payload = Object.assign({}, ob.payload || {}, { ignored: planned(t) });
+var r = null; try { r = await ctrl.store.setOutboxPayload(ob, payload); } catch (e) { r = null; }
+if (!r) { Remit.ui.toast('Could not ignore it — YNAB’s record changed meanwhile. Try again.'); if (ctrl.refresh) ctrl.refresh(); return null; }
+if (ctrl.refresh) await ctrl.refresh();
+Remit.ui.toast('Ignored · YNAB left as is.', { actionLabel: 'Undo', onAction: function () { unignore(ctrl, tid); } });
+return r;
+}
+async function unignore(ctrl, tid) {
+var ob = (ctrl.outbox || {})[tid]; if (!ob || !ob.payload || !ob.payload.ignored) return;
+var payload = Object.assign({}, ob.payload); delete payload.ignored;
+var r = null; try { r = await ctrl.store.setOutboxPayload(ob, payload); } catch (e) { r = null; }
+if (!r) Remit.ui.toast('Could not undo — YNAB’s record changed meanwhile.');
+if (ctrl.refresh) ctrl.refresh();
+}
 function ynabState(ctrl, t) {
 if (!ynabOn(ctrl.store) || !ynabBound(t)) return null;
 var ob = (ctrl.outbox || {})[t.id];
 if (ob && ob.status === 'posted') {
 var p = ob.payload || {};
-if (p.amount_differs && typeof p.ynab_amount === 'number') return { posted: true, differs: true, ynabAmount: Math.abs(p.ynab_amount) / 1000 };
+var ign = ob.kind !== 'resplit' && isIgnored(ob, t);   // D2: a difference Mark chose to leave — no warning, and no ✓
+if (p.amount_differs && typeof p.ynab_amount === 'number') return ign ? { posted: true, ignored: true } : { posted: true, differs: true, ynabAmount: Math.abs(p.ynab_amount) / 1000 };
 var d = ob.kind === 'resplit' ? null : ynabDiffers(ob, t);   // S1 (D4): Remit was edited since YNAB got it
+if (d && ign) return { posted: true, ignored: true };
 if (d) return { posted: true, differs: true, ynabAmount: d.ynabAmount, splitOnly: d.splitOnly, manual: p.manual && p.manual.text ? p.manual.text : null };
 return { posted: true };
 }
@@ -4710,7 +4804,9 @@ return rm.how === 'unlinked' ? post(ctrl, t, false, { use: rm.id }) : post(ctrl,
 Remit.ui.confirmYnab = confirmYnab;
 Remit.ui.chooseYnab = chooseYnab;
 Remit.ui.resendYnab = resendYnab;
-Remit.ui.ynabDiffers = function (ctrl, t) { var ob = (ctrl.outbox || {})[t && t.id]; return ob && ob.status === 'posted' && ob.kind !== 'resplit' ? ynabDiffers(ob, t) : null; };
+Remit.ui.ynabDiffers = function (ctrl, t) { var ob = (ctrl.outbox || {})[t && t.id]; return ob && ob.status === 'posted' && ob.kind !== 'resplit' && !isIgnored(ob, t) ? ynabDiffers(ob, t) : null; };
+Remit.ui.ignoreYnab = ignoreYnab;
+Remit.ui._ynabFingerprint = function (t) { return fingerprint(planned(t)); };
 Remit.ui.ynabHeld = function (ctrl, t) { var ob = (ctrl.outbox || {})[t && t.id], p = (ob && ob.payload) || {}; return typeof p.amount === 'number' ? Math.abs(p.amount) / 1000 : (t && t.amount_sent_usd != null ? Number(t.amount_sent_usd) : null); };
 Remit.ui.ynabLock = ynabLock;
 Remit.ui.ynabOn = ynabOn;
@@ -4745,8 +4841,10 @@ function build(data) {
 data = data || {};
 var people = data.people || [], periods = data.periods || [], allItems = data.items || [];
 var transfers = data.transfers || [], commitments = data.commitments || [], rates = data.rates || [];
-var items = allItems.filter(function (it) { return !it.deleted_at; });
+var settledKey = {}; transfers.forEach(function (t) { settledKey[t.person_id + ':' + t.period_year + ':' + t.period_month] = true; });
+periods = periods.filter(function (pr) { return settledKey[pr.person_id + ':' + pr.year + ':' + pr.month]; });
 var periodById = {}; periods.forEach(function (pr) { periodById[pr.id] = pr; });
+var items = allItems.filter(function (it) { return !it.deleted_at && periodById[it.period_id]; });
 var personById = {}; people.forEach(function (p) { personById[p.id] = p; });
 var byPeriod = {}; items.forEach(function (it) { (byPeriod[it.period_id] = byPeriod[it.period_id] || []).push(it); });
 var ordered = periods.slice().sort(function (a, b) { return (b.year * 12 + b.month) - (a.year * 12 + a.month); });
@@ -4834,7 +4932,7 @@ var TABS = [
 ];
 function flagPill() { return '<span class="flagpill" title="This month carries a source-note discrepancy">⚑ flagged</span>'; }
 function monthlyHTML(model) {
-if (!model.months.length) return emptyHTML('No months imported yet.');
+if (!model.months.length) return emptyHTML('No paid months yet — a month shows here once a payment is recorded for it.');
 var out = model.monthlyByPerson.map(function (grp) {
 var rows = grp.months.map(function (m) {
 var notes = m.flagged ? '<div class="rnotes">' + m.notes.map(function (n) {
@@ -4847,7 +4945,7 @@ return '<div class="rmonth' + (m.flagged ? ' is-flagged' : '') + '">' +
 return '<section class="rgroup"><h3>' + esc(grp.person.name) + '<span class="rgt num">' + esc(curLine(money.transferLineTotals(flatItems(grp)))) + ' total</span></h3>' + rows + '</section>';
 }).join('');
 var empties = model.emptyKids.map(function (k) {
-return '<section class="rgroup empty-group"><h3>' + esc(k.name) + '</h3><p class="rempty">No history imported — the source note held no ' + esc(k.name) + ' months, and inventing them would poison the reports.</p></section>';
+return '<section class="rgroup empty-group"><h3>' + esc(k.name) + '</h3><p class="rempty">No paid months yet — ' + esc(k.name) + '’s months show here once a payment is recorded for them.</p></section>';
 }).join('');
 return out + empties;
 }
