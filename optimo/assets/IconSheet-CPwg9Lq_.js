@@ -1,0 +1,1 @@
+import{V as e,n as t}from"./ui-DWJC8z0D.js";import{o as n}from"./index-BAbhkkFi.js";var r=e();function i(){let e=t(e=>e.set);return(0,r.jsx)(n,{title:`Icon set`,backLabel:`Settings`,onBack:()=>e({view:`settings`}),chrome:!0})}export{i as IconSheet};
