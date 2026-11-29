@@ -142,13 +142,12 @@
       "repo": "optimo",
       "tier": "family",
       "gate": "src/family-gate.js",
-      "parent": "app-lab.html",
       "vendored": "web/src/vendor/family-gate.js",
       "release": "web/tools/release.js",
       "build": "npm --prefix web run build:press",
       "output": "web/dist/optimo.html",
       "deterministic": true,
-      "note": "App Lab prototype (optimo arc app-lab, 2026-10-14): optimo.html is the Family Wing SIGN-IN STEP only — no wing card (pages.json parent app-lab.html; the portal renders no card for a parented page), listed in App Lab via its row in app-lab/prototypes.json (upserted by optimo's release). It stays in spaces.json family so its grant key (optimo.html) and family-gate access are unchanged. The app is served at /press/app-lab/optimo/ (mirrored by optimo's web/tools/release.js into app-lab/optimo/); /press/optimo/ = a redirect tombstone. Source moved into optimo's web/ (build-press inlines the vendored family gate — deterministic, publish-checks rebuilds + compares). History: launcher card since optimo arc 2 slice 6; served from the marquee since migrate-home 2026-10-10."
+      "note": "Its own Family Wing app (optimo arc cleanup-apples-shift, 2026-11-28 — graduated out of the App Lab): optimo.html is the Family Wing card's SIGN-IN STEP (pages.json entry without a parent ⇒ the portal draws its card; wording = index.html LABELS['optimo.html']); a granted visit goes on to the app at /press/optimo/ (mirrored by optimo's web/tools/release.js into optimo/; its own Home Screen app — manifest id/scope /press/optimo/). /press/app-lab/optimo/ = a redirect tombstone (self-unregistering sw.js); its App Lab row is gone. Per user: one Family Wing login = its own optimo data (optimo docs/spec.md §5.4; grant key optimo.html unchanged). Source in optimo's web/ (build-press inlines the vendored family gate — deterministic, publish-checks rebuilds + compares). History: launcher card since optimo arc 2 slice 6; served from the marquee since migrate-home 2026-10-10; App Lab prototype 2026-10-14 → 2026-11-28."
     },
     "cardsharp.html": {
       "repo": "cardsharp",

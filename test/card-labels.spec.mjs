@@ -41,7 +41,8 @@ const WANT = {
   'pnw-loop.html':      ['Family Trip · Nov 2026', 'Pacific Northwest Loop'],   // the served page had no row here (red on press main a9dcc88; fixed in the cardsharp own-origin patch)
 };
 const personal = SPACES.personal || [], family = SPACES.family || [];
-// a pages.json entry with `parent` (optimo.html → app-lab.html, arc app-lab 2026-10-14) gets NO card on any surface
+// a pages.json entry with `parent` (e.g. a prototype → app-lab.html) gets NO card on any surface (optimo had one,
+// 2026-10-14 → 2026-11-28)
 const carded = (fs) => fs.filter((f) => !(PAGES[f] && PAGES[f].parent));
 const PUBLIC = carded(Object.keys(PAGES).filter((f) => !personal.includes(f) && !family.includes(f)));
 
@@ -124,13 +125,15 @@ test('pages.json titles stay tab titles — they never reach a card the label ma
   await expect(page.locator('body')).not.toContainText(PAGES['perth.html'].title);    // "Brandon · Australia"
 });
 
-test('family wing (signed in): optimo is listed in App Lab — no optimo card, the App Lab card is present', async ({ page, context }) => {
-  expect(PAGES['optimo.html'].parent, 'pages.json optimo.html parent').toBe('app-lab.html');
+// optimo arc cleanup-apples-shift (2026-11-28): optimo graduated out of the App Lab — its own Family Wing card
+test('family wing (signed in): optimo has its own card ("Optimo"), the App Lab card is present', async ({ page, context }) => {
+  expect(PAGES['optimo.html'].parent, 'pages.json optimo.html has no parent').toBeUndefined();
   expect(family, 'optimo.html stays in spaces.json family (its gate + grant key are unchanged)').toContain('optimo.html');
   await routes(context);
   await page.goto(base + '/?view=family');
   await expect(page.locator('.tw-card[data-file="app-lab.html"]')).toHaveCount(1);
-  await expect(page.locator('.tw-card[data-file="optimo.html"]')).toHaveCount(0);
+  await expect(page.locator('.tw-card[data-file="optimo.html"]')).toHaveCount(1);
+  await expect(page.locator('.tw-card[data-file="optimo.html"] h3')).toHaveText('Optimo');
   await expect(page.locator('.tw-card')).toHaveCount(carded(family).length);
 });
 

@@ -19,11 +19,12 @@ test('a parented family page gets no card; non-parented family pages still do', 
   assert.deepEqual(cardFiles(['x.html'], { 'x.html': { title: 'x' } }), ['x.html']);
 });
 
-test('the real registries: optimo.html has no card but keeps its family tier; App Lab is carded', () => {
-  assert.equal(pages['optimo.html'].parent, 'app-lab.html');
+// optimo arc cleanup-apples-shift (2026-11-28): optimo left the App Lab — its own Family Wing card again (no parent)
+test('the real registries: optimo.html is carded in the family wing (no parent), App Lab too', () => {
+  assert.equal(pages['optimo.html'].parent, undefined);
   assert.ok(spaces.family.includes('optimo.html'), 'optimo.html stays in spaces.json family (gate + grant key unchanged)');
   const fam = cardFiles(spaces.family, pages);
-  assert.ok(!fam.includes('optimo.html'));
+  assert.ok(fam.includes('optimo.html'));
   assert.ok(fam.includes('app-lab.html'));
   for (const f of spaces.family) if (!pages[f].parent) assert.ok(fam.includes(f), f);
 });
