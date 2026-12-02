@@ -2145,7 +2145,7 @@ if (emode === 'fail') { await this.upsertOutbox({ transfer_id: t.id, status: 'po
 if (emode === 'ambiguous') { await this.upsertOutbox({ transfer_id: t.id, status: 'ambiguous', last_error: 'ynab unavailable', payload: Object.assign({}, sent, { edit: { from: from, phase: 'deleted', old_payload: old } }) }); return { status: 503, json: { ok: false, error: 'ynab unavailable', retryable: true, ambiguous: true, status: 'ambiguous' } }; }
 return { status: 200, json: { ok: true, status: 'dry_run', dry_run: true, edit: true } };
 }
-if (mode === 'posted' && body.use) { await this.upsertOutbox({ transfer_id: t.id, status: 'posted', ynab_txn_id: body.use, last_error: null, payload: Object.assign({}, sent, { mode: 'matched', target: body.use, choice: 'use' }) }); return { status: 200, json: { ok: true, status: 'posted', transaction_id: body.use, matched: true } }; }
+if (mode === 'posted' && body.use) { await this.upsertOutbox({ transfer_id: t.id, status: 'posted', ynab_txn_id: body.use, last_error: null, payload: Object.assign({}, sent, { mode: 'matched', target: body.use, choice: 'use', verified: true }) }); return { status: 200, json: { ok: true, status: 'posted', transaction_id: body.use, matched: true } }; }
 if (mode === 'posted') {
 d.ynab_posts = (d.ynab_posts || 0) + 1;
 var pid = 'ynab-' + t.id + (d.ynab_posts > 1 ? '-p' + d.ynab_posts : '');
@@ -2883,11 +2883,13 @@ var body = (has('living') ? line('living', kid + '’s Living') + subs : '') +
 (has('tuition') ? line('tuition', kid + '’s Tuition') : '') +
 (has('dad') ? line('dad', 'Dad') : '');
 var st = !derived && Remit.ui.ynabState ? Remit.ui.ynabState(ctrl, t) : null;
-var ok = st && st.posted && inUsd ? (st.ignored ? '<span class="rstate muted" data-ynab="ignored">YNAB left as is</span>' : st.differs
+var ok = st && st.posted && inUsd ? (st.ignored ? '<span class="rstate muted" data-ynab="ignored">YNAB left as is</span>'
+: st.unverified ? '<span class="rstate warn" data-ynab="unverified">In YNAB · not checked</span>' : st.differs
 ? '<span class="rstate warn" data-ynab="differs">' + (st.splitOnly ? 'YNAB has the old split' : 'In YNAB at ' + symHTML(esc(money.fmt(st.ynabAmount, 'USD')))) + '</span>'
 : '<span class="rstate ok" data-ynab="posted">✓ matches YNAB</span>') : '';
 var tail = derived ? '' : !inUsd ? (local ? '<span class="rstate muted">Add the $ that left the bank to send it to YNAB</span>' : '')
-: !st ? '' : st.posted ? (st.differs ? (st.manual ? '<span class="rstate warn" data-ynab="manual">' + symHTML(esc(st.manual)) + '</span> ' : '') + resendBtn(t, st, 'ynabpill rstate', st.manual ? 'Check again' : 'Re-send to YNAB') + ignoreBtn(t, 'ynabpill rstate') : '')
+: !st ? '' : st.posted ? (st.unverified ? '<button type="button" class="ynabpill rstate" data-ynabretry="' + esc(t.id) + '" aria-label="In YNAB, not checked — check YNAB again">Check again</button>'
+: st.differs ? (st.manual ? '<span class="rstate warn" data-ynab="manual">' + symHTML(esc(st.manual)) + '</span> ' : '') + resendBtn(t, st, 'ynabpill rstate', st.manual ? 'Check again' : 'Re-send to YNAB') + ignoreBtn(t, 'ynabpill rstate') : '')
 : st.sending ? '<span class="rstate muted" data-ynab="sending">Sending to YNAB…</span>'
 : st.manual ? '<span class="rstate warn" data-ynab="manual">' + symHTML(esc(st.manual)) + '</span> <button type="button" class="ynabpill rstate" data-ynabretry="' + esc(t.id) + '" aria-label="Check YNAB again">Check again</button>'
 : '<button type="button" class="ynabpill rstate" data-ynabretry="' + esc(t.id) + '" aria-label="Not in YNAB yet (' + esc(st.why) + ') — retry">Not in YNAB yet · Retry</button>';
@@ -2911,6 +2913,7 @@ var st = Remit.ui.ynabState ? Remit.ui.ynabState(ctrl, t) : null;
 if (!st) return '';
 if (st.posted && st.ignored) return '<span class="ynabok muted" data-ynab="ignored">YNAB left as is</span>';   // D2
 if (st.posted && st.differs) return resendBtn(t, st, 'ynabpill warn') + ignoreBtn(t, 'ynabpill');   // S4 Y4 → arc/edit-posted-payments D4
+if (st.posted && st.unverified) return '<button type="button" class="ynabpill warn" data-ynab="unverified" data-ynabretry="' + esc(t.id) + '" aria-label="In YNAB, not checked — check again">In YNAB · not checked · Check again</button>';   // issue #37 Y3
 if (st.posted) return '<span class="ynabok" data-ynab="posted">✓ in YNAB</span>';
 if (st.sending) return '<span class="ynabok sending" data-ynab="sending">Sending to YNAB…</span>';   // S4: another call holds it
 if (st.manual) return '<button type="button" class="ynabpill warn" data-ynab="manual" data-ynabretry="' + esc(t.id) + '" aria-label="' + esc(st.manual) + ' — check again">YNAB needs a hand edit · Check again</button>';
@@ -4215,6 +4218,7 @@ var lockNote = document.createElement('p'); lockNote.className = 'ynabnote'; loc
 lockNote.textContent = lockWhy === 'posted' ? 'Re-split onto the bank’s own YNAB transaction — the amounts and date are fixed here. Change them in YNAB, or delete this payment and log it again.'
 : lockWhy === 'parents' ? 'Already in YNAB — Mark or Barbara can change its amounts and date (YNAB is theirs). The note still edits.'
 : lockWhy === 'sending' ? 'Sending to YNAB right now — the amounts and date are fixed until it finishes.'
+: lockWhy === 'manual' ? 'YNAB needs a hand edit first (see the receipt) — the amounts and date are fixed until Check again ties it out. Or delete this payment and log it again.'
 : 'This may already be in YNAB (the last send had no clear answer) — the amounts and date are fixed until a Retry settles it. Or delete this payment and log it again.';
 sheet.querySelector('.acts').before(lockNote);
 }
@@ -4622,6 +4626,7 @@ function resend(ctrl, t, ob) {
 var p = (ob && ob.payload) || {};
 if (/^matched/.test(String(p.mode || '')) && p.target) return post(ctrl, t, false, { use: p.target });
 if (ob && (ob.status === 'ambiguous' || p.edit)) return post(ctrl, t, true);
+if (ob && p.target && (/^import/.test(String(p.mode || '')) || p.mode === 'zero')) return post(ctrl, t, true);
 if (p.choice === 'fresh') return post(ctrl, t, true, { fresh: true });
 if (ob && ob.status === 'pending' && (ob.attempts || 0) > 0) return post(ctrl, t, true);
 return matchFlow(ctrl, t);
@@ -4640,8 +4645,14 @@ function sending(ob) {
 var e = String((ob && ob.last_error) || ''); if (e.indexOf(LEASE) !== 0) return false;
 var until = Date.parse(e.slice(LEASE.length)); return isFinite(until) && until > Date.now();
 }
+function waitsOnYnab(ob) {
+var p = (ob && ob.payload) || {};
+return !!ob && ob.status === 'failed' && (/needs_manual$/.test(String(p.mode || '')) || (ob.kind !== 'resplit' && !!p.target));
+}
 function ynabLock(ctrl, t) {
-var ob = (ctrl.outbox || {})[t && t.id]; if (!ob || ob.kind === 'resplit') return ob && ob.status === 'posted' ? 'posted' : null;
+var ob = (ctrl.outbox || {})[t && t.id];
+if (waitsOnYnab(ob)) return 'manual';
+if (!ob || ob.kind === 'resplit') return ob && ob.status === 'posted' ? 'posted' : null;
 if (ob.status === 'posted') return ynabOn(ctrl.store) ? null : 'parents';
 if (sending(ob)) return 'sending';
 if (ob.status === 'ambiguous') return 'ambiguous';
@@ -4717,6 +4728,7 @@ if (p.amount_differs && typeof p.ynab_amount === 'number') return ign ? { posted
 var d = ob.kind === 'resplit' ? null : ynabDiffers(ob, t);   // S1 (D4): Remit was edited since YNAB got it
 if (d && ign) return { posted: true, ignored: true };
 if (d) return { posted: true, differs: true, ynabAmount: d.ynabAmount, splitOnly: d.splitOnly, manual: p.manual && p.manual.text ? p.manual.text : null };
+if (ob.kind === 'resplit' ? p.verified !== true : p.verified === false) return { posted: true, unverified: true };
 return { posted: true };
 }
 if (sending(ob)) return { posted: false, sending: true, why: 'sending' };
