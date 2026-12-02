@@ -38,7 +38,7 @@ export const CLAUDE_PROMPT_MAX = 1500;
 export function claudeLink(c) {
   const prompt = String(c?.prompt ?? '').trim();
   if (!prompt) return '';
-  const q = encodeURIComponent(prompt.slice(0, CLAUDE_PROMPT_MAX));
+  const q = encodeURIComponent(Array.from(prompt).slice(0, CLAUDE_PROMPT_MAX).join(''));   // whole characters (review 🟡: no lone surrogate)
   const repo = String(c?.repo ?? '').trim();
   return /^[\w.-]+\/[\w.-]+$/.test(repo) ? `https://claude.ai/code/new?q=${q}&repo=${encodeURIComponent(repo)}`
     : `https://claude.ai/new?q=${q}`;
