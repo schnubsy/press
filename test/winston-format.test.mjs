@@ -43,7 +43,8 @@ test('agent-watch down alert: one red row per item with the fix and an Open link
   assert.match(h, /Your actions/i);
   assert.match(h, /The Council · Steward watch/);
   assert.match(h, /Down 24 hours — Missed the run due Mon Nov 30/);
-  assert.match(h, /\u{1F534} <b>Run &quot;Steward watch&quot; now in Claude Desktop → Code → Routines\.<\/b>/u);
+  assert.match(h, /color:#D93025;[^>]*>&#9679;<\/span> <b>Run &quot;Steward watch&quot; now in Claude Desktop → Code → Routines\.<\/b>/);   // RAG dot, never emoji
+  assert.doesNotMatch(h + msg.mail.subject, /[\u{10000}-\u{10FFFF}]/u);
   assert.match(h, /href="https:\/\/schnubsy\.github\.io\/press\/agent-health\.html"/);
   assert.doesNotMatch(h, /<\s*(style|script|img)\b/i);
 });
