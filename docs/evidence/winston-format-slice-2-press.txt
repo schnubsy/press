@@ -1,0 +1,53 @@
+arc winston-format — slice 2 (press) — 2026-12-02T16:07:44Z
+## node tests
+ok 1 - CT day keys: 03:00 UTC on Oct 13 is still Oct 12 in Chicago
+ok 2 - CT midnight handles CDT and CST
+ok 3 - last 7 complete CT days exclude today
+ok 4 - remaining days are fractional to the next CT month start
+ok 5 - projection = MTD + avg(last 7 complete days) × remaining days
+ok 6 - projection: a quiet week projects only what is already spent
+ok 7 - status mapping: server status → dot; unknown never shows green
+ok 8 - overall verdict: failed → red, late → amber, otherwise green; off rows ignored
+ok 9 - groupByApp: worst app first, off rows set aside
+ok 10 - schedule words
+ok 11 - admin session: reads press:family:v1, rejects junk
+ok 12 - watcher (quiet-alerts): a blip under 24h is stored silently, never alerted
+ok 13 - watcher (quiet-alerts): down 24h+ alerts once, then one "working again" note
+ok 14 - watcher (quiet nights): a push 22:00–07:00 America/Chicago goes out at -1; daytime unchanged; DST-safe
+ok 15 - watcher: notices its own gap only after a day
+ok 16 - GH notifier runs: a run that flagged a problem still did its job
+ok 17 - GH watcher-of-the-watcher: a watcher silent for a day (or missing) fails the job
+ok 18 - GH watcher: late/failed agents only warn (the watcher alerts after a day); STRICT fails all
+ok 19 - makeEmailImpl sends html only when the mail has it (old shape unchanged)
+ok 20 - winston-mail forwards a string html, capped at 100 000 chars
+ok 21 - migration: 5-arg press_winston_mail, old 4-arg dropped, html in payload, service_role only
+ok 22 - agent-watch down alert: one red row per item with the fix and an Open link; text unchanged
+ok 23 - agent-watch working-again: no action table, "All fine" lines, >3 collapse to one
+# tests 23
+# pass 23
+# fail 0
+## migration on a scratch PostgreSQL 16 (stubbed vault.decrypted_secrets + net.http_post recording the body)
+old 4-arg fn applied → db/20261202_press_winston_mail_html.sql applied
+calls: ('s2','b2') · ($s$s4$s$,$b$b4$b$,array['a@x.test'],null) · ('s5','b5',null,null,'<p>h</p>') · ('s6','b6',null,null,'  ')
+net.http_post bodies:
+1|{"text": "b2", "subject": "s2"}
+2|{"to": ["a@x.test"], "text": "b4", "subject": "s4"}
+3|{"html": "<p>h</p>", "text": "b5", "subject": "s5"}
+4|{"text": "b6", "subject": "s6"}
+press_winston_mail overloads: 1
+execute privilege anon|service_role: f|t
+html of 100001 chars → ERROR press_winston_mail: html over 100000 chars
+
+## Deno 2.9.6 (functions copied outside the npm package context)
+deno check agent-watch/index.ts winston-mail/index.ts → both Check, no errors
+deno info agent-watch: graph includes _shared/winston-email.mjs, NOT is-main.mjs (CLI import stays unresolved by design)
+deno run: formatAlert(down Steward watch) → "The Council · Steward watch has been down 24 hours" | html 2451 bytes
+
+## Round 2 (after merge review): migration wrapped in begin/commit, re-applied on a fresh PostgreSQL 16
+migration (in one transaction): applied
+1|s2||2
+2|Snag train · December: 4 things need you (1 merge, 3 choices)|5982|1153
+1
+f
+real renderer output (snag-train fixture, --sql) accepted by the 5-arg function: row 2 above
+dollarQuote edge cases on PostgreSQL 16 (price in $s · ends $ · a $s$ b $s1$ · tag-letter flood · lone $): all 5 round-trip = t

@@ -52,6 +52,8 @@ export function selfGapMinutes(prevWatchIso, nowMs, staleMin = WATCH_STALE_MIN) 
   return gap > staleMin ? Math.round(gap) : 0;
 }
 
+import { renderEmail } from '../_shared/winston-email.mjs';
+
 const human = (m) => (m >= 2880 ? `${Math.round(m / 1440)} days` : m >= 90 ? `${Math.round(m / 60)} hours` : `${m} min`);
 const word = (a) => (a.kind === 'fixed' ? 'is working again' : `has been down ${human(a.down_min)}`);
 
@@ -92,8 +94,23 @@ export function formatAlert(alerts, gapMin, pageUrl) {
   return {
     // Down = normal priority (0); fixed-only = quiet (-1). Nothing here is urgent enough for high priority.
     push: { title, body, url: pageUrl, url_title: 'Open Agent Monitor', priority: down.length || gapMin ? 0 : -1 },
-    mail: { subject: title, text: body + '\n\nOpen the Agent Monitor: ' + pageUrl },
+    mail: { subject: title, text: body + '\n\nOpen the Agent Monitor: ' + pageUrl, html: alertHtml(alerts, gapMin, pageUrl, title) },
   };
+}
+
+// The same alert as Winston's action-first HTML (arc winston-format, Mark 2026-12-02; council VOICE.md → "Report emails
+// to Mark"): each down item is one row (what · the fix · Open), working-again items are "All fine" lines (≤3).
+export function alertHtml(alerts, gapMin, pageUrl, title) {
+  const link = /^https?:\/\//.test(String(pageUrl || '')) ? pageUrl : undefined;
+  const actions = alerts.filter((a) => a.kind === 'down').map((a) => ({
+    what: `${a.app} · ${a.label}`, detail: `Down ${human(a.down_min)}` + (a.reason ? ` — ${a.reason}` : ''),
+    do: a.fix || 'Open the Agent Monitor and re-run it', flag: 'red', link }));
+  if (gapMin) actions.push({ what: 'Agent watcher', detail: `Silent for ${human(gapMin)} before this check`,
+    do: 'Nothing, unless this repeats', flag: 'watch', link });
+  const fixed = alerts.filter((a) => a.kind === 'fixed').map((a) => `${a.app} · ${a.label} is working again.`);
+  const fine = fixed.length > 3 ? [`${fixed.length} agents are working again.`] : fixed;
+  return renderEmail({ kicker: 'Agent Monitor', subject: title, actions, fine,
+    signoff: 'At your service,\nWinston' }).html;
 }
 
 // GitHub Actions run → a press_agent_runs row for the watcher-of-the-watcher. A run that FAILED on purpose (it
