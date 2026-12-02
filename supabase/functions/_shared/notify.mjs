@@ -169,7 +169,8 @@ export function makeEmailImpl(fetchImpl = fetch) {
   return async (endpoint, key, mail) => {
     const r = await fetchImpl(endpoint, {
       method: 'POST', redirect: 'follow', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ key, subject: mail.subject, text: mail.text }),
+      // arc winston-format: an optional mail.html (Gmail-safe) rides along; `text` stays the plain part.
+      body: JSON.stringify(mail.html ? { key, subject: mail.subject, text: mail.text, html: mail.html } : { key, subject: mail.subject, text: mail.text }),
     });
     const status = Number(r && r.status);
     if (Number.isFinite(status) && status >= 400) throw new Error('mailer HTTP ' + status);
