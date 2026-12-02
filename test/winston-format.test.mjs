@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { makeEmailImpl } from '../supabase/functions/_shared/notify.mjs';
 import { formatAlert, alertHtml } from '../supabase/functions/agent-watch/watch-core.mjs';
 
@@ -24,6 +25,7 @@ test('winston-mail forwards a string html, capped at 100 000 chars', () => {
 
 test('migration: 5-arg press_winston_mail, old 4-arg dropped, html in payload, service_role only', () => {
   const sql = read('db/20261202_press_winston_mail_html.sql');
+  assert.match(sql, /^begin;/m); assert.match(sql, /^commit;\s*$/m);
   assert.match(sql, /drop function if exists public\.press_winston_mail\(text, text, text\[\], text\[\]\);/);
   assert.match(sql, /html text default null\)/);
   assert.match(sql, /jsonb_build_object\('html', html\)/);
@@ -54,4 +56,11 @@ test('agent-watch working-again: no action table, "All fine" lines, >3 collapse 
   assert.match(one, /App · L1 is working again\./);
   const many = alertHtml([1, 2, 3, 4].map(fx), 0, 'https://x.test/p', 't');
   assert.match(many, /4 agents are working again\./);
+});
+
+// merge review 🟡8: drift guard on the press side too — the vendored renderer must equal the council source it was copied
+// from (sha256 pinned here; re-pin when council tools/winston-email.mjs changes and the file is re-vendored).
+test('vendored _shared/winston-email.mjs matches the pinned council source', () => {
+  const sha = createHash('sha256').update(read('supabase/functions/_shared/winston-email.mjs')).digest('hex');
+  assert.equal(sha, readFileSync(new URL('./fixtures/winston-email.sha256', import.meta.url), 'utf8').trim());
 });

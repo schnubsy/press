@@ -25,7 +25,8 @@ export function safeLink(u) {
   const s = String(u ?? '').trim();
   return /^https?:\/\/[^\s"'<>]+$/i.test(s) ? s : '';
 }
-const flagOf = (f) => (f == null || f === '' ? '' : FLAGS[String(f)] ?? '');
+const hasFlag = (f) => Object.hasOwn(FLAGS, String(f));
+const flagOf = (f) => (f == null || f === '' || !hasFlag(f) ? '' : FLAGS[String(f)]);
 const LETTERS = 'ABCDEFGH';
 
 export function validate(spec) {
@@ -38,7 +39,7 @@ export function validate(spec) {
   else actions.forEach((a, i) => {
     if (!String(a?.what || '').trim()) errs.push(`actions[${i}].what is required`);
     if (!String(a?.do || '').trim()) errs.push(`actions[${i}].do is required`);
-    if (a?.flag != null && a.flag !== '' && !FLAGS[String(a.flag)]) errs.push(`actions[${i}].flag must be red|watch|ok`);
+    if (a?.flag != null && a.flag !== '' && !hasFlag(a.flag)) errs.push(`actions[${i}].flag must be red|watch|ok`);
     if (a?.link && !safeLink(a.link)) errs.push(`actions[${i}].link must be an http(s) URL`);
   });
   const fine = spec.fine ?? [];
@@ -85,7 +86,7 @@ export function renderEmail(spec) {
       h.push(`<tr>${td(what)}${td(doing)}${td(go)}</tr>`);
       const ch = choices.map((c, k) => `${LETTERS[k] || k + 1}) ${c}`).join(' or ');
       const lead = String(a.do).replace(/[:.]\s*$/, '');
-      t.push(`${i + 1}. ${a.what}${a.detail ? ' — ' + a.detail.replace(/\.\s*$/, '') : ''}. ${lead}${ch ? ': ' + ch : ''}.${link ? ' ' + link : ''}`);
+      t.push(`${i + 1}. ${a.what}${a.detail ? ' — ' + String(a.detail).replace(/\.\s*$/, '') : ''}. ${lead}${ch ? ': ' + ch : ''}.${link ? ' ' + link : ''}`);
     });
     h.push(`</table>`);
   }
@@ -107,9 +108,13 @@ export function renderEmail(spec) {
 
 // A dollar-quote tag that does not occur in the text (so no escaping is ever needed).
 export function dollarQuote(s, base) {
-  let tag = base, n = 0;
-  while (String(s).includes('$' + tag + '$')) tag = base + ++n;
-  return `$${tag}$${s}$${tag}$`;
+  // the tag must not occur inside the text, and the text must not end in `$` + a non-empty prefix of the tag (it would
+  // merge with the close). Fallback tags vary their FIRST letter, so a trailing `$s…` can never block them all.
+  const t0 = String(s);
+  const clash = (t) => t0.includes('$' + t + '$') || [...Array(t.length).keys()].some((k) => t0.endsWith('$' + t.slice(0, k + 1)));
+  let tag = base;
+  for (let n = 1; clash(tag); n++) tag = 'qwxyz'[n % 5] + base + n;
+  return `$${tag}$${t0}$${tag}$`;
 }
 export function toSql(mail) {
   return `select public.press_winston_mail(${dollarQuote(mail.subject, 's')}, ${dollarQuote(mail.text, 'b')}, null, null, ${dollarQuote(mail.html, 'h')});`;

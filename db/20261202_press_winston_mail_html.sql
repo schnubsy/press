@@ -1,6 +1,7 @@
 -- 2026-12-02 — arc winston-format (Mark): Winston's emails to Mark are action-first HTML (council tools/winston-email.mjs).
 -- press_winston_mail gains an optional 5th arg `html` (Gmail-safe; `body` stays the plain part). Old 2–4-arg calls are
 -- unchanged. The 4-arg function is dropped first (a new defaulted arg would make every old call ambiguous).
+begin;   -- one transaction: no window where the function is missing or briefly executable by anon (merge review 🟡7)
 drop function if exists public.press_winston_mail(text, text, text[], text[]);
 
 create or replace function public.press_winston_mail(subject text, body text, to_addrs text[] default null,
@@ -24,3 +25,4 @@ begin
 end $$;
 revoke execute on function public.press_winston_mail(text, text, text[], text[], text) from public, anon, authenticated;
 grant  execute on function public.press_winston_mail(text, text, text[], text[], text) to service_role;
+commit;
