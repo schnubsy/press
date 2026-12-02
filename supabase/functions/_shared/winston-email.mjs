@@ -115,14 +115,17 @@ export function toSql(mail) {
   return `select public.press_winston_mail(${dollarQuote(mail.subject, 's')}, ${dollarQuote(mail.text, 'b')}, null, null, ${dollarQuote(mail.html, 'h')});`;
 }
 
-// CLI (Node only; Deno imports skip this block).
-if (typeof Deno === 'undefined' && typeof process !== 'undefined' && process.argv?.[1] &&import.meta.url === new URL('file://' + process.argv[1]).href) {
-  const { readFileSync } = await import('node:fs');
-  const [file, mode] = process.argv.slice(2);
-  if (!file) { console.error('usage: node tools/winston-email.mjs <spec.json> [--sql|--html|--text]'); process.exit(64); }
-  try {
-    const mail = renderEmail(JSON.parse(readFileSync(file, 'utf8')));
-    process.stdout.write(mode === '--sql' ? toSql(mail) + '\n' : mode === '--html' ? mail.html + '\n'
-      : mode === '--text' ? mail.text + '\n' : JSON.stringify(mail, null, 1) + '\n');
-  } catch (e) { console.error(String(e.message || e)); process.exit(1); }
+// CLI (Node only; Deno and press's vendored copy never reach it — argv[1] must name this file).
+if (typeof Deno === 'undefined' && typeof process !== 'undefined' && /winston-email\.mjs$/.test(process.argv?.[1] || '')) {
+  const { isMain } = await import('./is-main.mjs');
+  if (isMain(import.meta.url)) {
+    const { readFileSync } = await import('node:fs');
+    const [file, mode] = process.argv.slice(2);
+    if (!file) { console.error('usage: node tools/winston-email.mjs <spec.json> [--sql|--html|--text]'); process.exit(64); }
+    try {
+      const mail = renderEmail(JSON.parse(readFileSync(file, 'utf8')));
+      process.stdout.write(mode === '--sql' ? toSql(mail) + '\n' : mode === '--html' ? mail.html + '\n'
+        : mode === '--text' ? mail.text + '\n' : JSON.stringify(mail, null, 1) + '\n');
+    } catch (e) { console.error(String(e.message || e)); process.exit(1); }
+  }
 }
