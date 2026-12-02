@@ -9,8 +9,12 @@
 //   node tools/winston-email.mjs <spec.json> [--sql | --html | --text]   (default: JSON {subject, html, text})
 //   --sql prints `select public.press_winston_mail(...)` — run it with the Supabase connector on press.
 //
-// Spec: { kicker, headline?, subject?, actions: [{ what, detail?, do, choices?: [..], link?, flag?: red|watch|ok }],
-//         decide_hint?, fine?: [≤3], signoff }
+// Spec: { kicker, headline?, subject?, decide_hint?, fine?: [≤3], signoff,
+//   actions: [{ what, about?, detail?, do, flag?: red|watch|ok, link?, claude?: {prompt, repo?},
+//               choices?: [ "label" | { label, claude?: {prompt, repo?}, link? } ] }] }
+// `about` = what the app is for · `detail` = the problem in plain words. `claude` makes the row's button open Claude
+// with the prompt typed in (Mark reviews and sends) — Claude Code on `repo` when given, else a chat; `link` then
+// becomes a small "details" link. Each choice may carry its own `claude` / `link`, so Mark clicks the option itself.
 
 export const NAVY = '#1F3A5F';
 export const FINE_MAX = 3;
@@ -28,6 +32,19 @@ export function safeLink(u) {
 const hasFlag = (f) => Object.hasOwn(FLAGS, String(f));
 const flagOf = (f) => (f == null || f === '' || !hasFlag(f) ? '' : FLAGS[String(f)]);
 const LETTERS = 'ABCDEFGH';
+export const CLAUDE_PROMPT_MAX = 1500;
+
+// A link that opens Claude with `prompt` typed in (never sent for him): Claude Code on `repo`, else a new chat.
+export function claudeLink(c) {
+  const prompt = String(c?.prompt ?? '').trim();
+  if (!prompt) return '';
+  const q = encodeURIComponent(prompt.slice(0, CLAUDE_PROMPT_MAX));
+  const repo = String(c?.repo ?? '').trim();
+  return /^[\w.-]+\/[\w.-]+$/.test(repo) ? `https://claude.ai/code/new?q=${q}&repo=${encodeURIComponent(repo)}`
+    : `https://claude.ai/new?q=${q}`;
+}
+const choiceOf = (c) => (c && typeof c === 'object' ? { label: String(c.label ?? ''), href: claudeLink(c.claude) || safeLink(c.link), claude: !!claudeLink(c.claude) }
+  : { label: String(c ?? ''), href: '', claude: false });
 
 export function validate(spec) {
   const errs = [];
@@ -41,6 +58,14 @@ export function validate(spec) {
     if (!String(a?.do || '').trim()) errs.push(`actions[${i}].do is required`);
     if (a?.flag != null && a.flag !== '' && !hasFlag(a.flag)) errs.push(`actions[${i}].flag must be red|watch|ok`);
     if (a?.link && !safeLink(a.link)) errs.push(`actions[${i}].link must be an http(s) URL`);
+    if (a?.claude != null && !claudeLink(a.claude)) errs.push(`actions[${i}].claude.prompt is required`);
+    (Array.isArray(a?.choices) ? a.choices : []).forEach((c, k) => {
+      if (c && typeof c === 'object') {
+        if (!String(c.label || '').trim()) errs.push(`actions[${i}].choices[${k}].label is required`);
+        if (c.link && !safeLink(c.link)) errs.push(`actions[${i}].choices[${k}].link must be an http(s) URL`);
+        if (c.claude != null && !claudeLink(c.claude)) errs.push(`actions[${i}].choices[${k}].claude.prompt is required`);
+      }
+    });
   });
   const fine = spec.fine ?? [];
   if (!Array.isArray(fine)) errs.push('fine must be an array');
@@ -78,15 +103,30 @@ export function renderEmail(spec) {
     h.push(`<tr>${th('What it is', '38%')}${th('What you do')}${th('Go', '70px')}</tr>`);
     t.push('YOUR ACTIONS');
     actions.forEach((a, i) => {
-      const link = safeLink(a.link), flag = flagOf(a.flag), choices = Array.isArray(a.choices) ? a.choices : [];
-      const what = `<b>${esc(a.what)}</b>` + (a.detail ? `<br><span style="color:#666666;font-size:13px;">${esc(a.detail)}</span>` : '');
+      const link = safeLink(a.link), cl = claudeLink(a.claude), flag = flagOf(a.flag);
+      const choices = (Array.isArray(a.choices) ? a.choices : []).map(choiceOf);
+      const what = `<b>${esc(a.what)}</b>`
+        + (a.about ? `<br><span style="color:#666666;font-size:13px;font-style:italic;">${esc(a.about)}</span>` : '')
+        + (a.detail ? `<br><span style="color:#444444;font-size:13px;">${esc(a.detail)}</span>` : '');
       let doing = (flag ? flag + ' ' : '') + `<b>${esc(a.do)}</b>`;
-      choices.forEach((c, k) => { doing += `<br>${LETTERS[k] || k + 1} &middot; ${esc(c)}`; });
-      const go = link ? `<a href="${esc(link)}" style="color:${NAVY};"><b>Open&nbsp;&rarr;</b></a>` : '&mdash;';
+      choices.forEach((c, k) => {
+        const tag = `<b>${LETTERS[k] || k + 1}</b> &middot; ${esc(c.label)}`;
+        doing += c.href
+          ? `<br><a href="${esc(c.href)}" style="display:inline-block;margin:6px 0 0;padding:6px 10px;border:1px solid ${NAVY};border-radius:4px;color:${NAVY};text-decoration:none;font-size:13px;">${tag}&nbsp;&rarr;</a>`
+          : `<br>${tag}`;
+      });
+      const small = (href, label) => `<a href="${esc(href)}" style="color:#666666;font-size:12px;">${label}</a>`;
+      let go;
+      if (cl) go = `<a href="${esc(cl)}" style="color:${NAVY};"><b>Do&nbsp;it&nbsp;in Claude&nbsp;&rarr;</b></a>` + (link ? `<br>${small(link, 'details')}` : '');
+      else if (link && choices.some((c) => c.href)) go = small(link, 'details');
+      else if (link) go = `<a href="${esc(link)}" style="color:${NAVY};"><b>Open&nbsp;&rarr;</b></a>`;
+      else go = '&mdash;';
       h.push(`<tr>${td(what)}${td(doing)}${td(go)}</tr>`);
-      const ch = choices.map((c, k) => `${LETTERS[k] || k + 1}) ${c}`).join(' or ');
       const lead = String(a.do).replace(/[:.]\s*$/, '');
-      t.push(`${i + 1}. ${a.what}${a.detail ? ' — ' + String(a.detail).replace(/\.\s*$/, '') : ''}. ${lead}${ch ? ': ' + ch : ''}.${link ? ' ' + link : ''}`);
+      const ctx = [a.about, a.detail].filter(Boolean).map((x) => String(x).replace(/\.\s*$/, '')).join('. ');
+      t.push(`${i + 1}. ${a.what}${ctx ? ' — ' + ctx : ''}. ${lead}${choices.length ? ':' : '.'}${cl ? ' ' + cl : link && !choices.length ? ' ' + link : ''}`);
+      choices.forEach((c, k) => t.push(`   ${LETTERS[k] || k + 1}) ${c.label}${c.href ? ' ' + c.href : ''}`));
+      if (link && (cl || choices.length)) t.push(`   details: ${link}`);
     });
     h.push(`</table>`);
   }
