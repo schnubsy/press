@@ -37,3 +37,8 @@ net.http_post bodies:
 press_winston_mail overloads: 1
 execute privilege anon|service_role: f|t
 html of 100001 chars → ERROR press_winston_mail: html over 100000 chars
+
+## Deno 2.9.6 (functions copied outside the npm package context)
+deno check agent-watch/index.ts winston-mail/index.ts → both Check, no errors
+deno info agent-watch: graph includes _shared/winston-email.mjs, NOT is-main.mjs (CLI import stays unresolved by design)
+deno run: formatAlert(down Steward watch) → "The Council · Steward watch has been down 24 hours" | html 2451 bytes

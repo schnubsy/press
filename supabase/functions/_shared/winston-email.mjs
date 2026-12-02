@@ -117,7 +117,8 @@ export function toSql(mail) {
 
 // CLI (Node only; Deno and press's vendored copy never reach it — argv[1] must name this file).
 if (typeof Deno === 'undefined' && typeof process !== 'undefined' && /winston-email\.mjs$/.test(process.argv?.[1] || '')) {
-  const { isMain } = await import('./is-main.mjs');
+  const isMainPath = './is-main.mjs';   // a variable, so an Edge bundler never tries to resolve it (press has no is-main)
+  const { isMain } = await import(isMainPath);
   if (isMain(import.meta.url)) {
     const { readFileSync } = await import('node:fs');
     const [file, mode] = process.argv.slice(2);
