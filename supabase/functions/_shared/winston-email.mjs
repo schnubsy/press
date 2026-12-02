@@ -18,7 +18,11 @@
 
 export const NAVY = '#1F3A5F';
 export const FINE_MAX = 3;
-const FLAGS = { red: '\u{1F534}', watch: '\u{1F7E1}', ok: '\u{1F7E2}', '🔴': '\u{1F534}', '🟡': '\u{1F7E1}', '🟢': '\u{1F7E2}' };
+// RAG dots, not emoji (Mark, 2026-12-02): emoji are 4-byte characters and arrive as "������" through the Winston mail
+// path, so a flag is a coloured ● (U+25CF, written as an ASCII entity) and every other 4-byte character is made safe below.
+const RAG = { red: '#D93025', watch: '#F9AB00', ok: '#1E8E3E' };
+const RAG_WORD = { red: 'RED', watch: 'AMBER', ok: 'GREEN' };
+const FLAGS = { red: 'red', watch: 'watch', ok: 'ok', '🔴': 'red', '🟡': 'watch', '🟢': 'ok' };
 const FONT = 'font-family:Helvetica,Arial,sans-serif;';
 
 export function esc(s) {
@@ -30,7 +34,12 @@ export function safeLink(u) {
   return /^https?:\/\/[^\s"'<>]+$/i.test(s) ? s : '';
 }
 const hasFlag = (f) => Object.hasOwn(FLAGS, String(f));
-const flagOf = (f) => (f == null || f === '' || !hasFlag(f) ? '' : FLAGS[String(f)]);
+const flagKey = (f) => (f == null || f === '' || !hasFlag(f) ? '' : FLAGS[String(f)]);
+const flagOf = (f) => { const k = flagKey(f); return k ? `<span style="color:${RAG[k]};font-size:16px;line-height:1;">&#9679;</span>` : ''; };
+// 4-byte characters (emoji and the like) never reach the wire: HTML gets a numeric entity (ASCII), text and subject drop them.
+const ASTRAL = /[\u{10000}-\u{10FFFF}]/gu;
+export const htmlSafe = (h) => String(h).replace(ASTRAL, (c) => `&#x${c.codePointAt(0).toString(16).toUpperCase()};`);
+export const textSafe = (t) => String(t).replace(/[\u{10000}-\u{10FFFF}]\uFE0F? ?/gu, '');
 const LETTERS = 'ABCDEFGH';
 export const CLAUDE_PROMPT_MAX = 1500;
 
@@ -84,7 +93,7 @@ export function renderEmail(spec) {
   if (errs.length) throw new Error('winston-email: ' + errs.join('; '));
   const actions = spec.actions ?? [], fine = spec.fine ?? [];
   const headline = headlineOf(spec);
-  const subject = String(spec.subject || `${spec.kicker}: ${headline}`).slice(0, 200);
+  const subject = textSafe(String(spec.subject || `${spec.kicker}: ${headline}`)).trim().slice(0, 200);
   const label = (t) => `<p style="margin:0 0 8px;${FONT}font-size:13px;color:${NAVY};text-transform:uppercase;letter-spacing:0.5px;"><b>${esc(t)}</b></p>`;
   const th = (t, w) => `<td style="border-bottom:2px solid ${NAVY};padding:8px 10px;${FONT}font-size:13px;color:${NAVY};${w ? 'width:' + w + ';' : ''}"><b>${esc(t)}</b></td>`;
   const td = (inner) => `<td style="border-bottom:1px solid #E6E9EE;padding:10px;vertical-align:top;${FONT}font-size:14px;line-height:1.4;color:#222222;">${inner}</td>`;
@@ -103,7 +112,7 @@ export function renderEmail(spec) {
     h.push(`<tr>${th('What it is', '38%')}${th('What you do')}${th('Go', '70px')}</tr>`);
     t.push('YOUR ACTIONS');
     actions.forEach((a, i) => {
-      const link = safeLink(a.link), cl = claudeLink(a.claude), flag = flagOf(a.flag);
+      const link = safeLink(a.link), cl = claudeLink(a.claude), flag = flagOf(a.flag), fk = flagKey(a.flag);
       const choices = (Array.isArray(a.choices) ? a.choices : []).map(choiceOf);
       const what = `<b>${esc(a.what)}</b>`
         + (a.about ? `<br><span style="color:#666666;font-size:13px;font-style:italic;">${esc(a.about)}</span>` : '')
@@ -124,7 +133,7 @@ export function renderEmail(spec) {
       h.push(`<tr>${td(what)}${td(doing)}${td(go)}</tr>`);
       const lead = String(a.do).replace(/[:.]\s*$/, '');
       const ctx = [a.about, a.detail].filter(Boolean).map((x) => String(x).replace(/\.\s*$/, '')).join('. ');
-      t.push(`${i + 1}. ${a.what}${ctx ? ' — ' + ctx : ''}. ${lead}${choices.length ? ':' : '.'}${cl ? ' ' + cl : link && !choices.length ? ' ' + link : ''}`);
+      t.push(`${i + 1}. ${fk ? RAG_WORD[fk] + ' · ' : ''}${a.what}${ctx ? ' — ' + ctx : ''}. ${lead}${choices.length ? ':' : '.'}${cl ? ' ' + cl : link && !choices.length ? ' ' + link : ''}`);
       choices.forEach((c, k) => t.push(`   ${LETTERS[k] || k + 1}) ${c.label}${c.href ? ' ' + c.href : ''}`));
       if (link && (cl || choices.length)) t.push(`   details: ${link}`);
     });
@@ -143,7 +152,7 @@ export function renderEmail(spec) {
   h.push(`<p style="margin:16px 0 0;${FONT}font-size:14px;line-height:1.5;color:#222222;">${sign}</p>`);
   h.push(`</td></tr></table></td></tr></table></body></html>`);
   t.push('', String(spec.signoff));
-  return { subject, html: h.join('\n'), text: t.join('\n') };
+  return { subject, html: htmlSafe(h.join('\n')), text: textSafe(t.join('\n')) };
 }
 
 // A dollar-quote tag that does not occur in the text (so no escaping is ever needed).
