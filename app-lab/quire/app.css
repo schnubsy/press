@@ -99,6 +99,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .signin{max-width:380px;margin:12vh auto 0;padding:28px;background:var(--contents);border:1px solid var(--rule);border-radius:var(--r)}
 .signin h1{font-family:var(--serif);font-weight:600;font-size:28px;margin:0 0 6px}
 .signin input{width:100%;font-size:16px;margin:10px 0}
+/* in-app re-sign-in (Issue #9 Y6): the sign-in card over the open library */
+.reauth{position:absolute;left:50%;top:72px;transform:translateX(-50%);width:420px;max-width:calc(100% - 32px);z-index:6}
+.reauth .signin{margin:0;max-width:none;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.signin .btn.link{margin-left:8px}
 .mode-note{color:var(--faded);font-size:11.5px}
 /* narrow (≤760px): galley.css stacks panes; the app shows one pane at a time with a back control */
 .back{display:none}
@@ -176,7 +180,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .draft .cw-text .m-mk{color:var(--faded)}
 .draft .cw-text .m-strong{font-weight:700}
 .draft .cw-text .m-quote{padding-left:12px!important}
-.draft .partial{color:var(--faded);font-family:var(--sans);font-size:11.5px;line-height:1.4;margin:6px 0 0}
+/* notes under the draft sit ON the 28px galley grid (design P1 3): one rule line each, no off-grid margin */
+.draft .partial{color:var(--faded);font-family:var(--sans);font-size:11.5px;line-height:28px;margin:0}
 .draft .err{font-family:var(--sans);font-size:12.5px;line-height:1.5;color:var(--ink);background:var(--paper);padding:12px 14px;border:1px solid var(--rule);border-radius:var(--r)}
 .draft .err b{color:var(--proof);font-weight:500;display:block;margin-bottom:4px}
 .draft .err div{margin-top:6px}
@@ -214,8 +219,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .cw-diff .marks{font-family:var(--sans);font-size:12px;line-height:1;white-space:nowrap;display:inline-flex;gap:4px;margin:0 4px 0 6px;vertical-align:3px}
 .cw-diff .marks button{width:22px;height:22px;min-width:20px;min-height:20px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);cursor:pointer;font-size:12px}
 .cw-diff .marks .y{color:var(--accent)}.cw-diff .marks .n{color:var(--proof)}
-.cw-card .sbar{font-family:var(--sans);font-size:11.5px;color:var(--faded);display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;border-top:1px solid var(--rule);padding-top:6px}
-.cw-card .sbar b{color:var(--ink);font-weight:500}.cw-card .sbar .sep{color:var(--faded)}
+/* the Sharpen bar wraps without a dangling "·" (design P1 9): each item carries its separator BEFORE it, and the
+   inner row is pulled 14px left under an overflow clip — so the separator of every line's first item is cut away */
+.cw-card .sbar{font-family:var(--sans);font-size:11.5px;color:var(--faded);border-top:1px solid var(--rule);padding-top:6px;overflow:hidden}
+.cw-card .sbar-in{display:flex;flex-wrap:wrap;row-gap:2px;align-items:center;margin-left:-14px}
+.cw-card .sbar-in>*::before{content:'·';display:inline-block;width:14px;text-align:center;color:var(--faded);font-weight:400}
+.cw-card .sbar b{color:var(--ink);font-weight:500}
 .cw-card .sbar kbd{margin-left:4px}
 .cw-card .sbar .link{color:var(--faded);text-decoration:none;font-size:11.5px}
 .cw-card .sbar .link:hover{color:var(--ink)}
@@ -278,7 +287,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .ex .seg-x .btn.on{background:var(--ink);color:var(--paper)}
 .ex .pv{flex:1;min-width:0;background:var(--bench);border-left:1px solid var(--rule);padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
 .ex .page{width:100%;max-width:480px;flex:1;min-height:320px;border:1px solid var(--rule);background:#FFFEFB;color:#1B1A17}
-.ex .page.md{margin:0;overflow:auto;padding:24px 26px;font:12px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word}
+/* Markdown is a text file, not a printed page: it sits on the app's --paper, set like mock 09 (design P1 12) */
+.ex .page.md{margin:0;overflow:auto;padding:28px 30px;background:var(--paper);color:var(--ink);font-family:var(--serif);font-weight:500;font-size:13px;line-height:1.6;letter-spacing:.02em;white-space:pre-wrap;word-break:break-word}
 .ex .cap{color:var(--faded);font-size:11.5px;text-align:center}
 .ex .ft{display:flex;gap:10px;align-items:center;padding:12px 20px 16px;border-top:1px solid var(--rule);flex-wrap:wrap}
 .ex .ft .fn{display:flex;align-items:center;gap:6px;flex:1;min-width:240px}
@@ -309,7 +319,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .settings>.sbody{display:flex;flex:1;min-height:0}
 .settings .rail{width:150px;flex:0 0 auto;background:var(--bench);border-right:1px solid var(--rule);padding:12px 0;display:flex;flex-direction:column;gap:2px}
 .settings .rail .tab{border:0;border-left:3px solid transparent;border-radius:0;background:none;justify-content:flex-start;padding:6px 16px 6px 17px;color:var(--ink);width:100%;text-align:left}
-.settings .rail .tab.on{background:var(--ink);color:var(--paper);border-left-color:var(--ink)}
+/* the selected section is Galley's .row.on ink bar (mock 08, galley.css), not an ink fill (design P1 8) */
+.settings .rail .tab.on{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);border-left-color:var(--ink);font-weight:500}
+.settings .rail .tab:focus:not(:focus-visible){outline:none}
 .settings .pane{flex:1;min-width:0;padding:22px 28px 28px;overflow:auto}
 .settings .pane h1{font-family:var(--serif);font-size:24px;font-weight:600;margin:0 0 4px}
 .settings .pane .lead{color:var(--faded);margin:0 0 18px}
@@ -346,6 +358,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .settings .spend .goal{width:140px}
 .settings .spend .goal i{width:0}
 .settings .spend .over{color:var(--proof)}
+.settings .spend .srvcap{flex-basis:100%;margin:0;color:var(--faded);font-size:11.5px}
+.settings .spend .srvcap[data-state=blocked],.settings .spend .srvcap[data-state=unknown]{color:var(--proof)}
 .settings .capmsg{color:var(--faded);font-size:11.5px}.settings .capmsg.err{color:var(--proof)}
 .settings .log{width:100%}
 .settings .log th,.settings .log td{padding:6px 8px;white-space:nowrap;vertical-align:top}
@@ -401,7 +415,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .voice .src td.t{word-break:break-word}
 .voice .src tr.off td{color:var(--faded)}
 .voice .src tr.off .tt{text-decoration:line-through;text-decoration-color:var(--rule)}
-.voice .src select.kw{font-size:11.5px;padding:2px 4px;background:transparent;border-color:transparent;color:var(--accent);cursor:pointer}
+/* a genre is a value, not a link or AI text: ink, not accent (design P1 10) */
+.voice .src select.kw{font-size:11.5px;padding:2px 4px;background:transparent;border-color:transparent;color:var(--ink);cursor:pointer}
 .voice .src select.kw:hover{border-color:var(--rule)}
 .voice .src .rm{background:none;border:0;color:var(--faded);cursor:pointer;padding:0 4px;margin-left:2px;font-size:14px;line-height:1;opacity:0}
 .voice .src tr:hover .rm,.voice .src .rm:focus-visible{opacity:1}
