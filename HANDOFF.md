@@ -2,6 +2,26 @@
 
 _Last updated: 2026-11-01. family-wing-invites — one-tap Invite built on `arc/family-wing-invites` (cloud); PR open, not merged._
 
+## READ FIRST — handoff (2026-12-13 18:54 CT, sweep handoff-adopt-sweep)
+### State
+- Last merge: PR #70 arc/rag-dots (2026-12-02) — RAG dots in the agent-watch alert; before it PR #69 arc/winston-format (HTML mail). Since then only direct publish/apply commits (remit, quire, vantage, optimo). No PR open; ARC.md empty.
+- The sections below this block (Current state, Open / blockers, Exact next steps) were last rewritten 2026-11-01 and are carried as-is.
+### Exact next steps
+- [ ] Confirm agent-watch (and winston-mail, PR #69) were redeployed after PR #69/#70 — the PR bodies say "redeploy after merge"; no deploy proof is recorded in the repo.
+  must include: `ezbr_sha256` changed vs the pre-deploy value (ship-proof rule).
+- [ ] Close family-wing-invites: apply the staged council patch (deploy/targets.json row) and take the live invite proof.
+  must include: `docs/evidence/family-wing-invites-staged-council.patch`; read back `auth.users` + `last_seen_at` (`docs/evidence/family-wing-invites-staged-deploy.md`).
+- [ ] The carried list in "Exact next steps" below (1 tenant wave — shared-gate tap targets · 2 press-hygiene arc · 3 Card Scout `press_deals` grants · 4 remit access contract · 5 claude-environment `COUNCIL_DIR` · 6 council docs · 7 Elevate Ops Magic Link branding).
+### Waits on others
+- Mark: renew the `press-auth-email-sync` token before 2027-10 (see "Mark's manual steps").
+- The first family-wing invite needs Mark's Invite tap in the Access Manager.
+### Done outside GitHub
+- unknown — ask Mark
+### Decisions pending
+- none
+### Handoff-exempt merges
+- none
+
 ## Merge + publish
 Merge and publish follow the Council (`arc.md`); press facts only here (Lane A hash-verify — CLAUDE.md).
 
