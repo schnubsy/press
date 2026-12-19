@@ -1,0 +1,16 @@
+arc/rally-plan · slice 1 — rally-plan.html: gate + tabs + read-only sections (done-proof)
+Runs (this session, 2026-12-19, before the slice commit):
+- node --test test/rally-plan.test.mjs → 4 pass, 0 fail (title, one icon distinct from rally.html, non-blocking fonts,
+  one Supabase host + rally.html's key/page, code key press:rally-plan:code, never read from the URL)
+- npx playwright test test/rally-plan.spec.mjs --project=iphone-webkit (WebKit 26.6) → 11 passed (9.4s):
+  · 360 / 390 / 768 / 1280: sign in with the fake code TEST-99, every tab by tap, hash follows, no horizontal scroll,
+    every visible control ≥44px, zero console errors; header sticky
+  · every tab by hash; a remembered code skips the gate; Lock clears it
+  · team code TEST-11, unknown NOPE-1234, one-part TEST → "That code doesn't open the plan."
+  · network down → "Can't reach the plan — check signal" + Retry; Retry recovers
+  · Tonight (America/Chicago, clock fixed to the game evening): Us / Call tags, Now on the current row; another day → no Now;
+    a markup string in the plan renders as text (no <img>, no script run)
+  · Missions: Day groups, the five points shapes, Held back + j.calls text, zone filter + count, totals 5 / 170, judge notes
+  · Route + Stations: zone cards with Check Sunday, parking, bounds; two station cards (7 labelled fields) + notes
+- Screenshot: docs/evidence/rally-plan-tonight-390.png (placeholder fixture only; one 3px Now-row alignment nudge after it)
+Fixtures are placeholder text only (lorem, "Placeholder …", code TEST-99). No real plan, mission, code or row is in the repo.
