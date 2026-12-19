@@ -350,14 +350,36 @@ async function signIn(raw,quiet){
 }
 function lock(){ store.del(LKEY); S.state='gate'; S.err=''; S.G=''; S.pin=''; S.plan=null; S.missions=[]; S.cfg={}; S.calls={}; S.ticks={}; render(); }
 
+/* ---- to-do ticks: the page's only writes — one row per item (<G>.j.todo.<id>, judge sync id), so two judges never
+   overwrite each other. Optimistic; a failed save puts the tick back and says so on that row. ---- */
+let tickSeq=0;
+async function toggle(id){
+  const old=isDone(id), on=!old, tok=++tickSeq;
+  S.ticks[id]=on; S.pending[id]=tok; delete S.failed[id]; render(true);
+  try{
+    await upsert(sidJudge(),{item_id:TODO()+id,title:id,status:on?'done':'none',extras:{}});
+    if(S.pending[id]===tok) delete S.pending[id];
+  }catch(e){
+    if(S.pending[id]===tok){ delete S.pending[id]; S.ticks[id]=old; S.failed[id]=true; }
+  }
+  if(S.state==='ready'&&S.tab==='todo') render(true);
+}
+async function refreshTicks(){
+  if(S.state!=='ready') return;
+  try{ applyTicks(await getRows(sidJudge(),TODO()+'*')); if(S.state==='ready'&&S.tab==='todo') render(true); }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshTicks(); });
+window.addEventListener('focus',()=>refreshTicks());
+
 function tabFromHash(){ const h=(location.hash||'').replace(/^#/,''); return TAB_IDS.indexOf(h)>=0?h:null; }
-window.addEventListener('hashchange',()=>{ const t=tabFromHash(); if(!t) return; S.tab=t; if(S.state==='ready') render(); });
+window.addEventListener('hashchange',()=>{ const t=tabFromHash(); if(!t) return; S.tab=t; if(S.state==='ready'){ render(); if(t==='todo') refreshTicks(); } });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   const d=b.dataset;
   if(b.id==='retry'){ signIn(S.G+'-'+S.pin); }
   else if(d.act==='lock'){ lock(); }
   else if(d.zone!=null){ S.zone=d.zone; render(true); }
+  else if(d.todo!=null){ toggle(d.todo); }
 });
 
 (function boot(){

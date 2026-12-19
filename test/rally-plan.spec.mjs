@@ -231,3 +231,59 @@ test('rally-plan Route + Stations: zone cards with Check Sunday, parking, bounds
   await expect(page.locator('.panel').first().locator('dt')).toHaveText(['Day', 'Where', 'Open', 'Game', 'Score', 'Snack', 'Also']);
   await expect(page.locator('#view')).toContainText('Lorem station note');
 });
+
+test('rally-plan To-do: grouped by when, ticks from rows + plan.done, one upserted row per tick, untick writes none', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  const st = await rig(page);
+  await page.goto(base + '#todo');
+  await signIn(page);
+  await expect(page.locator('#view h2')).toHaveText(['Saturday', 'Sunday night', 'Monday']);
+  await expect(page.locator('.prog')).toContainText('2 of 4 done');                       // a2 from its row, c1 from plan.done
+  await expect(page.locator('.todo[data-todo="a2"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.todo[data-todo="c1"]')).toHaveAttribute('aria-checked', 'true');
+  expect((await page.locator('.todo').first().boundingBox()).height).toBeGreaterThanOrEqual(48);
+  await page.click('.todo[data-todo="a1"]');
+  await expect(page.locator('.todo[data-todo="a1"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.prog')).toContainText('3 of 4 done');
+  await expect.poll(() => st.posts.length).toBe(1);
+  const w = st.posts[0];
+  expect(w.url).toContain('on_conflict=page,item_id');
+  expect(w.prefer).toContain('resolution=merge-duplicates');
+  expect(w.sid).toBe('rally:TEST:j:99');
+  expect(Object.keys(w.row).sort()).toEqual(['extras', 'item_id', 'page', 'status', 'sync_id', 'title', 'updated_at']);
+  expect(w.row).toMatchObject({ page: 'rally', sync_id: 'rally:TEST:j:99', item_id: 'TEST.j.todo.a1', title: 'a1', status: 'done' });
+  await page.click('.todo[data-todo="a1"]');
+  await expect.poll(() => st.posts.length).toBe(2);
+  expect(st.posts[1].row).toMatchObject({ item_id: 'TEST.j.todo.a1', status: 'none' });
+  await expect(page.locator('.todo[data-todo="a1"]')).toHaveAttribute('aria-checked', 'false');
+  expect(st.posts.every(p => p.row.item_id.startsWith('TEST.j.todo.'))).toBe(true);    // ticks are the page's only writes
+});
+
+test('rally-plan To-do: a failed save reverts the tick and says "Couldn\'t save — tap again"; tapping again saves', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  const st = await rig(page);
+  await page.goto(base + '#todo');
+  await signIn(page);
+  st.failWrites = true;
+  await page.click('.todo[data-todo="b1"]');
+  await expect(page.locator('.todo[data-todo="b1"] .tfail')).toHaveText("Couldn't save — tap again");
+  await expect(page.locator('.todo[data-todo="b1"]')).toHaveAttribute('aria-checked', 'false');
+  await expect(page.locator('.prog')).toContainText('2 of 4 done');
+  st.failWrites = false;
+  await page.click('.todo[data-todo="b1"]');
+  await expect(page.locator('.todo[data-todo="b1"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.todo[data-todo="b1"] .tfail')).toHaveCount(0);
+  expect(st.db.get('TEST.j.todo.b1').status).toBe('done');
+});
+
+test("rally-plan To-do: the other judge's tick appears when the page comes back into view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  const st = await rig(page);
+  await page.goto(base + '#todo');
+  await signIn(page);
+  await expect(page.locator('.todo[data-todo="b1"]')).toHaveAttribute('aria-checked', 'false');
+  st.db.set('TEST.j.todo.b1', { item_id: 'TEST.j.todo.b1', sync_id: 'rally:TEST:j:99', title: 'b1', status: 'done', extras: {}, position: null });
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.locator('.todo[data-todo="b1"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.prog')).toContainText('3 of 4 done');
+});

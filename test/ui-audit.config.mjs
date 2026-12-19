@@ -175,6 +175,34 @@ async function rallyRows(page) {
   });
 }
 
+// rally-plan.html: the judges' plan — PLACEHOLDER rows only (lorem text, fake code TEST-99), keyed by x-plan-id; to-do POSTs answer 201.
+async function planRows(page) {
+  const g = 'rally:TEST', j = 'rally:TEST:j:99';
+  const plan = { title: 'Placeholder plan with a longer title', date: 'Monday placeholder', story: 'Lorem ipsum story line that runs on a little.',
+    glance: ['Lorem glance one', 'Lorem glance two that is a bit longer than the first'],
+    tonight: [{ t: '4:30 pm', what: 'Lorem arrive', us: true }, { t: '5:00 pm', what: 'Lorem start with a longer line of text', call: true }, { t: '7:00 pm', what: 'Lorem end' }],
+    calls: 'Lorem calls note.', route: { zones: [{ name: 'Zone Alpha', has: 'Lorem shops', check: 'Lorem check' }], parking: 'Lorem parking', bounds: 'Lorem bounds' },
+    stations: [{ name: 'Station One', day: '1', where: 'Lorem where', open: '5–6', game: 'Lorem game', score: 'Lorem score', snack: 'Lorem snack', also: 'Lorem also' }],
+    stationNotes: ['Lorem note'], scoring: ['Lorem score line'], rules: ['Lorem rule'], roles: 'Lorem roles.', judgeNotes: { riddles: ['Lorem riddle'], spares: 'Lorem spares' },
+    todo: [{ id: 'a1', when: 'Saturday', text: 'Lorem todo one with a longer line of placeholder text' }, { id: 'b1', when: 'Sunday night', text: 'Lorem todo two' }], done: {} };
+  const rows = [
+    [g, 'TEST.cfg', { extras: { title: 'Placeholder game', days: { '1': 'Placeholder gift one' }, zones: { AA: 'Zone Alpha', BB: 'Zone Beta with a long name', ANY: 'Anywhere' } } }],
+    [g, 'TEST.m.1_1', { title: 'Placeholder single mission with a longer title', category: '1', week: 'AA', position: 1, extras: { num: '1.1', text: 'Lorem text.', proof: 'Photo', pts: 15 } }],
+    [g, 'TEST.m.1_2', { title: 'Placeholder counter', category: '1', week: 'BB', position: 2, extras: { num: '1.2', each: 10, max: 3, bonus: 25, window: '5:30–6:00' } }],
+    [g, 'TEST.m.S1', { title: 'Placeholder held', category: 'S', week: 'ANY', position: 3, extras: { num: 'S1', locked: true, hidden: 40 } }],
+    [j, 'TEST.j.meta', { extras: {} }], [j, 'TEST.j.calls', { extras: { S1: 'Lorem held-back text.' } }], [j, 'TEST.j.plan', { extras: plan }],
+    [j, 'TEST.j.todo.a1', { status: 'done', extras: {} }],
+  ].map(([sync_id, item_id, r]) => ({ item_id, sync_id, status: null, category: null, week: null, position: null, updated_at: iso(0), ...r }));
+  await page.route('**/rest/v1/press_tasks**', (r) => {
+    if (r.request().method() !== 'GET') return r.fulfill({ status: 201, body: '' });
+    const sid = r.request().headers()['x-plan-id'];
+    const like = decodeURIComponent(new URL(r.request().url()).searchParams.get('item_id').replace(/^like\./, ''));
+    const re = new RegExp('^' + like.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows.filter((x) => x.sync_id === sid && re.test(x.item_id))) });
+  });
+  await page.addInitScript(() => { try { localStorage.setItem('press:rally-plan:code', '"TEST-99"'); } catch (e) {} });
+}
+
 export default {
   name: 'press',
   url: BASE + '/',                         // (initial) = the public lobby
@@ -235,6 +263,12 @@ export default {
     { name: 'rally-gate', view: 'rally', run: (p) => open(p, '/rally.html', {}, '#code') },
     { name: 'rally-team', view: 'rally', run: async (p) => { await rallyRows(p); await open(p, '/rally.html#TEST-11', {}, '.card'); } },
     { name: 'rally-judge', view: 'rally', run: async (p) => { await rallyRows(p); await open(p, '/rally.html#TEST-22', {}, '#jsum'); } },
+    // ── rally-plan.html (public; arc/rally-plan) — PLACEHOLDER rows only ──
+    { name: 'rally-plan-gate', view: 'rally-plan', run: (p) => open(p, '/rally-plan.html', {}, '#code') },
+    { name: 'rally-plan-tonight', view: 'rally-plan', run: async (p) => { await planRows(p); await open(p, '/rally-plan.html#tonight', {}, '.timeline'); } },
+    { name: 'rally-plan-missions', view: 'rally-plan', run: async (p) => { await planRows(p); await open(p, '/rally-plan.html#missions', {}, '.mrow'); } },
+    { name: 'rally-plan-stations', view: 'rally-plan', run: async (p) => { await planRows(p); await open(p, '/rally-plan.html#stations', {}, '.kv'); } },
+    { name: 'rally-plan-todo', view: 'rally-plan', run: async (p) => { await planRows(p); await open(p, '/rally-plan.html#todo', {}, '.todo'); } },
   ],
   probe: {
     surfaces: '#family-gate, #recoveryKit:not([hidden]), dialog[open], [aria-modal="true"]:not([hidden])',
@@ -242,6 +276,7 @@ export default {
     // press's pill links + text links are single-line controls too (the default set covers button / [role=button])
     oneLine: '.tw-back, .fg-back, .pg-back, a.back, .lnk',
     wrapOk: '.row .line',
+    hscrollOk: '.tabbar',   // rally-plan.html's section tab bar scrolls sideways by design
   },
   exceptions: [
     '.row .line (agent-health.html) — an agent row is one <button> (tap to expand), so the probe reads its status line as a '
