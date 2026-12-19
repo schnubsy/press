@@ -1,6 +1,6 @@
 # press — HANDOFF
 
-## READ FIRST — handoff (2026-12-19 08:55 CT, chat christmas-rally)
+## READ FIRST — handoff (2026-12-19 08:47 CT, chat christmas-rally)
 ### State
 - Last merge unchanged: PR #70 arc/rag-dots (2026-12-02). No PR open; ARC.md empty; origin carries `main` only (the two stale branches are gone — `git ls-remote`, 2026-12-19).
 - NEW 2026-12-19 — `rally.html` published (commit 5740509, Lane A, press-native public; blob 8514374 == live, live 200). Card "Family Game · Dec 2026 / Christmas Rally", glyph `flag`. A family rally game for 2026-12-21: a team view and a judge view behind codes. Published straight to main on Mark's "push it now"; he has not yet seen the title or icon.
