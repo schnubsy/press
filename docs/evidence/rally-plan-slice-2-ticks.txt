@@ -1,0 +1,17 @@
+arc/rally-plan · slice 2 — to-do ticks + marquee registration (done-proof)
+Runs (this session, 2026-12-19, before the slice commit):
+- node --test test/rally-plan.test.mjs → 4 pass, 0 fail
+- npx playwright test test/rally-plan.spec.mjs test/card-labels.spec.mjs --project=iphone-webkit → 21 passed (16.1s):
+  · To-do grouped Saturday / Sunday night / Monday; initial state from rows (a2) + plan.done (c1) → "2 of 4 done"; rows ≥48px
+  · tick → ONE POST seen in the mocked network log: ?on_conflict=page,item_id, Prefer resolution=merge-duplicates,
+    x-plan-id rally:TEST:j:99, row {page:'rally', sync_id:'rally:TEST:j:99', item_id:'TEST.j.todo.a1', title:'a1',
+    status:'done', extras:{}, updated_at}; untick → status 'none'; every write is a TEST.j.todo.* row
+  · write failure (500) → the tick reverts, "Couldn't save — tap again" on that row; tap again → saved
+  · another judge's tick (row changed in the fake) shows after visibilitychange
+  · card-labels (iphone-webkit): the marquee renders the new public card "Family Game · Dec 2026 / Rally Plan"
+- node tools/tenants-check.mjs → rally-plan.html T1 PASS (tier public), T9 PASS (clipboard); T10 + T11 PASS —
+  docs/evidence/rally-plan-slice-2-tenants.txt
+- node tools/inline-vault.mjs --check → in sync (index.html edit is LABELS + ICONS only)
+Registration: pages.json "Rally plan" · index.html LABELS + ICONS 'clipboard' · tenants.json (press-native, public, repo null)
+· docs/favicons.md (champagne on #0D1230, clipboard) · CLAUDE.md public list · ui-audit states rally-plan-{gate,tonight,
+missions,stations,todo} with a placeholder fixture (view 'rally-plan'; .tabbar named in hscrollOk). spaces.json untouched.

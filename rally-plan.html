@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rally plan</title>
+<meta name="page-title" content="Rally plan">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwRDEyMzAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4IDgpIHNjYWxlKDIpIiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEQzQTIiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNiA0aDJhMiAyIDAgMCAxIDIgMnYxNGEyIDIgMCAwIDEtMiAySDZhMiAyIDAgMCAxLTItMlY2YTIgMiAwIDAgMSAyLTJoMiIvPjxyZWN0IHg9IjgiIHk9IjIiIHdpZHRoPSI4IiBoZWlnaHQ9IjQiIHJ4PSIxIiByeT0iMSIvPjwvZz48L3N2Zz4=">
+<meta name="theme-color" content="#0D1230">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Work+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<meta name="robots" content="noindex">
+<style>
+/* The Midnight Programme (rally.html's look) — velvet navy, ivory, champagne. Bodoni Moda only at >=18px; everything
+   smaller is Work Sans. Fonts load non-blocking (media=print swap): text paints at once in the fallback stack. */
+:root{--bg:#0D1230;--surface:#161C40;--raise:#1D2450;--ink:#F5EFE3;--muted:#A9AEC8;--line:#333A70;
+  --gold:#E8D3A2;--ink-on-gold:#0D1230;--red:#E98A80;--green:#8FD6AE;--track:#262C5A;--outline:#3A4180;color-scheme:dark;
+  --body:"Work Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display:"Bodoni Moda",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding:0 0 calc(32px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+h1{font-family:var(--display);font-size:36px;line-height:1.06;margin:0;font-weight:500;letter-spacing:-.2px;overflow-wrap:anywhere}
+h1 em{font-style:italic;font-weight:400;color:var(--gold)}
+h2{font-family:var(--display);font-size:22px;margin:30px 0 8px;font-weight:500;line-height:1.2}
+h3{font-family:var(--display);font-size:20px;margin:0 0 6px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:6px 0}
+li::marker{color:var(--gold)}
+.muted{color:var(--muted)} .small{font-size:13px} .gold{color:var(--gold)}
+.pre{white-space:pre-line;overflow-wrap:anywhere}
+.ribbon-rule{display:block;width:44px;height:3px;background:var(--gold);margin:14px 0 0;border:0}
+/* sign-in */
+.gate{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:32px 0}
+.gate p{margin:0}
+.kick{font-size:12px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.lede{margin-top:14px;color:var(--muted)}
+.field{width:100%;min-height:58px;border:0;border-bottom:2px solid var(--gold);border-radius:0;background:transparent;
+  padding:0 2px;font-size:22px;font-weight:500;letter-spacing:3px;text-transform:uppercase}
+.field::placeholder{color:var(--muted);opacity:1;letter-spacing:3px}
+.field:focus{outline:none;border-bottom-color:var(--ink)}
+.field:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.btn{min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 18px;font-weight:600;font-size:15px}
+.btn.primary{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold)}
+.btn.block{width:100%}
+.gate .btn.primary{min-height:56px;letter-spacing:2px;text-transform:uppercase}
+.btn[disabled]{opacity:.5}
+.err{color:var(--red);min-height:22px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:44px;min-width:44px;padding:0 10px;font-size:14px}
+/* header + tab bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:calc(8px + env(safe-area-inset-top)) 16px 0;border-bottom:1px solid var(--line)}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-family:var(--display);font-size:20px;font-weight:500;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.brand em{font-style:italic;font-weight:400;color:var(--gold)}
+.tabbar{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:4px -16px 0;padding:0 16px 10px;scroll-padding:0 16px}
+.tabbar::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--outline);border-radius:2px;
+  font-size:15px;font-weight:500;color:var(--ink);text-decoration:none;white-space:nowrap}
+.tab[aria-current="page"]{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold);font-weight:600}
+/* sections */
+.view{padding-top:18px}
+.date{color:var(--gold);font-weight:600;margin-top:6px}
+.story{font-family:var(--display);font-style:italic;font-size:19px;line-height:1.4;color:var(--ink);margin:14px 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:12px 16px;margin:12px 0}
+.timeline{list-style:none;padding:0;margin:8px 0}
+.tl{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tl:last-child{border-bottom:0}
+.tl .t{flex:0 0 76px;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums lining-nums}
+.tl .what{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-line}
+.tl.now{background:var(--raise);margin:0 -16px;padding:12px 16px 12px 13px;border-left:3px solid var(--gold)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;border:1px solid var(--outline);border-radius:2px;padding:1px 7px;color:var(--muted)}
+.tag.us{color:var(--green);border-color:var(--green)}
+.tag.call{color:var(--gold);border-color:var(--gold)}
+.tag.now{color:var(--ink-on-gold);background:var(--gold);border-color:var(--gold)}
+.tag.held{color:var(--red);border-color:var(--red)}
+.totals{color:var(--muted);font-size:14px;margin:0 0 4px}
+.totals b{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 2px}
+.chip{flex:0 0 auto;min-height:44px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 14px;font-size:14px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold);font-weight:600}
+.count{font-size:13px;color:var(--muted);margin:8px 0 0}
+.day{font-family:var(--display);font-size:22px;font-weight:500;margin:30px 0 4px;line-height:1.2}
+.mrow{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:18px 0}
+.mrow.locked{border-left-style:dashed;border-left-color:var(--red)}
+.mtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.num{font-family:var(--display);font-style:italic;font-size:18px;color:var(--gold);font-variant-numeric:lining-nums}
+.pts{font-weight:600;color:var(--gold);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.mtitle{font-weight:600;font-size:16px;margin-top:2px;overflow-wrap:anywhere}
+.mtext{margin:6px 0;font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:82px 1fr;gap:6px 12px;margin:8px 0 0}
+.kv dt{color:var(--muted);font-size:13px;padding-top:2px}
+.kv dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.sub{margin:18px 0 4px}
+.empty{color:var(--muted);font-style:italic;margin:24px 0}
+/* to-do */
+.prog{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.prog b{color:var(--gold);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:4px;background:var(--track)}
+.bar i{display:block;height:100%;background:var(--gold);max-width:100%}
+.todo{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 0;border:0;border-bottom:1px solid var(--line);
+  background:transparent;text-align:left;font-size:16px}
+.todo .box{flex:0 0 26px;width:26px;height:26px;border:2px solid var(--outline);border-radius:2px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-on-gold);font-weight:700}
+.todo[aria-checked="true"] .box{background:var(--gold);border-color:var(--gold)}
+.todo[aria-checked="true"] .ttext{color:var(--muted);text-decoration:line-through}
+.todo .ttext{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-line}
+.tfail{display:block;color:var(--red);font-size:13px;margin-top:2px}
+/* offline */
+.offline{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:14px}
+</style></head>
+<body>
+<div id="app" class="wrap"></div>
+<script>
+'use strict';
+/* ---- press · Supabase (publishable key; the shared press_tasks shape, rows scoped by the x-plan-id header) ----
+   This page is a SHELL: every word of the plan loads at runtime behind a judge code. Nothing about the game lives here. */
+const SB_URL='https://eepjhpyziczrxvirczio.supabase.co';
+const SB_KEY='sb_publishable__iv3bI7xDAsOdHUlXzbVZQ_2yyFS4uX';
+const PAGE='rally';
+const REST=SB_URL+'/rest/v1/press_tasks';
+const COLS='item_id,title,status,category,week,position,extras,updated_at';
+const LKEY='press:rally-plan:code';
+const TABS=[['tonight','Tonight'],['missions','Missions'],['route','Route'],['stations','Stations'],['scoring','Scoring'],['rules','Rules'],['todo','To-do']];
+const TAB_IDS=TABS.map(t=>t[0]);
+const DAYS12=['1','2','3','4','5','6','7','8','9','10','11','12'];
+
+const $=s=>document.querySelector(s);
+const ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>ESC[c]);
+const store={
+  get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+  del(k){try{localStorage.removeItem(k);}catch(e){}}
+};
+
+const S={state:'gate',G:'',pin:'',err:'',cfg:{},missions:[],calls:{},plan:null,ticks:{},pending:{},failed:{},zone:'ALL',tab:'tonight'};
+
+/* ---- data layer (rally.html's shape) ---- */
+const sidGame=()=>'rally:'+S.G;
+const sidJudge=()=>'rally:'+S.G+':j:'+S.pin;
+function H(sid,extra){return Object.assign({'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','x-plan-id':sid},extra||{});}
+async function req(url,opt){
+  const ac=typeof AbortController==='function'?new AbortController():null;
+  const t=ac?setTimeout(()=>ac.abort(),12000):0;
+  try{ return await fetch(url,Object.assign({cache:'no-store'},opt,ac?{signal:ac.signal}:{})); }
+  finally{ clearTimeout(t); }
+}
+async function getRows(sid,like){
+  const u=REST+'?page=eq.'+PAGE+'&item_id=like.'+encodeURIComponent(like)+'&select='+COLS+'&order=position.asc.nullslast';
+  const r=await req(u,{headers:H(sid)});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+async function upsert(sid,row){
+  const body=Object.assign({page:PAGE,sync_id:sid,updated_at:new Date().toISOString()},row);
+  const r=await req(REST+'?on_conflict=page,item_id',{method:'POST',
+    headers:H(sid,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(body)});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+}
+function parseCode(v){
+  const p=String(v||'').toUpperCase().trim().split(/[\s\-]+/).filter(Boolean);
+  if(p.length<2) return null;
+  const G=p[0].replace(/[^A-Z0-9]/g,''), pin=p.slice(1).join('').replace(/[^A-Z0-9]/g,'');
+  return (G&&pin)?{G,pin}:null;
+}
+const obj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
+const arr=v=>Array.isArray(v)?v:[];
+const TODO=()=>S.G+'.j.todo.';
+
+async function loadAll(){
+  const [game,judge]=await Promise.all([getRows(sidGame(),S.G+'.*'),getRows(sidJudge(),S.G+'.j.*')]);
+  const cfg=game.find(r=>r.item_id===S.G+'.cfg');
+  S.cfg=obj(cfg&&cfg.extras);
+  S.missions=game.filter(r=>r.item_id.indexOf(S.G+'.m.')===0).map(r=>{
+    const x=obj(r.extras);
+    return {key:r.item_id.slice((S.G+'.m.').length),num:x.num==null?'':x.num,title:r.title||'',day:String(r.category==null?'':r.category),zone:r.week||'ANY',pos:Number(r.position)||0,x};
+  }).sort((a,b)=>a.pos-b.pos);
+  const calls=judge.find(r=>r.item_id===S.G+'.j.calls'); S.calls=obj(calls&&calls.extras);
+  const plan=judge.find(r=>r.item_id===S.G+'.j.plan'); S.plan=plan?obj(plan.extras):null;
+  applyTicks(judge);
+}
+function applyTicks(rows){
+  rows.forEach(r=>{
+    if(r.item_id.indexOf(TODO())!==0) return;
+    const id=r.item_id.slice(TODO().length);
+    if(S.pending[id]) return;                              // a tick still being saved here wins
+    S.ticks[id]=r.status==='done';
+  });
+}
+
+/* ---- formatting ---- */
+function zoneName(z){return obj(S.cfg.zones)[z]||z;}
+function dayLabel(d){const n=obj(S.cfg.days)[d];return n?('Day '+d+' · '+n):(d==='S'?'Stocking fillers':(d?'Day '+d:'Other'));}
+function ptsLabel(x){
+  if(x.info) return '—';
+  if(x.judged) return 'up to '+x.judged+', judged';
+  if(x.hidden) return 'hidden, up to '+x.hidden;
+  if(x.each) return x.each+' each'+(x.max?', up to '+x.max:'')+(x.bonus?' (+'+x.bonus+' all)':'');
+  return String(x.pts||0);
+}
+function ptsMax(x){
+  if(x.info) return 0;
+  if(x.judged) return Number(x.judged)||0;
+  if(x.hidden) return Number(x.hidden)||0;
+  if(x.each) return (Number(x.each)||0)*(Number(x.max)||0)+(Number(x.bonus)||0);
+  return Number(x.pts)||0;
+}
+/* Any field as TEXT: a string or number → a paragraph; an array → a list; an object → label/value lines. Never markup. */
+function block(v,cls){
+  if(v==null||v==='') return '';
+  if(Array.isArray(v)) return v.length?'<ul'+(cls?' class="'+cls+'"':'')+'>'+v.map(i=>'<li class="pre">'+(typeof i==='object'&&i?esc(Object.values(i).join(' · ')):esc(i))+'</li>').join('')+'</ul>':'';
+  if(typeof v==='object') return '<dl class="kv">'+Object.keys(v).map(k=>'<dt>'+esc(k)+'</dt><dd>'+esc(Array.isArray(v[k])?v[k].join('\n'):v[k])+'</dd>').join('')+'</dl>';
+  return '<p class="pre'+(cls?' '+cls:'')+'">'+esc(v)+'</p>';
+}
+const sec=(h,body)=>body?'<h2>'+esc(h)+'</h2>'+body:'';
+const empty=()=>'<p class="empty">Nothing in the plan for this yet.</p>';
+
+/* "Now": on the game date only, the last timeline row whose time has passed. Times read as written ("5:30 pm", "17:30",
+   "5:30" → the hour nearest the start time). */
+function minsOf(t,startH){
+  const m=String(t||'').match(/(\d{1,2})(?:[:.](\d{2}))?\s*([ap])?\.?\s*m?\b/i);
+  if(!m) return null;
+  let h=Number(m[1]); const mm=Number(m[2]||0);
+  if(h>23||mm>59) return null;
+  if(m[3]){ h=h%12; if(/p/i.test(m[3])) h+=12; }
+  else if(h<12&&Math.abs(h+12-startH)<Math.abs(h-startH)) h+=12;
+  return h*60+mm;
+}
+function nowIndex(rows){
+  const st=Date.parse(S.cfg.start||''); if(!st) return -1;
+  const sd=new Date(st), n=new Date();
+  if(sd.toDateString()!==n.toDateString()) return -1;
+  const cur=n.getHours()*60+n.getMinutes(); let idx=-1;
+  rows.forEach((r,i)=>{ const v=minsOf(r&&r.t,sd.getHours()); if(v!=null&&v<=cur) idx=i; });
+  return idx;
+}
+
+/* ---- the sections ---- */
+function viewTonight(p){
+  const tl=arr(p.tonight), ni=nowIndex(tl);
+  const head=(p.title?'<h1>'+esc(p.title)+'</h1>':'')+(p.date?'<p class="date">'+esc(p.date)+'</p>':'')+(p.story?'<p class="story pre">'+esc(p.story)+'</p>':'');
+  const glance=arr(p.glance).length?'<div class="panel">'+block(arr(p.glance))+'</div>':'';
+  const rows=tl.length?'<ol class="timeline">'+tl.map((r,i)=>{ r=obj(r);
+    const tags=(i===ni?'<span class="tag now">Now</span>':'')+(r.us?'<span class="tag us">Us</span>':'')+(r.call?'<span class="tag call">Call</span>':'');
+    return '<li class="tl'+(i===ni?' now':'')+'"><span class="t">'+esc(r.t)+'</span><div class="what">'+esc(r.what)+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></li>'; }).join('')+'</ol>':'';
+  const body=head+glance+sec('Timeline',rows)+sec('Calls',block(p.calls));
+  return body||empty();
+}
+function viewMissions(p){
+  const zones=Object.keys(obj(S.cfg.zones));
+  const all=S.missions, scoring=all.filter(m=>!m.x.info);
+  const max=all.reduce((s,m)=>s+ptsMax(m.x),0);
+  const shown=all.filter(m=>S.zone==='ALL'||m.zone===S.zone);
+  const order=DAYS12.concat(['S']);
+  const groups=[]; const by={};
+  shown.forEach(m=>{ if(!by[m.day]){by[m.day]=[];groups.push(m.day);} by[m.day].push(m); });
+  groups.sort((a,b)=>{ const ia=order.indexOf(a), ib=order.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
+  const row=m=>{ const x=m.x, locked=!!x.locked, text=locked?(S.calls[m.key]||''):(x.text||'');
+    return '<div class="mrow'+(locked?' locked':'')+'"><div class="mtop"><span class="num">'+esc(m.num)+'</span><span class="pts">'+esc(ptsLabel(x))+'</span></div>'+
+      '<div class="mtitle">'+esc(m.title)+'</div>'+(text?'<div class="mtext">'+esc(text)+'</div>':'')+
+      '<div class="meta">'+(locked?'<span class="tag held">Held back</span>':'')+'<span>'+esc(zoneName(m.zone))+'</span>'+
+      (x.proof?'<span>Proof: '+esc(x.proof)+'</span>':'')+(x.window?'<span>Open '+esc(x.window)+'</span>':'')+'</div></div>'; };
+  const list=groups.map(g=>'<h2 class="day">'+esc(dayLabel(g))+'</h2>'+by[g].map(row).join('')).join('');
+  const jn=obj(p.judgeNotes);
+  const sub=(h,b)=>b?'<h3 class="sub">'+esc(h)+'</h3>'+b:'';
+  const notes=sub('Riddle answers',block(jn.riddles))+sub('Spares',block(jn.spares));
+  if(!all.length&&!notes) return empty();
+  return '<p class="totals"><b>'+all.length+'</b> missions ('+scoring.length+' scored) · up to <b>'+max+'</b> points on offer</p>'+
+    '<div class="filters" role="group" aria-label="Filter by zone">'+['ALL'].concat(zones).map(z=>'<button class="chip" data-zone="'+esc(z)+'" aria-pressed="'+(S.zone===z)+'">'+esc(z==='ALL'?'All':zoneName(z))+'</button>').join('')+'</div>'+
+    '<p class="count">'+shown.length+' shown</p>'+(list||'<p class="empty">No missions in this zone.</p>')+
+    (notes?'<h2>Judge notes</h2>'+notes:'');
+}
+function viewRoute(p){
+  const r=obj(p.route);
+  const zones=arr(r.zones).map(z=>{ z=obj(z); return '<div class="panel"><h3>'+esc(z.name)+'</h3>'+block(z.has)+(z.check?'<dl class="kv"><dt>Check Sunday</dt><dd>'+esc(z.check)+'</dd></dl>':'')+'</div>'; }).join('');
+  const body=zones+sec('Parking',block(r.parking))+sec('Bounds',block(r.bounds));
+  return body||empty();
+}
+const ST_FIELDS=[['day','Day'],['where','Where'],['open','Open'],['game','Game'],['score','Score'],['snack','Snack'],['also','Also']];
+function viewStations(p){
+  const cards=arr(p.stations).map(s=>{ s=obj(s);
+    const kv=ST_FIELDS.filter(f=>s[f[0]]!=null&&s[f[0]]!=='').map(f=>'<dt>'+f[1]+'</dt><dd>'+esc(Array.isArray(s[f[0]])?s[f[0]].join('\n'):s[f[0]])+'</dd>').join('');
+    return '<div class="panel"><h3>'+esc(s.name)+'</h3>'+(kv?'<dl class="kv">'+kv+'</dl>':'')+'</div>'; }).join('');
+  const body=cards+sec('Station notes',block(arr(p.stationNotes)));
+  return body||empty();
+}
+function viewScoring(p){ const b=block(arr(p.scoring)); return b?'<h2>Scoring</h2>'+b:empty(); }
+function viewRules(p){
+  const rules=arr(p.rules).length?'<ol>'+arr(p.rules).map(r=>'<li class="pre">'+esc(r)+'</li>').join('')+'</ol>':'';
+  const body=sec('Rules',rules)+sec('Roles',block(p.roles));
+  return body||empty();
+}
+function isDone(id){ return Object.prototype.hasOwnProperty.call(S.ticks,id)?S.ticks[id]:!!obj(S.plan&&S.plan.done)[id]; }
+function viewTodo(p){
+  const items=arr(p.todo).map(obj).filter(t=>t.id!=null&&t.id!=='');
+  if(!items.length) return empty();
+  const groups=[]; const by={};
+  items.forEach(t=>{ const w=t.when||''; if(!by[w]){by[w]=[];groups.push(w);} by[w].push(t); });
+  const n=items.filter(t=>isDone(String(t.id))).length;
+  const row=t=>{ const id=String(t.id), on=isDone(id);
+    return '<button class="todo" role="checkbox" aria-checked="'+on+'" data-todo="'+esc(id)+'"><span class="box" aria-hidden="true">'+(on?'✓':'')+'</span>'+
+      '<span class="ttext">'+esc(t.text)+(S.failed[id]?'<span class="tfail">Couldn\'t save — tap again</span>':'')+'</span></button>'; };
+  return '<div class="prog"><span><b>'+n+'</b> of '+items.length+' done</span><span class="bar" aria-hidden="true"><i style="width:'+Math.round(100*n/items.length)+'%"></i></span></div>'+
+    groups.map(g=>(g?'<h2>'+esc(g)+'</h2>':'')+by[g].map(row).join('')).join('');
+}
+const VIEWS={tonight:viewTonight,missions:viewMissions,route:viewRoute,stations:viewStations,scoring:viewScoring,rules:viewRules,todo:viewTodo};
+
+/* ---- screens ---- */
+function renderGate(busy){
+  $('#app').innerHTML='<div class="gate"><div><p class="kick">Christmas Rally</p><h1>The <em>Plan</em></h1><span class="ribbon-rule" aria-hidden="true"></span>'+
+    '<p class="lede">For the judges. Enter your judge code.</p></div>'+
+    '<input class="field" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="WORD-1234" aria-label="Judge code">'+
+    '<button class="btn primary block" id="go"'+(busy?' disabled':'')+'>'+(busy?'Checking…':'Open the plan')+'</button>'+
+    '<div class="err" id="err" role="alert">'+esc(S.err)+'</div></div>';
+  const go=()=>signIn($('#code').value);
+  $('#go').onclick=go; $('#code').onkeydown=e=>{ if(e.key==='Enter') go(); };
+}
+function renderOffline(){
+  $('#app').innerHTML='<div class="offline"><h2 style="margin:0">Can\'t reach the plan — check signal</h2>'+
+    '<button class="btn primary block" id="retry">Retry</button><button class="linkbtn" data-act="lock">Use a different code</button></div>';
+}
+function renderPlan(keepScroll){
+  const p=S.plan||{};
+  const brand=p.title||S.cfg.title||'Rally plan';
+  $('#app').innerHTML='<header class="top"><div class="toprow"><div class="brand">'+esc(brand)+'</div><button class="linkbtn" data-act="lock">Lock</button></div>'+
+    '<nav class="tabbar" aria-label="Plan sections">'+TABS.map(t=>'<a class="tab" href="#'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+'</a>').join('')+'</nav></header>'+
+    '<main class="view" id="view" data-tab="'+S.tab+'">'+(S.plan||S.missions.length?VIEWS[S.tab](p):'<p class="empty">The plan hasn\'t been written yet.</p>')+'</main>';
+  const cur=document.querySelector('.tab[aria-current="page"]');
+  if(cur&&cur.scrollIntoView){ try{ cur.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){} }
+  if(!keepScroll) window.scrollTo(0,0);
+}
+function render(keep){ if(S.state==='ready') renderPlan(keep); else if(S.state==='offline') renderOffline(); else renderGate(S.state==='loading'); }
+
+async function signIn(raw,quiet){
+  const p=parseCode(raw);
+  if(!p){ S.err='That code doesn\'t open the plan.'; S.state='gate'; render(); return; }
+  S.G=p.G; S.pin=p.pin; S.err=''; S.state='loading'; if(!quiet) render();
+  try{
+    const j=await getRows(sidJudge(),S.G+'.j.meta');
+    if(!j.length){ store.del(LKEY); S.state='gate'; S.err='That code doesn\'t open the plan.'; render(); return; }
+    S.ticks={}; S.pending={}; S.failed={};
+    await loadAll();
+    store.set(LKEY,S.G+'-'+S.pin);
+    S.state='ready'; render();
+  }catch(e){ S.state='offline'; render(); }
+}
+function lock(){ store.del(LKEY); S.state='gate'; S.err=''; S.G=''; S.pin=''; S.plan=null; S.missions=[]; S.cfg={}; S.calls={}; S.ticks={}; render(); }
+
+/* ---- to-do ticks: the page's only writes — one row per item (<G>.j.todo.<id>, judge sync id), so two judges never
+   overwrite each other. Optimistic; a failed save puts the tick back and says so on that row. ---- */
+let tickSeq=0;
+async function toggle(id){
+  const old=isDone(id), on=!old, tok=++tickSeq;
+  S.ticks[id]=on; S.pending[id]=tok; delete S.failed[id]; render(true);
+  try{
+    await upsert(sidJudge(),{item_id:TODO()+id,title:id,status:on?'done':'none',extras:{}});
+    if(S.pending[id]===tok) delete S.pending[id];
+  }catch(e){
+    if(S.pending[id]===tok){ delete S.pending[id]; S.ticks[id]=old; S.failed[id]=true; }
+  }
+  if(S.state==='ready'&&S.tab==='todo') render(true);
+}
+async function refreshTicks(){
+  if(S.state!=='ready') return;
+  try{ applyTicks(await getRows(sidJudge(),TODO()+'*')); if(S.state==='ready'&&S.tab==='todo') render(true); }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshTicks(); });
+window.addEventListener('focus',()=>refreshTicks());
+
+function tabFromHash(){ const h=(location.hash||'').replace(/^#/,''); return TAB_IDS.indexOf(h)>=0?h:null; }
+window.addEventListener('hashchange',()=>{ const t=tabFromHash(); if(!t) return; S.tab=t; if(S.state==='ready'){ render(); if(t==='todo') refreshTicks(); } });
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const d=b.dataset;
+  if(b.id==='retry'){ signIn(S.G+'-'+S.pin); }
+  else if(d.act==='lock'){ lock(); }
+  else if(d.zone!=null){ S.zone=d.zone; render(true); }
+  else if(d.todo!=null){ toggle(d.todo); }
+});
+
+(function boot(){
+  const t=tabFromHash(); S.tab=t||'tonight';
+  if(!t){ try{ history.replaceState(null,'',location.pathname+location.search+'#'+S.tab); }catch(e){} }   // a code is never read from the URL
+  const saved=store.get(LKEY);
+  if(saved){ S.state='loading'; render(); signIn(saved,true); } else render();
+})();
+</script>
+</body></html>
