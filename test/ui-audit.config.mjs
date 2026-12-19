@@ -152,6 +152,29 @@ async function open(page, path, opts, ready) {
   await page.waitForTimeout(150);
 }
 
+// rally.html: an in-memory press_tasks answer keyed by the x-plan-id header (invented test game TEST, pins 11 / 22).
+async function rallyRows(page) {
+  const g = 'rally:TEST', t = 'rally:TEST:t:11', j = 'rally:TEST:j:22', now = Date.now(), at = (m) => new Date(now + m * 60000).toISOString();
+  const rows = [
+    [g, 'TEST.cfg', { extras: { title: 'Test game', start: at(-60), end: at(90), open: true, days: { '4': 'Four Test Birds' }, zones: { A: 'Zone A', B: 'Zone B' }, rules: ['Rule one'] } }],
+    [g, 'TEST.m.4_1', { title: 'Invented single mission with a longer title', category: '4', week: 'A', position: 1, extras: { num: '4.1', text: 'Invented text.', proof: 'Photo', pts: 10 } }],
+    [g, 'TEST.m.4_2', { title: 'Invented counter', category: '4', week: 'B', position: 2, extras: { num: '4.2', text: 'Count.', each: 2, max: 5, bonus: 3 } }],
+    [g, 'TEST.m.4_3', { title: 'Invented sealed call', category: '4', week: 'ANY', position: 3, extras: { num: '4.3', locked: true, judged: 20 } }],
+    [g, 'TEST.m.S1', { title: 'Invented judged', category: 'S', week: 'ANY', position: 4, extras: { num: 'S1', text: 'Judged.', judged: 20 } }],
+    [t, 'TEST.t.11.meta', { title: 'Team Test' }],
+    [t, 'TEST.t.11.c.4_1', { status: 'claimed', extras: { n: 1, at: at(-10), photo: true } }],
+    [j, 'TEST.j.meta', { extras: { teams: [{ pin: '11', name: 'Team Test' }] } }],
+    [j, 'TEST.j.calls', { extras: { '4_3': 'Invented call.' } }],
+  ].map(([sync_id, item_id, r]) => ({ item_id, sync_id, status: null, category: null, week: null, position: null, updated_at: at(0), ...r }));
+  await page.route('**/rest/v1/press_tasks**', (r) => {
+    if (r.request().method() !== 'GET') return r.fulfill({ status: 201, body: '' });
+    const sid = r.request().headers()['x-plan-id'];
+    const like = new URL(r.request().url()).searchParams.get('item_id').replace(/^like\./, '');
+    const re = new RegExp('^' + like.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows.filter((x) => x.sync_id === sid && re.test(x.item_id))) });
+  });
+}
+
 export default {
   name: 'press',
   url: BASE + '/',                         // (initial) = the public lobby
@@ -208,6 +231,10 @@ export default {
       await p.fill('#an', 'Barbara'); await p.fill('#ae', 'barbara.with.a.long.address@family.test'); await p.click('#addBtn');
       await p.waitForSelector('#addMsg.err:not(:empty)');
     } },
+    // ── rally.html (public; arc/rally-midnight) — INVENTED rows only, never the real game's codes or missions ──
+    { name: 'rally-gate', view: 'rally', run: (p) => open(p, '/rally.html', {}, '#code') },
+    { name: 'rally-team', view: 'rally', run: async (p) => { await rallyRows(p); await open(p, '/rally.html#TEST-11', {}, '.card'); } },
+    { name: 'rally-judge', view: 'rally', run: async (p) => { await rallyRows(p); await open(p, '/rally.html#TEST-22', {}, '#jsum'); } },
   ],
   probe: {
     surfaces: '#family-gate, #recoveryKit:not([hidden]), dialog[open], [aria-modal="true"]:not([hidden])',
