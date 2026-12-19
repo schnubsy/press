@@ -86,6 +86,7 @@ Status: done 0c78c36
   "Can't reach the plan — check signal" with Retry.
 
 === SLICE 2 — To-do ticks + marquee registration ===
+Status: done 0ae50bc
 - To-do tab: grouped by `when` in order (Saturday, Sunday night, Monday), checkbox rows (≥48px), progress "n of N";
   tick state from `<G>.j.todo.*` rows; writes as above; refetch on tab focus/visibilitychange so Barb's ticks appear.
 - Register the page on the marquee as a public-tier, press-native page exactly as rally.html is (pages.json title
