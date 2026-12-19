@@ -36,6 +36,7 @@ any commit, evidence file, screenshot or PR text. Screens behind a code are NOT 
 chat runs the private smoke test (rally-smoke.py, sandbox game) and screenshots at verify.
 
 === SLICE 1 — Midnight Programme reskin of rally.html ===
+Status: done d7096c5
 Scope: visual only. Every flow, element id, data call, poll, offline queue, scoring and judge action stays byte-for-byte
 in behaviour. Allowed JS: display-only formatting (e.g. "Day the Fourth" chapter headings from the existing Day number;
 Day "S" keeps its current label). No new requests, storage keys or ids.
