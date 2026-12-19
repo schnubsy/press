@@ -1,14 +1,24 @@
 # press — HANDOFF
 
-## READ FIRST — handoff (2026-12-13 18:54 CT, sweep handoff-adopt-sweep)
+## READ FIRST — handoff (2026-12-19 08:55 CT, chat christmas-rally)
 ### State
-- Last merge: PR #70 arc/rag-dots (2026-12-02) — RAG dots in the agent-watch alert; before it PR #69 arc/winston-format (HTML mail). Since then only direct publish/apply commits (remit, quire, vantage, optimo). No PR open; ARC.md empty.
-- The sections that stood below this block (Current state, Open / blockers, Exact next steps, Mark's manual steps — last rewritten 2026-11-01) were folded into this block on 2026-12-13.
+- Last merge unchanged: PR #70 arc/rag-dots (2026-12-02). No PR open; ARC.md empty; origin carries `main` only (the two stale branches are gone — `git ls-remote`, 2026-12-19).
+- NEW 2026-12-19 — `rally.html` published (commit 5740509, Lane A, press-native public; blob 8514374 == live, live 200). Card "Family Game · Dec 2026 / Christmas Rally", glyph `flag`. A family rally game for 2026-12-21: a team view and a judge view behind codes. Published straight to main on Mark's "push it now"; he has not yet seen the title or icon.
+- rally data: the shared `press_tasks` shape, `page='rally'`, every row scoped by `x-plan-id` (game / team / judge sync ids) — no migration, no new policy. Two games exist: `DEMO` (sandbox, open) and the real game (Mission Book locked until 2026-12-21 17:00 CT). Codes, mission text, the seed script and the smoke test live ONLY in the claude.ai Project "Christmas Rally" (`claude/rally-handbook.md`, `claude/rally-seed.py`, `claude/rally-smoke.py`) — never in this public repo.
+- rally proof: team + judge flows green in desktop Chrome at 390 px against the live DB and the live URL (claims, counters, photo, offline queue, audit, sealed scores, Joker, release, reveal). NOT yet run on a real phone or on WebKit. tenants-check: T1/T9/T10 PASS for rally; T8 FAILs until the council registry row lands.
 - family-wing-invites (PR #59 e4cea28, merged 2026-11-01): live = invited_at column + access-invite function (v1, verify_jwt false) + new Access Manager; still open = the council deploy/targets.json row (STAGED patch) and Barb's live invite proof.
 - Carried: on-demand AI functions record no runs ("No data") · optimo's cloud Playwright baseline RED (env) · flow `kayley.html` compare BLOCKED (flow out of scope) · Issues #28–#32.
 - The shared gates still carry sub-44px controls: `src/gate.js` (`.pg-back`, `.pg-btn`) and `src/family-gate.js` (`.fg-back`, `.fg-link`) are fixed on press pages by page-level overrides only; editing the modules drifts 7 tenants (T3).
 - `press_deals` anon INSERT (and TRUNCATE/REFERENCES/TRIGGER) grants: pre-existing. Steward no longer depends on them.
 ### Exact next steps
+- [ ] Rally field test — Sunday 2026-12-20 evening, Mark + Barb while scouting: two real phones on mobile data with the sandbox codes.
+  must include: a claim, a photo, an offline claim that syncs, and a judge audit, each seen on a real iPhone.
+- [ ] Rally data finalised after the scouting (a chat, data edits only — no publish): the six Day 6 characters, the Partridge clue (call 4.2), team names, and any mission or points Mark changes.
+  must include: the plan doc and `press_tasks` agreeing mission for mission (handbook → "Routine jobs").
+- [ ] Council arc — snag-registry row for `rally.html` (press tenants-check T8) + its ecosystem-catalog entry + the MANUAL Steward note.
+  must include: row `{id:"rally", name:"Christmas Rally", kind:"web", repo:"schnubsy/press", page:"rally.html", tier:"public", labels:["page:rally"], release:null}`; T8 PASS.
+- [ ] After the rally, on Mark's go: remove the rally photo rows, then keep or retire `rally.html` (Decisions pending 3).
+  must include: zero `press_tasks` rows with `page='rally'` and `item_id` like `%.p.%`, read back.
 - [ ] Confirm agent-watch (and winston-mail, PR #69) were redeployed after PR #69/#70 — the PR bodies say "redeploy after merge"; no deploy proof is recorded in the repo.
   must include: `ezbr_sha256` changed vs the pre-deploy value (ship-proof rule).
 - [ ] Close family-wing-invites: apply the staged council patch (deploy/targets.json row) and take the live invite proof.
@@ -26,15 +36,19 @@
   must include: `kind` matching where it runs.
 - [ ] FSA receipt inlet is off on the monitor until it actually reports in; switch `press_agent_expect.enabled` back on then.
   must include: the inlet reporting in before the switch.
-- [ ] Remote branch `claude/perth-phase-2-security-c7a88b` and merged `inbox/perth-rebuild` (if still present) safe to delete.
-  must include: both gone from origin.
 ### Waits on others
+- Mark + Barb: Sunday-night scouting results — what to change in the rally missions.
 - Mark: renew the `press-auth-email-sync` token before 2027-10 — make a new one (same two permissions: Auth Config RW + Project Settings RW, press only) and update the Actions secret `SUPABASE_ACCESS_TOKEN`.
 - The first family-wing invite needs Mark's Invite tap in the Access Manager.
 ### Done outside GitHub
-- unknown — ask Mark
+- 2026-12-19, this chat — DB writes on Supabase `press` (anon REST with `x-plan-id`, no DDL): `press_tasks` rows `page='rally'` for the `DEMO` and real games (38 game rows, 2 team rows, 2 judge rows each), plus sandbox test claims (zeroed) and one sandbox test photo row.
+- 2026-12-19, this chat — Claude doc "Woodlands Christmas Rally: game plan" written (the rally plan); three docs written to the claude.ai Project "Christmas Rally"; one project memory file. No email sent, nothing spent, no scheduled task armed by this chat.
+- Before 2026-12-19: unknown — ask Mark.
 ### Decisions pending
-- none
+- 1. Rally theme — the Twelve Days grouping is on trial until Sunday's scouting (plan doc → Open decisions).
+- 2. Rally drivers — 18 or over only, or an adult drives (Texas provisional-licence passenger limit; plan doc → Open decisions).
+- 3. `rally.html` after 2026-12-21 — keep it on the marquee or retire it (`tenants.json`, `pages.json`).
+- 4. `rally.html` card title and icon — published unseen; confirm or change (index.html `LABELS`).
 ### Handoff-exempt merges
 - none
 
