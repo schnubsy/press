@@ -61,6 +61,7 @@ or unknown code shows "That code doesn't open the plan").
   shows a small "Couldn't save — tap again".
 
 === SLICE 1 — rally-plan.html: gate + tabs + read-only sections ===
+Status: done 0c78c36
 - One self-contained file, no build step, same look as rally.html's "Midnight Programme" (velvet #0D1230, deep
   #161C40, ivory #F5EFE3, mist #A9AEC8, rule #333A70, champagne #E8D3A2; Bodoni Moda display ≥18px + Work Sans body;
   fonts non-blocking: preload/print-swap or equivalent so text paints immediately with fallbacks).
