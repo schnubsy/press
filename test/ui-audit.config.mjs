@@ -163,7 +163,7 @@ async function rallyRows(page) {
     [g, 'TEST.m.S1', { title: 'Invented judged', category: 'S', week: 'ANY', position: 4, extras: { num: 'S1', text: 'Judged.', judged: 20 } }],
     [t, 'TEST.t.11.meta', { title: 'Team Test' }],
     [t, 'TEST.t.11.c.4_1', { status: 'claimed', extras: { n: 1, at: at(-10), photo: true } }],
-    [j, 'TEST.j.meta', { extras: { teams: [{ pin: '11', name: 'Team Test' }] } }],
+    [j, 'TEST.j.meta', { extras: { teams: [{ pin: '11', name: 'Team Test' }, { pin: '12', name: 'Team Second' }] } }],
     [j, 'TEST.j.calls', { extras: { '4_3': 'Invented call.' } }],
   ].map(([sync_id, item_id, r]) => ({ item_id, sync_id, status: null, category: null, week: null, position: null, updated_at: at(0), ...r }));
   await page.route('**/rest/v1/press_tasks**', (r) => {
