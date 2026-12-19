@@ -52,7 +52,7 @@ has no page-title meta). No external asset — the single-file rule holds.
 | `perth.html` | Brandon · Australia | `#1A1D1E` | `#4FB08C → #D9A857` | tick | inline |
 | `steward.html` | Steward | `#0F1513` | `#7BC8A4 → #E0C271` | wrench (Feather "tool") | inline |
 | `pnw-loop.html` | Pacific Northwest Loop | `#11181B` | `#7CC2AD → #E7A26F` (the page's moss → cedar day colours) | compass (Feather "compass") | inline |
-| `rally.html` | Christmas Rally | `#0F1F18` | `#E2B857 → #E0655A` (the page's gold → holly red) | flag (Feather "flag") | inline |
+| `rally.html` | Christmas Rally | `#0D1230` | `#E8D3A2` (champagne, flat — the Midnight Programme accent; arc/rally-midnight) | flag (Feather "flag") | inline |
 | `rebate-radar.html` | Rebate Radar | `#100C1E` | `#FF7A5C → #E7A6C7` (the extension's coral → marquee rose) | price tag (Feather "tag") | inline (source `rebate-radar:web/favicon.svg`) |
 
 ## Glyph paths (24x24 box)

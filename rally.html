@@ -2,89 +2,148 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Christmas Rally</title>
 <meta name="page-title" content="Christmas Rally">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSI2NCIgeTI9IjY0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRTJCODU3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTA2NTVBIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwRjFGMTgiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4IDgpIHNjYWxlKDIpIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDE1czEtMSA0LTEgNSAyIDggMiA0LTEgNC0xVjNzLTEgMS00IDEtNS0yLTgtMi00IDEtNCAxeiIvPjxsaW5lIHgxPSI0IiB5MT0iMjIiIHgyPSI0IiB5Mj0iMTUiLz48L2c+PC9zdmc+">
-<meta name="theme-color" content="#0f1f18">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwRDEyMzAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4IDgpIHNjYWxlKDIpIiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEQzQTIiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDE1czEtMSA0LTEgNSAyIDggMiA0LTEgNC0xVjNzLTEgMS00IDEtNS0yLTgtMi00IDEtNCAxeiIvPjxsaW5lIHgxPSI0IiB5MT0iMjIiIHgyPSI0IiB5Mj0iMTUiLz48L2c+PC9zdmc+">
+<meta name="theme-color" content="#0D1230">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,400&family=Work+Sans:wght@400;500;600&display=swap">
 <meta name="robots" content="noindex">
 <style>
-:root{--bg:#0f1f18;--surface:#17291f;--raise:#1f3529;--ink:#f3efe4;--muted:#a9b8ad;--line:#2b4636;
-  --gold:#e2b857;--red:#e0655a;--green:#6fcf97;--ink-on-gold:#22190a;color-scheme:dark;
-  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display:Georgia,"Times New Roman",serif}
+/* The Midnight Programme — velvet navy, ivory, champagne. Didone (Bodoni Moda) only at >=18px; everything smaller is Work Sans. */
+:root{--bg:#0D1230;--surface:#161C40;--raise:#1D2450;--ink:#F5EFE3;--muted:#A9AEC8;--line:#333A70;
+  --gold:#E8D3A2;--ink-on-gold:#0D1230;--red:#E98A80;--green:#8FD6AE;--track:#262C5A;--outline:#3A4180;color-scheme:dark;
+  --body:"Work Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display:"Bodoni Moda",Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;
   padding:0 0 calc(24px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:640px;margin:0 auto;padding:0 14px}
-h1{font-family:var(--display);font-size:26px;margin:0;font-weight:700;letter-spacing:.2px}
-h2{font-family:var(--display);font-size:19px;margin:22px 0 8px;color:var(--gold);font-weight:700}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+h1{font-family:var(--display);font-size:46px;line-height:1.02;margin:0;font-weight:500;letter-spacing:-.3px}
+h1 em,.chapter em,.team em{font-style:italic;font-weight:400;color:var(--gold)}
+h2{font-family:var(--display);font-size:22px;margin:30px 0 10px;color:var(--ink);font-weight:500;line-height:1.2}
 .muted{color:var(--muted)} .small{font-size:13px} .gold{color:var(--gold)} .red{color:var(--red)}
+.ribbon-rule{display:block;width:44px;height:3px;background:var(--gold);margin:16px 0 0;border:0}
 /* sign-in */
-.gate{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px 0}
+.gate{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;gap:18px;padding:0 0 32px}
 .gate p{margin:0}
-.field{width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);
-  padding:0 14px;font-size:20px;letter-spacing:2px;text-transform:uppercase}
-.btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--raise);padding:0 16px;font-weight:600}
+.hero{position:relative;height:330px;margin:0 -16px -150px;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(circle at 18% 22%,rgba(232,211,162,.55) 0,rgba(232,211,162,0) 22px),
+    radial-gradient(circle at 74% 14%,rgba(245,239,227,.40) 0,rgba(245,239,227,0) 30px),
+    radial-gradient(circle at 58% 38%,rgba(232,211,162,.35) 0,rgba(232,211,162,0) 16px),
+    radial-gradient(circle at 88% 44%,rgba(232,211,162,.50) 0,rgba(232,211,162,0) 12px),
+    radial-gradient(circle at 34% 50%,rgba(245,239,227,.28) 0,rgba(245,239,227,0) 26px),
+    radial-gradient(circle at 8% 60%,rgba(232,211,162,.30) 0,rgba(232,211,162,0) 14px),
+    radial-gradient(circle at 46% 12%,rgba(232,211,162,.42) 0,rgba(232,211,162,0) 9px),
+    radial-gradient(ellipse 120% 92% at 50% 0%,#2A2F63 0%,#0D1230 74%)}
+.hero::before{content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 28% 32%,rgba(245,239,227,.55) 0,rgba(245,239,227,0) 7px),
+    radial-gradient(circle at 66% 26%,rgba(232,211,162,.60) 0,rgba(232,211,162,0) 6px),
+    radial-gradient(circle at 82% 30%,rgba(245,239,227,.45) 0,rgba(245,239,227,0) 5px),
+    radial-gradient(circle at 14% 40%,rgba(232,211,162,.50) 0,rgba(232,211,162,0) 5px),
+    radial-gradient(circle at 52% 52%,rgba(232,211,162,.40) 0,rgba(232,211,162,0) 8px)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,18,48,0) 40%,var(--bg) 96%)}
+@media (prefers-reduced-motion:no-preference){
+  .hero::before{animation:glow 5s ease-in-out infinite alternate}
+  @keyframes glow{from{opacity:.55}to{opacity:1}}
+}
+.gate .title{position:relative}
+.gate .kick{font-size:12px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.gate .lede{margin-top:14px;color:var(--muted)}
+.field{width:100%;min-height:58px;border:0;border-bottom:2px solid var(--gold);border-radius:0;background:transparent;
+  padding:0 2px;font-size:22px;font-weight:500;letter-spacing:3px;text-transform:uppercase;margin-top:6px}
+.field::placeholder{color:var(--muted);opacity:1;letter-spacing:3px}
+.field:focus{outline:none;border-bottom-color:var(--ink)}
+.field:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.btn{min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 18px;
+  font-weight:600;font-size:15px;letter-spacing:.2px;color:var(--ink)}
 .btn.primary{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold)}
 .btn.block{width:100%} .btn.ghost{background:transparent}
+.gate .btn.primary{min-height:56px;font-size:15px;letter-spacing:2px;text-transform:uppercase}
 .btn[disabled]{opacity:.5}
 .err{color:var(--red);min-height:22px}
 /* header */
-.top{position:sticky;top:0;z-index:5;background:rgba(15,31,24,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
-  padding:calc(8px + env(safe-area-inset-top)) 0 8px}
-.toprow{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.team{font-family:var(--display);font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;color:var(--gold);white-space:nowrap}
-.stats{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
-.pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;background:var(--surface);white-space:nowrap}
-.pill b{color:var(--gold)}
-.pill.warn{border-color:var(--red);color:var(--red)} .pill.ok{color:var(--green)}
-.banner{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--raise);border:1px solid var(--gold)}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
+.toprow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.team{font-family:var(--display);font-size:28px;font-weight:500;line-height:1.15;min-width:0;overflow-wrap:anywhere}
+.clock{font-variant-numeric:tabular-nums;font-weight:600;font-size:18px;color:var(--gold);white-space:nowrap}
+.stats{display:flex;gap:4px 14px;margin-top:4px;flex-wrap:wrap;align-items:center}
+.pill{font-size:13px;color:var(--muted);white-space:nowrap}
+.pill b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.pill.warn{color:var(--red);border:1px solid var(--red);border-radius:2px;padding:1px 8px} .pill.ok{color:var(--green)}
+.progress{height:3px;background:var(--track);margin:12px -16px 0}
+.progress i{display:block;height:100%;background:var(--gold);max-width:100%}
+.banner{margin:16px 0 0;padding:12px 14px;border-radius:2px;background:var(--surface);border-left:3px solid var(--gold)}
 /* filters */
-.filters{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
-.filters::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 14px;font-size:14px}
-.chip[aria-pressed="true"]{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold);font-weight:700}
-.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}
-.seg button{flex:1;min-height:44px;border:0;background:var(--surface);font-weight:600}
-.seg button[aria-pressed="true"]{background:var(--raise);color:var(--gold)}
-/* missions */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
-.card.done{border-color:#3d6b4f;background:#16301f}
-.card.locked{opacity:.8;border-style:dashed}
-.mhead{display:flex;gap:8px;align-items:baseline}
-.num{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700;flex:0 0 auto}
-.mtitle{font-weight:700}
-.mtext{margin:4px 0 6px}
-.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--muted)}
-.tag{border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-.tag.new{border-color:var(--gold);color:var(--gold)}
-.acts{display:flex;gap:8px;align-items:center;margin-top:10px}
-.acts .btn{min-height:44px}
-.step{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.step button{width:48px;min-height:44px;border:0;background:var(--raise);font-size:22px;font-weight:700}
-.step span{min-width:56px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
-.pts{margin-left:auto;font-weight:700;color:var(--gold);white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 2px}
+.chip{flex:0 0 auto;min-height:44px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 14px;font-size:14px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold);font-weight:600}
+.seg{display:flex;border:1.5px solid var(--outline);border-radius:2px;overflow:hidden;margin-top:16px}
+.seg button{flex:1;min-height:44px;border:0;background:transparent;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--raise);color:var(--gold);font-weight:600}
+/* chapters (Days) */
+.chapter{margin:40px 0 4px}
+.chapter h2{font-size:30px;margin:0;line-height:1.1}
+.chapter p{margin:6px 0 0;font-style:italic;color:var(--muted);font-size:15px}
+/* missions — museum wall labels */
+.card{border-left:3px solid var(--line);padding:2px 0 4px 16px;margin:26px 0}
+.card.done{border-left-color:var(--gold)}
+.card.locked{border-left-style:dashed}
+.mhead{display:block}
+.num{display:block;font-family:var(--display);font-style:italic;font-weight:400;font-size:18px;line-height:1.2;color:var(--gold);font-variant-numeric:lining-nums}
+.mtitle{display:block;font-family:var(--display);font-size:20px;font-weight:500;line-height:1.25;margin-top:2px}
+.mtext{margin:8px 0;font-size:15.5px;line-height:1.5}
+.claimed{font-style:italic;color:var(--gold);font-size:14.5px;margin:6px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:6px}
+.tag.new{color:var(--gold);font-weight:600;letter-spacing:1.6px;text-transform:uppercase;font-size:12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.acts>*{flex:0 0 auto}
+.acts .btn{min-height:48px;white-space:nowrap}
+.step{display:flex;align-items:center;border:1.5px solid var(--outline);border-radius:2px;overflow:hidden}
+.step button{width:52px;min-height:52px;border:0;background:transparent;font-size:24px;font-weight:500;color:var(--gold)}
+.step span{min-width:64px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.pts{margin-left:auto;font-weight:600;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
 .photo{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
-.photo input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
-details.rules{margin:14px 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
-details.rules summary{font-weight:700;min-height:28px;cursor:pointer}
-details.rules li{margin:6px 0}
-/* judge */
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.photo input{position:absolute;inset:0;margin:0;overflow:hidden;font-size:0;opacity:0;width:100%;height:100%}
+details.rules{margin:40px 0 0;border-top:1px solid var(--line);padding:6px 0 0}
+details.rules summary{font-family:var(--display);font-size:20px;font-weight:500;min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}
+details.rules summary::-webkit-details-marker{display:none}
+details.rules summary::after{content:"+";font-family:var(--body);color:var(--gold);font-size:22px;padding:0 4px}
+details.rules[open] summary::after{content:"−"}
+details.rules ol{margin:6px 0 0;padding-left:22px}
+details.rules li{margin:8px 0}
+details.rules li::marker{color:var(--gold)}
+/* judge — The Judges' Table */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 4px}
+.card.panel{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:6px 16px;margin:10px 0}
+#jsum.panel{padding:14px 16px}
+.card.panel.seal{position:relative;padding-top:32px}
+.seal::before{content:"";position:absolute;top:-20px;right:16px;width:42px;height:42px;border-radius:50%;
+  background:radial-gradient(circle at 36% 32%,#F7EBCB 0,#E8D3A2 42%,#C9AE72 100%);
+  box-shadow:inset 0 0 0 4px rgba(13,18,48,.18),0 0 0 3px var(--surface),0 2px 8px rgba(0,0,0,.45)}
+.seal::after{content:"";position:absolute;top:-8px;right:28px;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(13,18,48,.45)}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row .grow{flex:1;min-width:0}
-.row input[type=number],.row select{width:92px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px}
-.row select{width:150px}
-.yn{display:flex;gap:6px}
-.yn button{width:46px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:18px}
-.yn button.on.y{background:#1f5c38;border-color:var(--green)} .yn button.on.n{background:#5c231f;border-color:var(--red)}
-.big{font-family:var(--display);font-size:40px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
-.shot{max-width:100%;border-radius:10px;margin-top:8px;display:block}
-.foot{margin:26px 0 0;text-align:center}
-.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;padding:0 8px}
+.row input[type=number],.row select{width:92px;min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:var(--bg);padding:0 10px;font-size:16px}
+.row select{width:150px;-webkit-appearance:none;appearance:none;padding-right:30px;text-overflow:ellipsis;
+  background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23E8D3A2' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center}
+.row.aud{flex-wrap:wrap}
+.thumb{flex:0 0 56px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--bg);border-radius:2px}
+.thumb .linkbtn{width:56px;height:56px;min-height:56px;padding:4px;font-size:11.5px;line-height:1.2;text-decoration:none;color:var(--gold);font-weight:600}
+.thumb .nophoto{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.2}
+.thumb:has(img.shot){flex:0 0 100%;width:100%;height:auto;order:9;border:0;background:none}
+.yn{display:flex;gap:8px}
+.yn button{width:48px;height:48px;min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;font-size:20px;line-height:1}
+.yn button.on{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold)}
+.big{font-family:var(--display);font-size:40px;font-weight:500;line-height:1.1;color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.res{display:flex;align-items:center;gap:14px}
+.rn{flex:0 0 48px;font-family:var(--display);font-style:italic;font-weight:400;font-size:30px;color:var(--gold);text-align:center}
+.shot{max-width:100%;border-radius:2px;margin-top:8px;display:block}
+.foot{margin:34px 0 0;text-align:center}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px}
 </style></head>
 <body>
 <div id="app" class="wrap"></div>
@@ -170,6 +229,21 @@ const DAYS12=['1','2','3','4','5','6','7','8','9','10','11','12'];
 function dayName(d){const n=(S.cfg.days||{})[d];return n?('Day '+d+' · '+n):(d==='S'?'Stocking fillers':'Day '+d);}
 function zoneName(z){return (S.cfg.zones||{})[z]||z;}
 function fmtTime(iso){try{return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
+
+/* ---- display-only (Midnight Programme): headings, counts and numerals — no data, storage or requests ---- */
+const ORD=['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth'];
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+function chapterHtml(g){
+  if(S.group!=='day') return '<div class="chapter"><h2>'+esc(zoneName(g))+'</h2></div>';
+  const n=(S.cfg.days||{})[g], i=DAYS12.indexOf(g);
+  const h=i>=0?'Day the <em>'+ORD[i]+'</em>':(g==='S'&&!n?'Stocking <em>fillers</em>':esc(dayName(g)));
+  return '<div class="chapter"><h2>'+h+'</h2>'+(i>=0&&n?'<p>'+esc(n)+'</p>':'')+'</div>';
+}
+function claimCount(){
+  const ms=S.missions.filter(m=>!m.x.info);
+  return {n:ms.filter(m=>(S.claims[m.key]||{}).n>0).length,of:ms.length};
+}
+/* ---- end display-only ---- */
 
 /* ================= TEAM VIEW ================= */
 function teamTotals(){
@@ -265,7 +339,7 @@ function clockText(){
 function missionCard(m){
   const x=m.x, c=S.claims[m.key]||{n:0}, n=c.n||0, done=n>0, K=esc(m.key);
   const fresh=m.upd&&S.seen[m.key]&&S.seen[m.key]!==m.upd;
-  if(x.locked) return '<div class="card locked"><div class="mhead"><span class="num">'+esc(m.num)+'</span><span class="mtitle">'+esc(m.title)+'</span></div>'+
+  if(x.locked) return '<div class="card locked"><div class="mhead"><span class="num">No. '+esc(m.num)+'</span><span class="mtitle">'+esc(m.title)+'</span></div>'+
     '<div class="mtext muted">Sealed. It opens when Mission Control releases it.</div></div>';
   let acts='';
   if(!x.info){
@@ -279,11 +353,12 @@ function missionCard(m){
     const p=ptsOf(m,n);
     acts+='<span class="pts">'+((x.judged||x.hidden)?'sealed':(p?('+'+p):''))+'</span>';
   }
-  return '<div class="card'+(done?' done':'')+'"><div class="mhead"><span class="num">'+esc(m.num)+'</span><span class="mtitle">'+esc(m.title)+'</span></div>'+
+  return '<div class="card'+(done?' done':'')+'"><div class="mhead"><span class="num">No. '+esc(m.num)+'</span><span class="mtitle">'+esc(m.title)+'</span></div>'+
     (x.text?'<div class="mtext">'+esc(x.text)+'</div>':'')+
+    (done&&c.at?'<div class="claimed">Claimed '+esc(fmtTime(c.at))+'</div>':'')+
     '<div class="meta">'+(fresh||x.released?'<span class="tag new">New</span>':'')+'<span class="tag">'+esc(zoneName(m.zone))+'</span>'+
     (x.window?'<span class="tag">Open '+esc(x.window)+'</span>':'')+
-    (x.proof?'<span>Proof: '+esc(x.proof)+'</span>':'')+(ptsLabel(m)?'<span class="gold">'+esc(ptsLabel(m))+'</span>':'')+'</div>'+
+    (x.proof?'<span>Proof: '+esc(x.proof)+'</span>':'')+(ptsLabel(m)?'<span>'+esc(ptsLabel(m))+'</span>':'')+'</div>'+
     (acts?'<div class="acts">'+acts+'</div>':'')+'</div>';
 }
 function renderTeam(){
@@ -296,12 +371,13 @@ function renderTeam(){
     const ms=S.missions.filter(m=>(S.zone==='ALL'||m.zone===S.zone||m.zone==='ANY')&&!(S.hideDone&&(S.claims[m.key]||{}).n>0));
     const groups=[]; const by={};
     ms.forEach(m=>{ const g=S.group==='day'?m.day:m.zone; if(!by[g]){by[g]=[];groups.push(g);} by[g].push(m); });
-    list=groups.map(g=>'<h2>'+esc(S.group==='day'?dayName(g):zoneName(g))+'</h2>'+by[g].map(missionCard).join('')).join('')||'<p class="muted">Nothing here. Try another filter.</p>';
+    list=groups.map(g=>chapterHtml(g)+by[g].map(missionCard).join('')).join('')||'<p class="muted">Nothing here. Try another filter.</p>';
   }
-  const rev=S.cfg.reveal;
+  const rev=S.cfg.reveal, cc=claimCount();
   $('#app').innerHTML=
   '<div class="top"><div class="toprow"><div class="team">'+esc(S.name)+'</div><div class="clock" id="clock">'+esc(clockText())+'</div></div>'+
-  '<div class="stats"><span class="pill">Claimed <b>'+t.pts+'</b></span><span class="pill">Days <b>'+t.days+'/12</b></span><span class="pill" id="sync"></span></div></div>'+
+  '<div class="stats"><span class="pill"><b>'+t.pts+'</b> points</span><span class="pill"><b>'+cc.n+'</b> of '+cc.of+' claimed</span><span class="pill">Days <b>'+t.days+'/12</b></span><span class="pill" id="sync"></span></div>'+
+  '<div class="progress" aria-hidden="true"><i style="width:'+(cc.of?Math.round(100*cc.n/cc.of):0)+'%"></i></div></div>'+
   (rev?'<div class="banner"><b>Final scores</b><br>'+rev.map(r=>esc(r.name)+': <b class="gold">'+esc(r.total)+'</b>').join('<br>')+'</div>':'')+
   (S.cfg.note?'<div class="banner">'+esc(S.cfg.note)+'</div>':'')+
   (open?'<div class="seg" role="group" aria-label="Group missions"><button data-act="grp" data-v="day" aria-pressed="'+(S.group==='day')+'">By Day</button><button data-act="grp" data-v="zone" aria-pressed="'+(S.group==='zone')+'">By zone</button></div>'+
@@ -396,35 +472,35 @@ function renderJudge(){
     const t=S.j.teams[S.j.tab], pin=t.pin, sc=S.j.scores[pin]||(S.j.scores[pin]={}), sealed=sc.sealed||(sc.sealed={}), cl=S.j.claims[pin]||{};
     const tot=judgeTotal(pin);
     const jok=S.missions.filter(m=>!m.x.info&&!m.x.judged&&!m.x.hidden&&m.day!=='12');
-    body+='<div class="card" id="jsum">'+sumHtml(tot)+'</div>';
-    body+='<h2>Sealed scores</h2><div class="card">'+S.missions.filter(m=>m.x.judged||m.x.hidden).map(m=>
+    body+='<div class="card panel" id="jsum">'+sumHtml(tot)+'</div>';
+    body+='<h2>Sealed scores</h2><div class="card panel seal">'+S.missions.filter(m=>m.x.judged||m.x.hidden).map(m=>
       '<div class="row"><div class="grow"><b class="gold">'+esc(m.num)+'</b> '+esc(m.title)+'<div class="muted small">max '+(m.x.judged||m.x.hidden)+((cl[m.key]||{}).n?' · team marked done':'')+'</div></div>'+
       '<input type="number" inputmode="numeric" min="0" max="'+(m.x.judged||m.x.hidden)+'" data-seal="'+esc(m.key)+'" data-pin="'+esc(pin)+'" value="'+(sealed[m.key]==null?'':esc(sealed[m.key]))+'" aria-label="Score for '+esc(m.num)+'"></div>').join('')+'</div>';
-    body+='<h2>Joker, flair, lateness</h2><div class="card">'+
+    body+='<h2>Joker, flair, lateness</h2><div class="card panel">'+
       '<div class="row"><div class="grow">Joker mission (scores double)</div><select data-sc="joker" data-pin="'+esc(pin)+'" aria-label="Joker mission"><option value="">None</option>'+jok.map(m=>'<option value="'+esc(m.key)+'"'+(sc.joker===m.key?' selected':'')+'>'+esc(m.num+' '+m.title)+'</option>').join('')+'</select></div>'+
       '<div class="row"><div class="grow">Flair bonus (cap '+(S.cfg.flairCap||30)+')</div><input type="number" inputmode="numeric" min="0" data-sc="flair" data-pin="'+esc(pin)+'" value="'+(sc.flair==null?'':esc(sc.flair))+'" aria-label="Flair bonus"></div>'+
       '<div class="row"><div class="grow">Minutes late (−'+(S.cfg.latePerMin||0)+' each)</div><input type="number" inputmode="numeric" min="0" data-sc="late" data-pin="'+esc(pin)+'" value="'+(sc.late==null?'':esc(sc.late))+'" aria-label="Minutes late"></div></div>';
     const claimed=S.missions.filter(m=>!m.x.info&&!m.x.judged&&!m.x.hidden&&(cl[m.key]||{}).n>0);
-    body+='<h2>Claims to audit ('+claimed.length+')</h2><div class="card">'+(claimed.map(m=>{ const c=cl[m.key];
-      return '<div class="row"><div class="grow"><b class="gold">'+esc(m.num)+'</b> '+esc(m.title)+
+    body+='<h2>Claims to audit ('+claimed.length+')</h2><div class="card panel">'+(claimed.map(m=>{ const c=cl[m.key];
+      return '<div class="row aud"><div class="thumb">'+(c.photo?'<button class="linkbtn" data-shot="'+esc(m.key)+'" data-pin="'+esc(pin)+'" aria-label="Show photo">Photo</button>':'<span class="nophoto">None</span>')+'</div><div class="grow"><b class="gold">'+esc(m.num)+'</b> '+esc(m.title)+
         '<div class="muted small">'+(m.x.each?(c.n+' × '+m.x.each):'')+' = '+ptsOf(m,c.n)+' pts'+(c.at?' · '+esc(fmtTime(c.at)):'')+'</div>'+
         (m.x.each?'<div class="row" style="border:0;padding:4px 0 0"><span class="muted small">Correct the count</span><input type="number" inputmode="numeric" min="0" max="'+m.x.max+'" data-n="'+esc(m.key)+'" data-pin="'+esc(pin)+'" value="'+c.n+'" aria-label="Corrected count for '+esc(m.num)+'"></div>':'')+
-        (c.photo?'<button class="linkbtn" data-shot="'+esc(m.key)+'" data-pin="'+esc(pin)+'">Show photo</button>':'')+'</div>'+
+        '</div>'+
         '<div class="yn"><button class="y'+(c.status==='ok'?' on':'')+'" data-aud="ok" data-k="'+esc(m.key)+'" data-pin="'+esc(pin)+'" aria-label="Approve">✓</button>'+
-        '<button class="n'+(c.status==='no'?' on':'')+'" data-aud="no" data-k="'+esc(m.key)+'" data-pin="'+esc(pin)+'" aria-label="Reject">✗</button></div></div>'; }).join('')||'<p class="muted">No claims yet.</p>')+'</div>';
+        '<button class="n'+(c.status==='no'?' on':'')+'" data-aud="no" data-k="'+esc(m.key)+'" data-pin="'+esc(pin)+'" aria-label="Reject">✕</button></div></div>'; }).join('')||'<p class="muted">No claims yet.</p>')+'</div>';
   }else if(S.j.tab===S.j.teams.length){
     const locked=S.missions.filter(m=>m.x.locked);
-    body+='<h2>Held-back missions</h2>'+(locked.map(m=>'<div class="card"><div class="mhead"><span class="num">'+esc(m.num)+'</span><span class="mtitle">'+esc(m.title)+'</span></div>'+
+    body+='<h2>Held-back missions</h2>'+(locked.map(m=>'<div class="card"><div class="mhead"><span class="num">No. '+esc(m.num)+'</span><span class="mtitle">'+esc(m.title)+'</span></div>'+
       '<div class="mtext">'+esc(S.j.calls[m.key]||'(no text stored)')+'</div><div class="acts"><button class="btn primary" data-rel="'+esc(m.key)+'">Release to both teams now</button></div></div>').join('')||'<p class="muted">Everything has been released.</p>');
-    body+='<h2>Mission Book</h2><div class="card"><div class="row"><div class="grow">'+(S.cfg.open===true?'Open to teams now.':'Opens by itself at '+esc(fmtTime(S.cfg.start))+'.')+'</div>'+
+    body+='<h2>Mission Book</h2><div class="card panel"><div class="row"><div class="grow">'+(S.cfg.open===true?'Open to teams now.':'Opens by itself at '+esc(fmtTime(S.cfg.start))+'.')+'</div>'+
       '<button class="btn" data-open="'+(S.cfg.open===true?'0':'1')+'">'+(S.cfg.open===true?'Close it':'Open it now')+'</button></div></div>';
   }else{
     const res=S.j.teams.map(t=>({name:t.name,total:judgeTotal(t.pin).total})).sort((a,b)=>a.total-b.total);
-    body+='<h2>Results, lowest first</h2>'+res.map(r=>'<div class="card"><div class="muted">'+esc(r.name)+'</div><div class="big">'+r.total+'</div></div>').join('')+
-      '<div class="card"><p class="muted small" style="margin:0 0 10px">Team phones show nothing until you send the totals.</p>'+
+    body+='<h2>Results, lowest first</h2>'+res.map((r,i)=>'<div class="card panel res"><span class="rn" aria-hidden="true">'+(ROMAN[i]||i+1)+'</span><div><div class="muted">'+esc(r.name)+'</div><div class="big">'+r.total+'</div></div></div>').join('')+
+      '<div class="card panel"><p class="muted small" style="margin:0 0 10px">Team phones show nothing until you send the totals.</p>'+
       (S.cfg.reveal?'<button class="btn block" data-rev="0">Hide totals on team phones</button>':'<button class="btn primary block" data-rev="1">Show totals on team phones</button>')+'</div>';
   }
-  $('#app').innerHTML='<div class="top"><div class="toprow"><div class="team">Judges</div><div class="clock" id="clock">'+esc(clockText())+'</div></div>'+
+  $('#app').innerHTML='<div class="top"><div class="toprow"><div class="team">The Judges\' <em>Table</em></div><div class="clock" id="clock">'+esc(clockText())+'</div></div>'+
     '<div class="stats"><span class="pill">'+esc(S.cfg.title||'Rally')+'</span><span id="flash"></span></div></div>'+
     '<div class="tabs">'+tabs.map(t=>'<button class="chip" data-tab="'+t.i+'" aria-pressed="'+(S.j.tab===t.i)+'">'+esc(t.label)+'</button>').join('')+'</div>'+body+
     '<div class="foot"><button class="linkbtn" data-act="refresh">Refresh</button><button class="linkbtn" data-act="out">Switch code</button></div>';
@@ -432,7 +508,7 @@ function renderJudge(){
 
 /* ================= SIGN-IN + WIRING ================= */
 function renderGate(){
-  $('#app').innerHTML='<div class="gate"><div><h1>Christmas Rally</h1><p class="muted">Enter the code from your envelope.</p></div>'+
+  $('#app').innerHTML='<div class="gate"><div class="hero" aria-hidden="true"></div><div class="title"><p class="kick">Christmas Rally</p><h1>The Twelve <em>Days</em></h1><span class="ribbon-rule" aria-hidden="true"></span><p class="lede">Enter the code from your envelope.</p></div>'+
     '<input class="field" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="WORD-1234" aria-label="Rally code">'+
     '<button class="btn primary block" id="go">'+(S.busy?'Checking…':'Open')+'</button><div class="err" id="err" role="alert">'+esc(S.err)+'</div></div>';
   const go=()=>signIn($('#code').value);

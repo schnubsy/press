@@ -471,3 +471,8 @@ around the scope.
   wings, so a one-host network failure (raw CDN down, GitHub API up — plane Wi-Fi) painted every wing page public, and the
   bad split was then cached. Any read that decides what is hidden must validate (non-empty `personal`) and THROW to the
   error/cache path; never cache an unvalidated split. Test it by blocking only that one URL. [tag: press] (2026-11-20)
+- **A reskin is proven visual-only by hashing what it must not touch.** `test/rally.test.mjs` strips only the render
+  functions and a marked `display-only` block from the page script and compares the rest byte-for-byte with the
+  published base — a reviewer reads one green line instead of diffing the data layer. Cloud sessions cannot reach Google
+  Fonts (egress): specs block it (proving the fallback), and an evidence screenshot serves the same faces from npm
+  `@fontsource` through `page.route`, outside the repo. [tag: press] (2026-12-19)
