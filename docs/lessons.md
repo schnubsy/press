@@ -476,3 +476,6 @@ around the scope.
   published base — a reviewer reads one green line instead of diffing the data layer. Cloud sessions cannot reach Google
   Fonts (egress): specs block it (proving the fallback), and an evidence screenshot serves the same faces from npm
   `@fontsource` through `page.route`, outside the repo. [tag: press] (2026-12-19)
+
+- 2026-12-19 [press] [playwright] A spec that blocks Google Fonts with `route.abort()` logs a console error in Chromium;
+  answer it with an empty 200 text/css instead when the spec also asserts "no console errors" (arc/rally-plan).
