@@ -52,6 +52,7 @@ has no page-title meta). No external asset — the single-file rule holds.
 | `perth.html` | Brandon · Australia | `#1A1D1E` | `#4FB08C → #D9A857` | tick | inline |
 | `steward.html` | Steward | `#0F1513` | `#7BC8A4 → #E0C271` | wrench (Feather "tool") | inline |
 | `pnw-loop.html` | Pacific Northwest Loop | `#11181B` | `#7CC2AD → #E7A26F` (the page's moss → cedar day colours) | compass (Feather "compass") | inline |
+| `rally.html` | Christmas Rally | `#0F1F18` | `#E2B857 → #E0655A` (the page's gold → holly red) | flag (Feather "flag") | inline |
 | `rebate-radar.html` | Rebate Radar | `#100C1E` | `#FF7A5C → #E7A6C7` (the extension's coral → marquee rose) | price tag (Feather "tag") | inline (source `rebate-radar:web/favicon.svg`) |
 
 ## Glyph paths (24x24 box)
@@ -70,6 +71,7 @@ has no page-title meta). No external asset — the single-file rule holds.
 | `perth.html` | `<path d="M17 33.5 27.5 44 47 21"/>` | 7.5 |
 | `steward.html` | `<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>` | 2.8 |
 | `pnw-loop.html` | `<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>` | 2.6 |
+| `rally.html` | `<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>` | 2.8 |
 | `rebate-radar.html` | `<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>` | 3.0 |
 
 ## Verify before publish
