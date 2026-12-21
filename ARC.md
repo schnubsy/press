@@ -34,6 +34,7 @@ optional images; animations GPU-cheap (transform/opacity only), paused under pre
 hidden. PUBLIC repo: no codes, mission text or real-person photos.
 
 === SLICE 1 — Themed landing (the code gate) ===
+Status: done 632b600
 Mark: "a more graphical, elaborate themed landing page and title section… colourful, graphical, themed to the 12 Days of
 Christmas, densely populated with graphics and references to the themes and teenagers having fun in the rally…
 sparkle glows in the background… a professional, fun entertainment website." Title: "2026 Gubb Family Christmas Rally".
@@ -54,6 +55,7 @@ check that LCP text paints without waiting for fonts/images, reduced-motion scre
 green.
 
 === SLICE 2 — Title header on the team and judge screens ===
+Status: done 6444e89
 - A compact illustrated header band at the top of the team home and judge overview: image slot
   `assets/rally/title.webp` (wide banner, cover, ~120–160 px tall on a phone) with the same sparkle layer and the title;
   drawn fallback when the image is missing. Must not push the score/zone cards below the fold on a 390×844 phone by more
