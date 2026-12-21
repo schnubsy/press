@@ -272,7 +272,7 @@ export default {
     // press's pill links + text links are single-line controls too (the default set covers button / [role=button])
     oneLine: '.tw-back, .fg-back, .pg-back, a.back, .lnk',
     wrapOk: '.row .line, .todo .ttext, .zcard .zname, .zcard .znote, .feed .fx',
-    hscrollOk: '.tabbar',   // rally-plan.html's section tab bar scrolls sideways by design
+    hscrollOk: '.tabbar, .znav',   // rally-plan.html's section tab bar and rally.html's zone-button strip scroll sideways by design
   },
   exceptions: [
     '.row .line (agent-health.html) — an agent row is one <button> (tap to expand), so the probe reads its status line as a '

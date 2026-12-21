@@ -55,6 +55,15 @@ h3{margin:0}
 .pill b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .pill.warn{color:var(--red)} .pill.ok{color:var(--green)}
 .warnline{margin:8px 0 0;font-size:13px;color:var(--red)}
+.done{display:flex;align-items:baseline;gap:6px;margin-top:6px;font-variant-numeric:lining-nums tabular-nums}
+.done b{font-family:var(--display);font-size:30px;font-weight:500;line-height:1;color:var(--ink)}
+.done span{font-size:15px;color:var(--muted);font-weight:500}
+.done.all b{color:var(--green)}
+.znav{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.znav::-webkit-scrollbar{display:none}
+.znav button{flex:0 0 auto;min-height:44px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 12px;font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap}
+.znav button[aria-pressed="true"]{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold);font-weight:600}
+.znav .zall{color:var(--gold);font-weight:600}
 .banner{margin:16px 0 0;padding:12px 14px;border-radius:2px;background:var(--surface);border-left:3px solid var(--gold)}
 .banner .win{font-family:var(--display);font-size:22px;color:var(--gold)}
 /* controls */
@@ -693,16 +702,29 @@ function zoneStats(code,sc){
   const ms=S.missions.filter(m=>m.zone===code&&!m.x.info);
   return {done:ms.filter(m=>isDone(S.ans[m.key])).length,of:ms.length,pts:ms.reduce((s,m)=>s+((sc.per[m.key]||{}).v||0),0)};
 }
+const ZSHORT={MALL:'Mall',HL:'Hughes Landing',SS:'Southshore',RIVA:'Riva Row',WALK:'Waterway walk',WSQ:'Waterway Sq',GOOSE:'The finish',ANY:'Anywhere'};
+function doneNow(sc){
+  if(S.view&&S.view!=='home'&&S.view!=='_other'){ const st=zoneStats(S.view,sc), z=zoneOf(S.view); return {done:st.done,of:st.of,where:' in '+((z&&z.name)||S.view)}; }
+  return {done:sc.done,of:sc.of,where:''};
+}
+function doneHtml(sc){ const d=doneNow(sc); return '<b>'+d.done+'</b><span>of '+d.of+' done'+esc(d.where)+'</span>'; }
+function znavHtml(){
+  const inZone=S.view&&S.view!=='home';
+  return '<nav class="znav" aria-label="Zones"><button class="zall" data-act="home" aria-pressed="'+(!inZone)+'">'+(inZone?'‹ All zones':'All zones')+'</button>'+
+    zones().filter(z=>S.missions.some(m=>m.zone===String(z.code))).map(z=>{ const c=String(z.code);
+      return '<button data-zone="'+esc(c)+'" aria-pressed="'+(S.view===c)+'">'+esc(ZSHORT[c]||z.name||c)+'</button>'; }).join('')+'</nav>';
+}
 function topHtml(){
-  const sc=myScore();
+  const sc=myScore(), dn=doneNow(sc);
   return '<header class="top" id="top"><div class="toprow"><div class="team">'+esc(S.meta.name||'Team')+'</div><button class="linkbtn" data-act="lock">Lock</button></div>'+
-    '<div class="scoreline"><span class="score" id="score">'+sc.total+'<small>points</small></span><span class="pill"><b id="donec">'+sc.done+'</b> of '+sc.of+' done</span><span class="pill" id="sync"></span></div>'+
+    '<div class="scoreline"><span class="score" id="score">'+sc.total+'<small>points</small></span><span class="pill" id="sync"></span></div>'+
+    '<div class="done'+(dn.of&&dn.done===dn.of?' all':'')+'" id="donec">'+doneHtml(sc)+'</div>'+znavHtml()+
     (S.lockAsk?'<div class="banner">'+mine().length+' upload'+(mine().length===1?'':'s')+' still waiting. They finish when you open this code again. <button class="btn" data-act="lockyes">Lock anyway</button> <button class="btn" data-act="lockno">Stay</button></div>':'')+
     (OB.warn?'<p class="warnline">This phone can\'t keep uploads if the page closes — keep it open until they finish.</p>':'')+'</header>';
 }
 function paintTop(){
   const sc=myScore(), s=$('#score'), d=$('#donec');
-  if(s) s.innerHTML=sc.total+'<small>points</small>'; if(d) d.textContent=sc.done;
+  if(s) s.innerHTML=sc.total+'<small>points</small>'; if(d){ const dn=doneNow(sc); d.innerHTML=doneHtml(sc); d.classList.toggle('all',!!(dn.of&&dn.done===dn.of)); }
   paintStatus();
 }
 function paintStatus(){
@@ -746,7 +768,7 @@ function renderTeam(){
   if(S.view!=='home'){
     const code=S.view==='_other'?null:S.view, z=code?zoneOf(code):{name:'Other'}, known=zones().map(x=>String(x.code));
     const ms=S.missions.filter(m=>code?m.zone===code:known.indexOf(m.zone)<0), sc=myScore();
-    body='<button class="back" data-act="home">‹ All zones</button><div class="zhead"><h2>'+esc((z&&z.name)||code)+'</h2>'+
+    body='<div class="zhead"><h2>'+esc((z&&z.name)||code)+'</h2>'+
       (z&&z.parking?'<p>Parking: '+esc(z.parking)+'</p>':'')+(z&&z.note?'<p>'+(/^Important/.test(z.note)?'<b>'+esc(z.note)+'</b>':esc(z.note))+'</p>':'')+'</div>'+
       (ms.map(m=>card(m,sc)).join('')||'<p class="empty">No missions here.</p>');
   }else{
@@ -758,6 +780,7 @@ function renderTeam(){
   }
   $('#app').innerHTML=(S.view==='home'?titleBand():'')+topHtml()+'<main id="main">'+body+'</main>';
   paintStatus();
+  const zn=$('.znav'), on=zn&&zn.querySelector('[aria-pressed="true"]'); if(zn&&on) zn.scrollLeft=Math.max(0,on.offsetLeft-zn.offsetLeft-(zn.clientWidth-on.offsetWidth)/2);
 }
 
 /* ---- judges ---- */
@@ -950,7 +973,7 @@ document.addEventListener('click',e=>{
   else if(d.act==='lockyes') lock();
   else if(d.act==='lockno'){ S.lockAsk=false; render(); }
   else if(d.act==='home'){ if(history.state&&history.state.rz) history.back(); else { S.view='home'; try{ history.replaceState(null,'',location.pathname+location.search); }catch(x){} render(); window.scrollTo(0,0); } }
-  else if(d.zone!=null){ S.view=d.zone; try{ history.pushState({rz:1},'','#z/'+encodeURIComponent(d.zone)); }catch(x){} render(); window.scrollTo(0,0); }
+  else if(d.zone!=null){ const inZ=!!(history.state&&history.state.rz); S.view=d.zone; try{ history[inZ?'replaceState':'pushState']({rz:1},'','#z/'+encodeURIComponent(d.zone)); }catch(x){} render(); window.scrollTo(0,0); }
   else if(d.by){ S.by=d.by; render(); }
   else if(d.inc||d.dec){ const k=d.inc||d.dec, m=mByKey(k), a=S.ans[k]||(S.ans[k]={text:'',items:[],n:0});
     a.n=Math.max(0,Math.min(num(m&&m.x.max)||99,num(a.n)+(d.inc?1:-1))); writeAnswer(k); const sp=b.parentNode.querySelector('span'); if(sp) sp.textContent=a.n+' / '+num(m&&m.x.max); }
