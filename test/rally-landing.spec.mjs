@@ -78,9 +78,9 @@ for (const withArt of [false, true]) {
       await expect(page.locator('#go')).toHaveText('Start');
       await expect(page.locator('#app input')).toHaveCount(1);                                   // the one code field, same ids
       await expect(page.locator('h1')).toHaveAttribute('aria-label', '2026 Gubb Family Christmas Rally');
-      await expect(page.locator('.rsub')).toHaveText('The Twelve Days Rally · Christmas 2026');
-      await expect(page.locator('.ring .gift')).toHaveCount(12);
-      for (let i = 1; i <= 12; i++) await expect(page.locator('.ring .gift').nth(i - 1).locator('em')).toHaveText(String(i));
+      await expect(page.locator('.rsub')).toHaveText('The Twelve Days Rally · 5 to 8 pm');
+      await expect(page.locator('.ring .gift')).toHaveCount(0);                               // classy pass: no clip-art ring, no motif row
+      await expect(page.locator('.rmotifs, .rbg .scene')).toHaveCount(0);
       const n = await page.locator('.rbg .spk > *').count(); expect(n).toBeGreaterThan(20); expect(n).toBeLessThanOrEqual(40);
       if (withArt) { await expect(page.locator('.rbg.has-art .artimg img')).toHaveCount(1); await expect(page.locator('.rbg .artimg img')).toHaveCSS('opacity', '0.75'); }
       else { await expect.poll(() => st.art.length).toBeGreaterThan(0); await settle(page); await expect(page.locator('.artimg img')).toHaveCount(0); }   // never a broken image
@@ -113,7 +113,7 @@ test('rally landing: reduced motion stops every animation; a hidden tab pauses t
   await page.setViewportSize({ width: 390, height: 844 });
   await rig(page);
   await page.goto(base);
-  await expect(page.locator('.ring .gift')).toHaveCount(12);
+  await expect(page.locator('.spk b').first()).toBeAttached();
   const play = () => page.evaluate(() => [...document.querySelectorAll('.spk b, .spk i, .gift')].map(e => getComputedStyle(e).animationPlayState));
   expect(new Set(await play())).toEqual(new Set(['running']));
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
@@ -139,7 +139,7 @@ for (const withArt of [false, true]) {
     await expect(page.locator('.team')).toHaveText('Team Alpha');
     await expect(page.locator('.tband')).toHaveCount(1);
     await expect(page.locator('.tband .ttl')).toContainText('Christmas Rally');
-    await expect(page.locator('.tband .tgifts svg')).toHaveCount(12);
+    await expect(page.locator('.tband .tgifts')).toHaveCount(0);
     if (withArt) await expect(page.locator('.tband.has-art .artimg img')).toHaveCount(1);
     else { await expect.poll(() => st.art.filter(a => a === 'title.webp').length).toBeGreaterThan(0); await settle(page); await expect(page.locator('.artimg img')).toHaveCount(0); }
     const band = await page.locator('.tband').boundingBox(); expect(band.height).toBeLessThanOrEqual(160);

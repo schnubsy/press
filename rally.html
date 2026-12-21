@@ -217,6 +217,25 @@ h3{margin:0}
   .artimg img.fade{opacity:.75} .spk b{opacity:.75;transform:none} .spk i{opacity:.32}
 }
 @media (min-width:700px){.rgate{gap:18px}.rsub{font-size:17px}}
+
+/* classy pass (chat, 21 Dec): the art leads; Bodoni + champagne, no clip-art layer */
+.crest{aspect-ratio:auto;padding:min(16vh,120px) 0 0}
+.rtitle{position:static;transform:none;width:auto;margin:0 auto;font-weight:500}
+.rtitle .yr{font:500 12px/1.3 var(--body);letter-spacing:3px;color:var(--gold);margin-bottom:10px}
+.rtitle .xm,.rtitle .rl{font-family:var(--display);text-shadow:0 2px 24px rgba(7,11,34,.65)}
+.rtitle .xm{font-style:italic;font-weight:400;font-size:clamp(40px,12vw,62px);color:var(--gold)}
+.rtitle .rl{font-weight:500;font-size:clamp(40px,12vw,62px);color:#F5EFE3}
+.rsub{font:400 15px/1.4 var(--body);letter-spacing:.4px;color:#F5EFE3;text-shadow:0 1px 10px rgba(7,11,34,.8)}
+.rsub b{color:var(--gold)}
+.artimg img{opacity:1}
+.rbg .scrim{background:linear-gradient(180deg,rgba(7,11,34,.35),rgba(7,11,34,0) 30%,rgba(7,11,34,.15) 55%,rgba(7,11,34,.75) 100%)}
+.spk i{opacity:.18}
+.rpanel{margin-top:auto;background:rgba(13,18,48,.72);border:1px solid rgba(232,211,162,.45);border-radius:14px}
+.rpanel .btn.primary{background:var(--gold);border-color:var(--gold);color:#0D1230;border-radius:6px}
+.tband{background:#0D1230;border-bottom:1px solid rgba(232,211,162,.4)}
+.tband .tscrim{background:linear-gradient(180deg,rgba(7,11,34,.55),rgba(7,11,34,.1) 60%,rgba(7,11,34,.35))}
+.ttl small{color:var(--gold);font-weight:500}
+.ttl span{font-family:var(--display);font-weight:500;color:#F5EFE3;text-shadow:0 2px 16px rgba(7,11,34,.7)}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -867,7 +886,7 @@ function artImg(k){ artProbe(k); return '<div class="artimg" data-art="'+k+'">'+
 const SPK={};
 function sparkles(n,seed,big){                     // deterministic bokeh (<i>) + twinkling 4-point stars (<b>)
   const key=n+':'+seed; if(SPK[key]) return SPK[key];
-  let s=seed; const r=()=>(s=(s*9301+49297)%233280)/233280, C=['#FF5A5F','#3DDC84','#FFD166','#8FD3FF','#FF9DE2'];
+  let s=seed; const r=()=>(s=(s*9301+49297)%233280)/233280, C=['#E8D3A2','#F5EFE3','#C9B27A','#E8D3A2','#F5EFE3'];
   let h='';
   for(let i=0;i<n;i++){
     const x=(r()*100).toFixed(1), y=(r()*100).toFixed(1), d=(r()*7).toFixed(2);
@@ -898,21 +917,21 @@ const ART_TITLE='2026 Gubb Family Christmas Rally';
 function titleBand(){                               // team home + judge overview only; not sticky — scrolls away under the slim bar
   artProbe('title');
   return '<div class="tband'+artOn('title')+'">'+artImg('title')+'<div class="tscrim"></div>'+sparkles(16,7)+
-    '<div class="tin"><div class="tgifts" aria-hidden="true">'+Array.from({length:12},(_,i)=>use('g'+(i+1))).join('')+'</div>'+
+    '<div class="tin">'+
     '<p class="ttl"><small>2026 · Gubb Family</small> <span>Christmas Rally</span></p></div></div>';
 }
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('art-off',document.hidden));
 
 /* ---- gate ---- */
 function renderGate(){
-  $('#app').innerHTML='<div class="gate rgate"><div class="rbg'+artOn('hero')+'" aria-hidden="true">'+artImg('hero')+SCENE+'<div class="scrim"></div>'+sparkles(40,11,1)+'</div>'+
-    '<div class="crest">'+giftRing()+'<h1 class="rtitle" aria-label="'+ART_TITLE+'"><span class="yr">2026 · Gubb Family</span> <span class="xm">Christmas</span> <span class="rl">Rally</span></h1></div>'+
-    '<p class="rsub">The Twelve Days Rally <b>·</b> Christmas 2026</p>'+
+  $('#app').innerHTML='<div class="gate rgate"><div class="rbg'+artOn('hero')+'" aria-hidden="true">'+artImg('hero')+'<div class="scrim"></div>'+sparkles(28,11,1)+'</div>'+
+    '<div class="crest"><h1 class="rtitle" aria-label="'+ART_TITLE+'"><span class="yr">2026 · Gubb Family</span> <span class="xm">Christmas</span> <span class="rl">Rally</span></h1></div>'+
+    '<p class="rsub">The Twelve Days Rally <b>·</b> 5 to 8 pm</p>'+
     '<div class="rpanel"><p class="lede">Type the code from your envelope.</p>'+
     '<input class="field" id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="your code" aria-label="Rally code" enterkeyhint="go">'+
     '<button class="btn primary block" id="go"'+(S.busy?' disabled':'')+'>'+(S.busy?'Checking…':(S.net?'Retry':'Start'))+'</button>'+
     '<div class="err" id="err" role="alert">'+esc(S.err)+'</div></div>'+
-    '<p class="rmotifs"><span>'+use('pin')+'Find</span><span>'+use('cam')+'Snap</span><span>'+use('watch')+'Race</span><span>'+use('trophy')+'Win</span></p></div>';
+    '</div>';
   const inp=$('#code'); if(S.tried&&S.net) inp.value=S.tried;
   const go=()=>signIn(inp.value);
   $('#go').onclick=go; inp.onkeydown=e=>{ if(e.key==='Enter') go(); };
