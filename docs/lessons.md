@@ -480,3 +480,7 @@ around the scope.
   sessions (Playwright's contexts, Safari private tabs), so a Blob-based outbox silently loses queued photos on reload.
   `rally.html` stores `{data: ArrayBuffer, type}` and rebuilds the Blob on load. Also: Playwright's WebKit route does not
   expose XHR Blob request bodies (`postDataBuffer()` is empty) — assert uploads by headers + the written row. [tag: press] (2026-12-20)
+- **Never hide content above a focused field on focus.** A `:has(:focus)` collapse re-shows on blur, so the next tap lands
+  ~150 px off its target (the rally search → "By zone" tap missed in WebKit). Let decorative bands scroll away under a
+  sticky bar instead. Image slots: probe with `new Image()` and draw the `<img>` only after it decodes — never a broken
+  image. [tag: press] (2026-12-21)
