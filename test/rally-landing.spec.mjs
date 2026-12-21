@@ -78,7 +78,7 @@ for (const withArt of [false, true]) {
       await expect(page.locator('#go')).toHaveText('Start');
       await expect(page.locator('#app input')).toHaveCount(1);                                   // the one code field, same ids
       await expect(page.locator('h1')).toHaveAttribute('aria-label', '2026 Gubb Family Christmas Rally');
-      await expect(page.locator('.rsub')).toHaveText('The Twelve Days Rally · 5 to 8 pm');
+      await expect(page.locator('.rsub')).toHaveText('The Twelve Days Rally · Christmas 2026');
       await expect(page.locator('.ring .gift')).toHaveCount(12);
       for (let i = 1; i <= 12; i++) await expect(page.locator('.ring .gift').nth(i - 1).locator('em')).toHaveText(String(i));
       const n = await page.locator('.rbg .spk > *').count(); expect(n).toBeGreaterThan(20); expect(n).toBeLessThanOrEqual(40);
