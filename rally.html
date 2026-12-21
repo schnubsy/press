@@ -267,7 +267,7 @@ async function flushQ(){
         const e=Q[id]; if(!e) continue;
         try{ await upsert(e.sid,e.row); if(Q[id]&&Q[id].st===e.st) delete Q[id]; qFails=0; }
         catch(err){
-          if(err.status>=400&&err.status<500&&err.status!==408&&err.status!==429){ if(Q[id]&&Q[id].st===e.st) delete Q[id]; qDropped++; }
+          if([400,404,409,413,422].indexOf(err.status)>=0){ if(Q[id]&&Q[id].st===e.st) delete Q[id]; qDropped++; }
           else { qFails++; stop=true; break; }
         }
       }
@@ -312,7 +312,9 @@ function readAnswer(r){ const x=obj(r.extras); return {status:r.status,text:x.te
 function applyTeamRows(rows,pre,t,isMe){
   rows.forEach(r=>{
     const id=r.item_id;
-    if(id.indexOf(pre+'.a.')===0){ const k=id.slice(pre.length+3); if(isMe&&qPending(id)) return; t.ans[k]=readAnswer(r); }
+    if(id.indexOf(pre+'.a.')===0){ const k=id.slice(pre.length+3); if(isMe&&qPending(id)) return; const n=readAnswer(r), o=t.ans[k];
+      if(isMe&&o&&o.updated&&n.updated&&String(n.updated)<String(o.updated)) return;   // a slow poll never brings back an older row
+      t.ans[k]=n; }
     else if(id.indexOf(pre+'.s.')===0){ const k=id.slice(pre.length+3); if(!isMe&&qPending(id)) return; t.sc[k]=obj(r.extras); }
     else if(id===pre+'.x'){ if(!isMe&&qPending(id)) return; t.ex=obj(r.extras); }
   });
@@ -476,6 +478,7 @@ async function send(r){
     if(r.tpath&&!r.tdone){ await putObject(r.bucket,r.tpath,r.thumb,'image/jpeg',null); r.tdone=true; }
     await putObject(r.bucket,r.path,r.blob,r.type,p=>{ ACTIVE.set(r.id,p); paintProgress(r); });
     if(!OB.mem.has(r.id)){ delObject(r.bucket,r.path); if(r.tpath) delObject(r.bucket,r.tpath); }   // removed while it was uploading
+    else if(r.code!==S.code||S.mode!=='team'){ r.next=0; obPut(r); }                                  // locked meanwhile: finish when that code is back
     else{
       const a=S.ans[r.key]||(S.ans[r.key]={text:'',items:[],n:0});
       a.items=arr(a.items).filter(i=>i.id!==r.id).concat([{id:r.id,kind:r.kind,path:r.path,thumb:r.tpath||undefined,w:r.w,h:r.h,bytes:r.bytes,at:r.at}]);
@@ -795,7 +798,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target, d=el.dataset;
-  if(d.file){ const files=[...(el.files||[])]; el.value=''; if(files.length) addFiles(d.file,files,d.kind); return; }
+  if(d.file){ pickUntil=0; const files=[...(el.files||[])]; el.value=''; if(files.length) addFiles(d.file,files,d.kind); return; }
   if(S.mode!=='judge') return;
   const t=teamBy(d.t); if(!t) return;
   if(d.pts!=null){ const s=t.sc[d.pts]||(t.sc[d.pts]={}); const m=mByKey(d.pts);
@@ -815,17 +818,22 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&VW){ VW=null; pain
 window.addEventListener('popstate',()=>{ if(S.mode!=='team') return; viewFromHash(); render(); });
 
 /* ---- polling: every 20 s and when the page is shown; a card being typed in is never re-rendered ---- */
-let polling=false, lastSig='';
+let polling=false, lastSig='', pickUntil=0;
+/* iOS does not focus a file input while its camera/library sheet is open: a redraw then would detach the input and drop
+   the chosen file. A tap on Add photo/video holds redraws until the pick lands (or 5 minutes pass). */
+document.addEventListener('click',e=>{ pickUntil=(e.target.closest&&e.target.closest('.pick'))?Date.now()+300000:0; },true);
+const picking=()=>Date.now()<pickUntil;
 const typing=()=>{ const a=document.activeElement; return !!(a&&a.closest&&a.closest('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
 async function poll(){
   if(polling||!S.mode||VW) return; polling=true;
   try{
     await loadAll(); cache();
     const sig=JSON.stringify([S.cfg,S.missions,S.ans,S.sc,S.ex,S.J.teams,S.J.calls]);
-    if(sig!==lastSig){ lastSig=sig;
-      if(typing()){ if(S.mode==='team'){ paintTop(); const a=document.activeElement, sc=myScore();
+    if(sig!==lastSig){
+      if(picking()){ if(S.mode==='team') paintTop(); }
+      else if(typing()){ if(S.mode==='judge'){ paintStatus(); return; } lastSig=sig; if(S.mode==='team'){ paintTop(); const a=document.activeElement, sc=myScore();
         S.missions.forEach(m=>{ const el=document.getElementById('m-'+m.key); if(!el) return; if(el.contains(a)) refreshCard(m.key); else el.outerHTML=card(m,sc); }); } }
-      else render(); }
+      else { lastSig=sig; render(); } }
   }catch(e){ paintStatus(); }
   finally{ polling=false; }
 }

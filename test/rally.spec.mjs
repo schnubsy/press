@@ -222,6 +222,30 @@ test('rally team: video shows upload progress; over 50 MB is refused up front wi
   expect(st.uploads.length).toBe(before);
 });
 
+test('rally team: a pick through the file chooser across a poll still lands (the iOS detach itself is not reproducible here); a slow poll never brings back an older row', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const st = backend(); await rig(page, st);
+  await signIn(page, T1);
+  await page.click('.zcard[data-zone="ZA"]');
+  const chooser = page.waitForEvent('filechooser');
+  await page.click('#m-1_1 label.pick:has(input[data-kind="photo"])');
+  const fc = await chooser;
+  st.db.get(G + '.cfg').extras.rules = ['Lorem rule changed while picking'];          // the next poll sees new data
+  await poll(page);
+  await page.waitForTimeout(300);
+  await fc.setFiles({ name: 'pick.png', mimeType: 'image/png', buffer: png(50, 40) });
+  await expect.poll(() => (ansRow(st, T1, '1_1') || { extras: { items: [] } }).extras.items.length, { timeout: 8000 }).toBe(1);
+  // the server copy goes stale (older updated stamp): a poll must keep the newer local answer
+  const row = ansRow(st, T1, '1_1');
+  st.db.set(row.item_id, { ...row, extras: { ...row.extras, items: [], updated: '2026-01-01T00:00:00Z' } });
+  await poll(page);
+  await page.waitForTimeout(300);
+  await page.fill('#m-1_1 textarea', 'Lorem after stale poll');
+  await expect.poll(() => ansRow(st, T1, '1_1').extras.text, { timeout: 4000 }).toBe('Lorem after stale poll');
+  expect(ansRow(st, T1, '1_1').extras.items).toHaveLength(1);
+  expect(st.errors).toEqual([]);
+});
+
 test('rally team: offline → outbox → reload mid-queue → reconnect → uploaded, nothing lost', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const st = backend(); await rig(page, st);

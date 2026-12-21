@@ -14,3 +14,14 @@ $ npx playwright test test/rally.spec.mjs --project=iphone-webkit    → 6 passe
   Fix-loop: WebKit refuses Blobs in IndexedDB in ephemeral sessions → outbox stores ArrayBuffers; Retry keeps the typed code.
   After the judge-card heading fix: `-g judges` → 1 passed.
 Screenshots: rally-v2-slice-1-zone.png, rally-v2-slice-1-card.png, rally-v2-slice-2-review.png
+
+D1 round 1 fixes (reviewer 🔴 + 🟡s, rally.html):
+- 🔴 a poll redraw while the iOS photo/video sheet is open detached the file input → picks dropped. Fix: a tap on
+  Add photo/video holds redraws until the pick lands (or 5 min). Regression spec added; NOTE: Playwright's file chooser
+  still delivers to a detached input, so the spec passes with or without the guard (checked by disabling it) — the iOS
+  detach itself is not reproducible in automation; the guard is verified by reading + the chat's real-phone verify.
+- 🟡 slow poll vs newer local answer: an older server `.a` row (by extras.updated) is ignored — covered by the same spec.
+- 🟡 an upload finishing after Lock / code switch stays in the outbox for its own code (no write to another team).
+- 🟡 401/403 writes stay queued (only 400/404/409/413/422 are dropped). 🟡 judge poll while typing no longer swallows the update.
+$ node --test test/rally.test.mjs → # pass 10 # fail 0
+$ npx playwright test test/rally.spec.mjs --project=iphone-webkit → 7 passed (14.2s)
