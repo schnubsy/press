@@ -1,0 +1,33 @@
+arc/rally-v2 — slices 1 (team app) + 2 (judges' view): both live in rally.html, built and tested together.
+Fixtures: placeholder rows + fake codes only (teamtest11 / teamtest12 / judgetest99), mocked press_tasks + Storage.
+
+$ node --check <rally.html script>                                   → OK
+$ node --test test/rally.test.mjs                                    → # pass 10  # fail 0
+  (scoring: pts, each/max/bonus, judged base, hidden, info, override / ok=false / clear, joker, flair cap, late, Full Carol;
+   static: fonts non-blocking, one Supabase host, no capture attr, no GAME-PIN / countdown, IndexedDB outbox, 50 MB cap)
+$ npx playwright test test/rally.spec.mjs --project=iphone-webkit    → 6 passed (11.6s), no retries
+  gate (wrong code, remember, Lock, offline Retry) · home (zones in cfg order, by day, search, drafts + held-back hidden,
+  360 px no h-scroll, 44 px targets) · photo (2560 px JPEG + 480 px thumb, row only after upload, text on idle, inline
+  remove + Storage DELETE, each/max = item count, viewer) · video (progress, >50 MB refused with the plain message) ·
+  offline → outbox → reload mid-queue → online → uploaded · judges (overview both teams + feed, override → team total
+  after a poll, reject, release, joker, awards, reveal on/off)
+  Fix-loop: WebKit refuses Blobs in IndexedDB in ephemeral sessions → outbox stores ArrayBuffers; Retry keeps the typed code.
+  After the judge-card heading fix: `-g judges` → 1 passed.
+Screenshots: rally-v2-slice-1-zone.png, rally-v2-slice-1-card.png, rally-v2-slice-2-review.png
+
+D1 round 1 fixes (reviewer 🔴 + 🟡s, rally.html):
+- 🔴 a poll redraw while the iOS photo/video sheet is open detached the file input → picks dropped. Fix: a tap on
+  Add photo/video holds redraws until the pick lands (or 5 min). Regression spec added; NOTE: Playwright's file chooser
+  still delivers to a detached input, so the spec passes with or without the guard (checked by disabling it) — the iOS
+  detach itself is not reproducible in automation; the guard is verified by reading + the chat's real-phone verify.
+- 🟡 slow poll vs newer local answer: an older server `.a` row (by extras.updated) is ignored — covered by the same spec.
+- 🟡 an upload finishing after Lock / code switch stays in the outbox for its own code (no write to another team).
+- 🟡 401/403 writes stay queued (only 400/404/409/413/422 are dropped). 🟡 judge poll while typing no longer swallows the update.
+$ node --test test/rally.test.mjs → # pass 10 # fail 0
+$ npx playwright test test/rally.spec.mjs --project=iphone-webkit → 7 passed (14.2s)
+
+Close gauntlet run 1 RED (docs/evidence/rally-v2-close-gauntlet.txt, run 1): desktop flaky "add photo" (card status stayed
+"Saving…" after the row landed — the card status line was only repainted by uploads, not by the write queue) + ui-audit
+wrap on whole-card buttons (.zcard name/note, .feed row). Fix: flushQ repaints every card status; the two designed wraps
+named in test/ui-audit.config.mjs. Specs: desktop `-g "add photo" --repeat-each=3 --retries=0` → 3 passed;
+iphone-webkit rally.spec → 7 passed.

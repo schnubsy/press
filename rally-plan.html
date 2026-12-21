@@ -39,8 +39,8 @@ li::marker{color:var(--gold)}
 .kick{font-size:12px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
 .lede{margin-top:14px;color:var(--muted)}
 .field{width:100%;min-height:58px;border:0;border-bottom:2px solid var(--gold);border-radius:0;background:transparent;
-  padding:0 2px;font-size:22px;font-weight:500;letter-spacing:3px;text-transform:uppercase}
-.field::placeholder{color:var(--muted);opacity:1;letter-spacing:3px}
+  padding:0 2px;font-size:22px;font-weight:500;letter-spacing:1px}
+.field::placeholder{color:var(--muted);opacity:1}
 .field:focus{outline:none;border-bottom-color:var(--ink)}
 .field:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 .btn{min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 18px;font-weight:600;font-size:15px}
@@ -79,13 +79,22 @@ li::marker{color:var(--gold)}
 .tag.held{color:var(--red);border-color:var(--red)}
 .totals{color:var(--muted);font-size:14px;margin:0 0 4px}
 .totals b{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}
-.filters{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 2px}
+/* missions: print buttons, By zone | By day, search, cards */
+.printrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.printrow .btn{flex:1 1 150px;min-height:48px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0 2px}
+.seg{display:inline-flex;flex:0 0 auto}
+.seg .chip+.chip{margin-left:-1.5px}
 .chip{flex:0 0 auto;min-height:44px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 14px;font-size:14px;font-weight:500}
-.chip[aria-pressed="true"]{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold);font-weight:600}
+.chip[aria-pressed="true"]{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold);font-weight:600;position:relative}
+.search{flex:1 1 180px;min-width:0;min-height:44px;border:1.5px solid var(--outline);border-radius:2px;background:var(--surface);padding:0 12px;font-size:16px}
+.search::placeholder{color:var(--muted);opacity:1}
 .count{font-size:13px;color:var(--muted);margin:8px 0 0}
-.day{font-family:var(--display);font-size:22px;font-weight:500;margin:30px 0 4px;line-height:1.2}
-.mrow{border-left:3px solid var(--line);padding:2px 0 2px 14px;margin:18px 0}
-.mrow.locked{border-left-style:dashed;border-left-color:var(--red)}
+.ghead{margin:30px 0 6px}
+.ghead .day{font-family:var(--display);font-size:22px;font-weight:500;margin:0;line-height:1.2}
+.ghead .meta{margin-top:2px}
+.mcard{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:2px;padding:12px 14px;margin:12px 0}
+.mcard.locked{border-left-style:dashed;border-left-color:var(--red)}
 .mtop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .num{font-family:var(--display);font-style:italic;font-size:18px;color:var(--gold);font-variant-numeric:lining-nums}
 .pts{font-weight:600;color:var(--gold);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
@@ -111,9 +120,42 @@ li::marker{color:var(--gold)}
 .tfail{display:block;color:var(--red);font-size:13px;margin-top:2px}
 /* offline */
 .offline{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:14px}
+/* printable sheets — built into #print only when asked; never shown on screen */
+#print{display:none}
+.sheet,.sheet *{color:#000;background:transparent}
+.sheet{font-family:var(--body);font-size:11pt;line-height:1.35;background:#fff;padding:0}
+.sheet h1{font-family:var(--display);font-size:22pt;margin:0}
+.sheet .sk{font-size:9pt;letter-spacing:2px;text-transform:uppercase;font-weight:600;margin:0 0 2pt}
+.sheet .blank{font-size:14pt;font-weight:600;margin:10pt 0 14pt}
+.pzone h2{font-family:var(--display);font-size:16pt;margin:14pt 0 2pt;padding-bottom:2pt;border-bottom:1.5pt solid #000;break-after:avoid;page-break-after:avoid}
+.pzone .pnote{font-size:9.5pt;margin:2pt 0 6pt}
+.pzone.brk{break-before:page;page-break-before:always}
+.pbox{border:1pt solid #000;padding:6pt 8pt;margin:0 0 8pt;break-inside:avoid;page-break-inside:avoid}
+.ptop{display:flex;align-items:baseline;gap:8pt}
+.ptop .pn{font-weight:700;min-width:28pt}
+.ptop .pti{font-weight:600;flex:1;min-width:0}
+.ptop .ppt{font-weight:600;white-space:nowrap}
+.pbox p{margin:3pt 0}
+.pbox .pm{font-size:9.5pt}
+.pbox .phb{font-style:italic;font-weight:600}
+.pdone{display:flex;align-items:flex-end;gap:10pt;margin-top:2pt}
+.pdone .lines{flex:1}
+.pdone .cb{font-size:13pt;white-space:nowrap;line-height:1}
+.wline{border-bottom:.75pt solid #000;height:18pt}
+.pteams{width:100%;border-collapse:collapse;margin-top:6pt;table-layout:fixed}
+.pteams th,.pteams td{border:.75pt solid #000;padding:2pt 4pt;font-size:8.5pt;text-align:left;overflow-wrap:anywhere}
+.pteams td{height:18pt}
+@media print{
+  @page{margin:12mm}
+  html,body{background:#fff !important;color:#000 !important}
+  body{padding:0}
+  #app{display:none !important}
+  #print{display:block !important;max-width:none;padding:0}
+}
 </style></head>
 <body>
 <div id="app" class="wrap"></div>
+<div id="print" class="wrap" aria-hidden="true"></div>
 <script>
 'use strict';
 /* ---- press · Supabase (publishable key; the shared press_tasks shape, rows scoped by the x-plan-id header) ----
@@ -124,8 +166,10 @@ const PAGE='rally';
 const REST=SB_URL+'/rest/v1/press_tasks';
 const COLS='item_id,title,status,category,week,position,extras,updated_at';
 const LKEY='press:rally-plan:code';
-const TABS=[['tonight','Tonight'],['missions','Missions'],['route','Route'],['stations','Stations'],['scoring','Scoring'],['rules','Rules'],['todo','To-do']];
+const BAD='That code isn\'t right — check with Mark';
+const TABS=[['tonight','Tonight'],['missions','Missions'],['zones','Zones'],['stations','Stations'],['scoring','Scoring'],['rules','Rules'],['todo','To-do']];
 const TAB_IDS=TABS.map(t=>t[0]);
+const TAB_ALIAS={route:'zones'};
 const DAYS12=['1','2','3','4','5','6','7','8','9','10','11','12'];
 
 const $=s=>document.querySelector(s);
@@ -137,11 +181,11 @@ const store={
   del(k){try{localStorage.removeItem(k);}catch(e){}}
 };
 
-const S={state:'gate',G:'',pin:'',err:'',cfg:{},missions:[],calls:{},plan:null,ticks:{},pending:{},failed:{},zone:'ALL',tab:'tonight'};
+const S={state:'gate',code:'',meta:{},G:'',game:'',err:'',cfg:{},missions:[],calls:{},plan:null,ticks:{},pending:{},failed:{},
+  by:'zone',q:'',sheet:'team',tab:'tonight'};
 
 /* ---- data layer (rally.html's shape) ---- */
-const sidGame=()=>'rally:'+S.G;
-const sidJudge=()=>'rally:'+S.G+':j:'+S.pin;
+const sidJudge=()=>'rally:j:'+S.code;
 function H(sid,extra){return Object.assign({'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','x-plan-id':sid},extra||{});}
 async function req(url,opt){
   const ac=typeof AbortController==='function'?new AbortController():null;
@@ -161,26 +205,37 @@ async function upsert(sid,row){
     headers:H(sid,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(body)});
   if(!r.ok) throw new Error('HTTP '+r.status);
 }
-function parseCode(v){
-  const p=String(v||'').toUpperCase().trim().split(/[\s\-]+/).filter(Boolean);
-  if(p.length<2) return null;
-  const G=p[0].replace(/[^A-Z0-9]/g,''), pin=p.slice(1).join('').replace(/[^A-Z0-9]/g,'');
-  return (G&&pin)?{G,pin}:null;
-}
 const obj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
 const arr=v=>Array.isArray(v)?v:[];
 const TODO=()=>S.G+'.j.todo.';
+/* A typed code, normalised: trimmed, lower-case, letters and digits only. */
+const normCode=v=>String(v==null?'':v).trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+
+/* Judge codes only. Ask both doors at once: rally:j:<code> (a judge meta row opens the plan) and rally:t:<code> (a team
+   code is refused here). Resolves the judge meta, or null (refuse); throws only when the judge door can't be reached. */
+async function resolveCode(code){
+  const ask=sid=>getRows(sid,'*.meta');
+  const [j,t]=await Promise.allSettled([ask('rally:j:'+code),ask('rally:t:'+code)]);
+  const find=(r,role)=>{ if(r.status!=='fulfilled') return null; const row=arr(r.value).find(x=>obj(x.extras).role===role); return row||null; };
+  const jr=find(j,'judge');
+  if(jr){ const x=obj(jr.extras); const G=x.G||String(jr.item_id||'').replace(/\.j\.meta$/,''); if(G&&x.game) return Object.assign({},x,{G}); }
+  if(find(t,'team')) return null;
+  if(j.status==='rejected') throw j.reason;
+  return null;
+}
 
 async function loadAll(){
-  const [game,judge]=await Promise.all([getRows(sidGame(),S.G+'.*'),getRows(sidJudge(),S.G+'.j.*')]);
-  const cfg=game.find(r=>r.item_id===S.G+'.cfg');
+  const G=S.G;
+  const [game,judge]=await Promise.all([getRows(S.game,G+'.*'),getRows(sidJudge(),G+'.j.*')]);
+  const cfg=game.find(r=>r.item_id===G+'.cfg');
   S.cfg=obj(cfg&&cfg.extras);
-  S.missions=game.filter(r=>r.item_id.indexOf(S.G+'.m.')===0).map(r=>{
+  S.missions=game.filter(r=>r.item_id.indexOf(G+'.m.')===0).map(r=>{
     const x=obj(r.extras);
-    return {key:r.item_id.slice((S.G+'.m.').length),num:x.num==null?'':x.num,title:r.title||'',day:String(r.category==null?'':r.category),zone:r.week||'ANY',pos:Number(r.position)||0,x};
-  }).sort((a,b)=>a.pos-b.pos);
-  const calls=judge.find(r=>r.item_id===S.G+'.j.calls'); S.calls=obj(calls&&calls.extras);
-  const plan=judge.find(r=>r.item_id===S.G+'.j.plan'); S.plan=plan?obj(plan.extras):null;
+    return {key:r.item_id.slice((G+'.m.').length),num:x.num==null?'':String(x.num),title:r.title||'',day:r.category==null?'':String(r.category),
+      zone:r.week==null?'':String(r.week),pos:Number(r.position)||0,x};
+  }).filter(m=>!m.x.draft).sort((a,b)=>a.pos-b.pos);                       // drafts never reach the page
+  const calls=judge.find(r=>r.item_id===G+'.j.calls'); S.calls=obj(calls&&calls.extras);
+  const plan=judge.find(r=>r.item_id===G+'.j.plan'); S.plan=plan?obj(plan.extras):null;
   applyTicks(judge);
 }
 function applyTicks(rows){
@@ -193,22 +248,27 @@ function applyTicks(rows){
 }
 
 /* ---- formatting ---- */
-function zoneName(z){return obj(S.cfg.zones)[z]||z;}
+const zones=()=>arr(S.cfg.zones).map(obj).filter(z=>z.code!=null&&z.code!=='');
+function zoneOf(code){ return zones().find(z=>String(z.code)===String(code))||null; }
+function zoneName(code){ const z=zoneOf(code); return z?(z.name||z.code):(code||''); }
 function dayLabel(d){const n=obj(S.cfg.days)[d];return n?('Day '+d+' · '+n):(d==='S'?'Stocking fillers':(d?'Day '+d:'Other'));}
+const n0=v=>Number(v)||0;
+const numOr=(v,alt)=>typeof v==='number'?v:n0(alt);
 function ptsLabel(x){
   if(x.info) return '—';
-  if(x.judged) return 'up to '+x.judged+', judged';
-  if(x.hidden) return 'hidden, up to '+x.hidden;
+  if(x.judged){ const m=numOr(x.judged===true?null:x.judged,x.max); return (x.base?x.base+' + ':'')+'up to '+m+', judged'; }
+  if(x.hidden){ const m=numOr(x.hidden===true?null:x.hidden,x.max); return 'hidden, up to '+m; }
   if(x.each) return x.each+' each'+(x.max?', up to '+x.max:'')+(x.bonus?' (+'+x.bonus+' all)':'');
   return String(x.pts||0);
 }
 function ptsMax(x){
   if(x.info) return 0;
-  if(x.judged) return Number(x.judged)||0;
-  if(x.hidden) return Number(x.hidden)||0;
-  if(x.each) return (Number(x.each)||0)*(Number(x.max)||0)+(Number(x.bonus)||0);
-  return Number(x.pts)||0;
+  if(x.judged) return n0(x.base)+numOr(x.judged===true?null:x.judged,x.max);
+  if(x.hidden) return numOr(x.hidden===true?null:x.hidden,x.max);
+  if(x.each) return n0(x.each)*n0(x.max)+n0(x.bonus);
+  return n0(x.pts);
 }
+const ANSWER={photo:'Photo',video:'Video',text:'Text',any:'Any'};
 /* Any field as TEXT: a string or number → a paragraph; an array → a list; an object → label/value lines. Never markup. */
 function block(v,cls){
   if(v==null||v==='') return '';
@@ -239,6 +299,28 @@ function nowIndex(rows){
   return idx;
 }
 
+/* Missions grouped: by zone (cfg.zones array order, then anything unzoned) or by Day (1–12, S, then Other). */
+function groupMissions(list,by){
+  const out=[];
+  if(by==='day'){
+    const order=DAYS12.concat(['S']), keys=[], m={};
+    list.forEach(x=>{ if(!m[x.day]){m[x.day]=[];keys.push(x.day);} m[x.day].push(x); });
+    keys.sort((a,b)=>{ const ia=order.indexOf(a), ib=order.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
+    keys.forEach(k=>out.push({key:k,name:dayLabel(k),zone:null,items:m[k]}));
+    return out;
+  }
+  const zs=zones(), known={};
+  zs.forEach(z=>{ known[String(z.code)]=1; const items=list.filter(x=>x.zone===String(z.code)); if(items.length) out.push({key:z.code,name:z.name||z.code,zone:z,items}); });
+  const rest=list.filter(x=>!known[x.zone]);
+  if(rest.length) out.push({key:'',name:'Other',zone:null,items:rest});
+  return out;
+}
+const callText=m=>m.x.locked?(S.calls[m.key]||''):'';
+function matches(m,q){
+  if(!q) return true;
+  return [m.num,m.title,m.x.text,callText(m)].some(v=>String(v==null?'':v).toLowerCase().indexOf(q)>=0);
+}
+
 /* ---- the sections ---- */
 function viewTonight(p){
   const tl=arr(p.tonight), ni=nowIndex(tl);
@@ -250,34 +332,46 @@ function viewTonight(p){
   const body=head+glance+sec('Timeline',rows)+sec('Calls',block(p.calls));
   return body||empty();
 }
+function missionCard(m){
+  const x=m.x, locked=!!x.locked, text=locked?callText(m):(x.text||'');
+  const day=m.day?'<span>'+esc(dayLabel(m.day))+'</span>':'';
+  return '<div class="mrow mcard'+(locked?' locked':'')+'" data-key="'+esc(m.key)+'"><div class="mtop"><span class="num">'+esc(m.num)+'</span><span class="pts">'+esc(ptsLabel(x))+'</span></div>'+
+    '<div class="mtitle">'+esc(m.title)+'</div>'+(text?'<div class="mtext">'+esc(text)+'</div>':'')+
+    '<div class="meta">'+(locked?'<span class="tag held">Held back</span>':'')+(S.by==='day'&&m.zone?'<span>'+esc(zoneName(m.zone))+'</span>':'')+day+
+    (x.proof?'<span>Proof: '+esc(x.proof)+'</span>':'')+(ANSWER[x.answer]?'<span>Answer: '+ANSWER[x.answer]+'</span>':'')+
+    (x.window?'<span>Open '+esc(x.window)+'</span>':'')+'</div></div>';
+}
+function missionList(){
+  const q=S.q.trim().toLowerCase();
+  const shown=S.missions.filter(m=>matches(m,q));
+  const groups=groupMissions(shown,S.by);
+  const head=g=>{ const z=g.zone||{};
+    const meta=(z.parking?'<span>Parking: '+esc(z.parking)+'</span>':'')+(z.note?'<span class="pre">'+esc(z.note)+'</span>':'');
+    return '<div class="ghead"><h2 class="day">'+esc(g.name)+'</h2>'+(meta?'<div class="meta">'+meta+'</div>':'')+'</div>'; };
+  const list=groups.map(g=>head(g)+g.items.map(missionCard).join('')).join('');
+  return '<p class="count" aria-live="polite">'+shown.length+' shown</p>'+(list||'<p class="empty">'+(q?'No missions match.':'No missions yet.')+'</p>');
+}
 function viewMissions(p){
-  const zones=Object.keys(obj(S.cfg.zones));
   const all=S.missions, scoring=all.filter(m=>!m.x.info);
   const max=all.reduce((s,m)=>s+ptsMax(m.x),0);
-  const shown=all.filter(m=>S.zone==='ALL'||m.zone===S.zone);
-  const order=DAYS12.concat(['S']);
-  const groups=[]; const by={};
-  shown.forEach(m=>{ if(!by[m.day]){by[m.day]=[];groups.push(m.day);} by[m.day].push(m); });
-  groups.sort((a,b)=>{ const ia=order.indexOf(a), ib=order.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
-  const row=m=>{ const x=m.x, locked=!!x.locked, text=locked?(S.calls[m.key]||''):(x.text||'');
-    return '<div class="mrow'+(locked?' locked':'')+'"><div class="mtop"><span class="num">'+esc(m.num)+'</span><span class="pts">'+esc(ptsLabel(x))+'</span></div>'+
-      '<div class="mtitle">'+esc(m.title)+'</div>'+(text?'<div class="mtext">'+esc(text)+'</div>':'')+
-      '<div class="meta">'+(locked?'<span class="tag held">Held back</span>':'')+'<span>'+esc(zoneName(m.zone))+'</span>'+
-      (x.proof?'<span>Proof: '+esc(x.proof)+'</span>':'')+(x.window?'<span>Open '+esc(x.window)+'</span>':'')+'</div></div>'; };
-  const list=groups.map(g=>'<h2 class="day">'+esc(dayLabel(g))+'</h2>'+by[g].map(row).join('')).join('');
   const jn=obj(p.judgeNotes);
   const sub=(h,b)=>b?'<h3 class="sub">'+esc(h)+'</h3>'+b:'';
   const notes=sub('Riddle answers',block(jn.riddles))+sub('Spares',block(jn.spares));
   if(!all.length&&!notes) return empty();
+  const seg=[['zone','By zone'],['day','By day']].map(b=>'<button class="chip" data-by="'+b[0]+'" aria-pressed="'+(S.by===b[0])+'">'+b[1]+'</button>').join('');
   return '<p class="totals"><b>'+all.length+'</b> missions ('+scoring.length+' scored) · up to <b>'+max+'</b> points on offer</p>'+
-    '<div class="filters" role="group" aria-label="Filter by zone">'+['ALL'].concat(zones).map(z=>'<button class="chip" data-zone="'+esc(z)+'" aria-pressed="'+(S.zone===z)+'">'+esc(z==='ALL'?'All':zoneName(z))+'</button>').join('')+'</div>'+
-    '<p class="count">'+shown.length+' shown</p>'+(list||'<p class="empty">No missions in this zone.</p>')+
+    '<div class="printrow"><button class="btn" data-print="team">Print team sheet</button><button class="btn" data-print="judge">Print judge sheet</button></div>'+
+    '<div class="tools"><div class="seg" role="group" aria-label="Group missions">'+seg+'</div>'+
+    '<input class="search" id="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Search missions" aria-label="Search missions" value="'+esc(S.q)+'"></div>'+
+    '<div id="mlist">'+missionList()+'</div>'+
     (notes?'<h2>Judge notes</h2>'+notes:'');
 }
-function viewRoute(p){
+function viewZones(p){
   const r=obj(p.route);
-  const zones=arr(r.zones).map(z=>{ z=obj(z); return '<div class="panel"><h3>'+esc(z.name)+'</h3>'+block(z.has)+(z.check?'<dl class="kv"><dt>Check Sunday</dt><dd>'+esc(z.check)+'</dd></dl>':'')+'</div>'; }).join('');
-  const body=zones+sec('Parking',block(r.parking))+sec('Bounds',block(r.bounds));
+  const cards=zones().map(z=>{
+    const kv=(z.parking?'<dt>Parking</dt><dd>'+esc(z.parking)+'</dd>':'')+(z.bonus!=null&&z.bonus!==''?'<dt>Bonus</dt><dd>'+esc(z.bonus)+'</dd>':'');
+    return '<div class="panel"><h3>'+esc(z.name||z.code)+'</h3>'+(z.note?'<p class="pre">'+esc(z.note)+'</p>':'')+(kv?'<dl class="kv">'+kv+'</dl>':'')+'</div>'; }).join('');
+  const body=cards+sec('Parking',block(r.parking))+sec('Bounds',block(r.bounds));
   return body||empty();
 }
 const ST_FIELDS=[['day','Day'],['where','Where'],['open','Open'],['game','Game'],['score','Score'],['snack','Snack'],['also','Also']];
@@ -307,13 +401,43 @@ function viewTodo(p){
   return '<div class="prog"><span><b>'+n+'</b> of '+items.length+' done</span><span class="bar" aria-hidden="true"><i style="width:'+Math.round(100*n/items.length)+'%"></i></span></div>'+
     groups.map(g=>(g?'<h2>'+esc(g)+'</h2>':'')+by[g].map(row).join('')).join('');
 }
-const VIEWS={tonight:viewTonight,missions:viewMissions,route:viewRoute,stations:viewStations,scoring:viewScoring,rules:viewRules,todo:viewTodo};
+const VIEWS={tonight:viewTonight,missions:viewMissions,zones:viewZones,stations:viewStations,scoring:viewScoring,rules:viewRules,todo:viewTodo};
+
+/* ---- printable sheets: black on white, zones in cfg.zones order, one box per mission with write-in lines + a done box.
+   TEAM sheet: held-back missions say only "Held back — we'll text you". JUDGE sheet: the call text + a points column per team. */
+function sheet(kind){
+  const judge=kind==='judge';
+  const teams=arr(S.meta.teams).map(obj).filter(t=>t.name);
+  const title=S.cfg.title||(S.plan&&S.plan.title)||'Christmas Rally';
+  const box=m=>{ const x=m.x, locked=!!x.locked;
+    const text=locked?(judge&&callText(m)?'<p class="pre"><span class="phb">Held back:</span> '+esc(callText(m))+'</p>':'<p class="phb">Held back — we\'ll text you</p>'):(x.text?'<p class="pre">'+esc(x.text)+'</p>':'');
+    const meta=[m.day?dayLabel(m.day):'',x.proof?'Proof: '+x.proof:'',x.window?'Open '+x.window:''].filter(Boolean).map(esc).join(' · ');
+    const cols=judge&&teams.length&&!x.info?'<table class="pteams"><tr>'+teams.map(t=>'<th>'+esc(t.name)+'</th>').join('')+'</tr><tr>'+teams.map(()=>'<td></td>').join('')+'</tr></table>':'';
+    return '<div class="pbox" data-key="'+esc(m.key)+'"><div class="ptop"><span class="pn">'+esc(m.num)+'</span><span class="pti">'+esc(m.title)+'</span><span class="ppt">'+esc(ptsLabel(x))+'</span></div>'+
+      text+(meta?'<p class="pm">'+meta+'</p>':'')+
+      (x.info?'':'<div class="pdone"><div class="lines"><div class="wline"></div><div class="wline"></div></div><span class="cb">☐ done</span></div>')+cols+'</div>'; };
+  const zs=groupMissions(S.missions,'zone').map((g,i)=>{ const z=g.zone||{};
+    const note=[z.parking?'Parking: '+z.parking:'',z.note||''].filter(Boolean).map(esc).join(' · ');
+    return '<section class="pzone'+(i&&g.items.length>=3?' brk':'')+'"><h2>'+esc(g.name)+'</h2>'+(note?'<p class="pnote">'+note+'</p>':'')+g.items.map(box).join('')+'</section>'; }).join('');
+  return '<div class="sheet" data-sheet="'+kind+'"><p class="sk">'+(judge?'Judge sheet':'Team sheet')+'</p><h1>'+esc(title)+'</h1>'+
+    '<p class="blank">'+(judge?'Judge':'Team')+': ________________________</p>'+(zs||'<p>No missions yet.</p>')+'</div>';
+}
+function renderPrint(){
+  const el=$('#print'); if(!el) return;
+  document.body.setAttribute('data-print',S.state==='ready'?S.sheet:'');
+  el.innerHTML=S.state==='ready'?sheet(S.sheet):'';
+}
+function printSheet(kind){
+  S.sheet=kind==='judge'?'judge':'team';
+  renderPrint();
+  window.print();                                           // still inside the tap: iPhone Safari + desktop both allow it
+}
 
 /* ---- screens ---- */
 function renderGate(busy){
   $('#app').innerHTML='<div class="gate"><div><p class="kick">Christmas Rally</p><h1>The <em>Plan</em></h1><span class="ribbon-rule" aria-hidden="true"></span>'+
     '<p class="lede">For the judges. Enter your judge code.</p></div>'+
-    '<input class="field" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="WORD-1234" aria-label="Judge code">'+
+    '<input class="field" id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="your code" aria-label="Judge code">'+
     '<button class="btn primary block" id="go"'+(busy?' disabled':'')+'>'+(busy?'Checking…':'Open the plan')+'</button>'+
     '<div class="err" id="err" role="alert">'+esc(S.err)+'</div></div>';
   const go=()=>signIn($('#code').value);
@@ -333,22 +457,27 @@ function renderPlan(keepScroll){
   if(cur&&cur.scrollIntoView){ try{ cur.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){} }
   if(!keepScroll) window.scrollTo(0,0);
 }
-function render(keep){ if(S.state==='ready') renderPlan(keep); else if(S.state==='offline') renderOffline(); else renderGate(S.state==='loading'); }
+function render(keep){
+  if(S.state==='ready') renderPlan(keep); else if(S.state==='offline') renderOffline(); else renderGate(S.state==='loading');
+  renderPrint();
+}
 
 async function signIn(raw,quiet){
-  const p=parseCode(raw);
-  if(!p){ S.err='That code doesn\'t open the plan.'; S.state='gate'; render(); return; }
-  S.G=p.G; S.pin=p.pin; S.err=''; S.state='loading'; if(!quiet) render();
+  const code=normCode(raw);
+  if(!code){ S.err=BAD; S.state='gate'; render(); return; }
+  S.code=code; S.err=''; S.state='loading'; if(!quiet) render();
+  let meta;
+  try{ meta=await resolveCode(code); }catch(e){ S.state='offline'; render(); return; }
+  if(!meta){ store.del(LKEY); S.code=''; S.state='gate'; S.err=BAD; render(); return; }
+  S.meta=meta; S.G=meta.G; S.game=String(meta.game);
   try{
-    const j=await getRows(sidJudge(),S.G+'.j.meta');
-    if(!j.length){ store.del(LKEY); S.state='gate'; S.err='That code doesn\'t open the plan.'; render(); return; }
     S.ticks={}; S.pending={}; S.failed={};
     await loadAll();
-    store.set(LKEY,S.G+'-'+S.pin);
+    store.set(LKEY,code);
     S.state='ready'; render();
   }catch(e){ S.state='offline'; render(); }
 }
-function lock(){ store.del(LKEY); S.state='gate'; S.err=''; S.G=''; S.pin=''; S.plan=null; S.missions=[]; S.cfg={}; S.calls={}; S.ticks={}; render(); }
+function lock(){ store.del(LKEY); S.state='gate'; S.err=''; S.code=''; S.meta={}; S.G=''; S.game=''; S.plan=null; S.missions=[]; S.cfg={}; S.calls={}; S.ticks={}; S.q=''; render(); }
 
 /* ---- to-do ticks: the page's only writes — one row per item (<G>.j.todo.<id>, judge sync id), so two judges never
    overwrite each other. Optimistic; a failed save puts the tick back and says so on that row. ---- */
@@ -371,22 +500,27 @@ async function refreshTicks(){
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshTicks(); });
 window.addEventListener('focus',()=>refreshTicks());
 
-function tabFromHash(){ const h=(location.hash||'').replace(/^#/,''); return TAB_IDS.indexOf(h)>=0?h:null; }
+function tabFromHash(){ let h=(location.hash||'').replace(/^#/,''); h=TAB_ALIAS[h]||h; return TAB_IDS.indexOf(h)>=0?h:null; }
 window.addEventListener('hashchange',()=>{ const t=tabFromHash(); if(!t) return; S.tab=t; if(S.state==='ready'){ render(); if(t==='todo') refreshTicks(); } });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   const d=b.dataset;
-  if(b.id==='retry'){ signIn(S.G+'-'+S.pin); }
+  if(b.id==='retry'){ signIn(S.code); }
   else if(d.act==='lock'){ lock(); }
-  else if(d.zone!=null){ S.zone=d.zone; render(true); }
+  else if(d.print){ printSheet(d.print); }
+  else if(d.by){ S.by=d.by==='day'?'day':'zone'; render(true); }
   else if(d.todo!=null){ toggle(d.todo); }
+});
+document.addEventListener('input',e=>{                        // search filters in place: the field keeps focus
+  if(e.target.id!=='q') return;
+  S.q=e.target.value; const l=$('#mlist'); if(l) l.innerHTML=missionList();
 });
 
 (function boot(){
   const t=tabFromHash(); S.tab=t||'tonight';
-  if(!t){ try{ history.replaceState(null,'',location.pathname+location.search+'#'+S.tab); }catch(e){} }   // a code is never read from the URL
+  if(t!==(location.hash||'').replace(/^#/,'')){ try{ history.replaceState(null,'',location.pathname+location.search+'#'+S.tab); }catch(e){} }   // a code is never read from the URL
   const saved=store.get(LKEY);
-  if(saved){ S.state='loading'; render(); signIn(saved,true); } else render();
+  if(typeof saved==='string'&&normCode(saved)){ S.state='loading'; render(); signIn(saved,true); } else render();
 })();
 </script>
 </body></html>

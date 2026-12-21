@@ -4,604 +4,877 @@
 <meta name="page-title" content="Christmas Rally">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwRDEyMzAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4IDgpIHNjYWxlKDIpIiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEQzQTIiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDE1czEtMSA0LTEgNSAyIDggMiA0LTEgNC0xVjNzLTEgMS00IDEtNS0yLTgtMi00IDEtNCAxeiIvPjxsaW5lIHgxPSI0IiB5MT0iMjIiIHgyPSI0IiB5Mj0iMTUiLz48L2c+PC9zdmc+">
 <meta name="theme-color" content="#0D1230">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,400&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Work+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
 <meta name="robots" content="noindex">
 <style>
-/* The Midnight Programme — velvet navy, ivory, champagne. Didone (Bodoni Moda) only at >=18px; everything smaller is Work Sans. */
+/* The Midnight Programme — velvet navy, ivory, champagne. Bodoni Moda only at >=18px; everything smaller is Work Sans.
+   Fonts load non-blocking (media=print swap): the page paints at once in the fallback stack. */
 :root{--bg:#0D1230;--surface:#161C40;--raise:#1D2450;--ink:#F5EFE3;--muted:#A9AEC8;--line:#333A70;
   --gold:#E8D3A2;--ink-on-gold:#0D1230;--red:#E98A80;--green:#8FD6AE;--track:#262C5A;--outline:#3A4180;color-scheme:dark;
   --body:"Work Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--display:"Bodoni Moda",Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;
-  padding:0 0 calc(24px + env(safe-area-inset-bottom))}
-button,input,select{font:inherit;color:inherit}
+  padding:0 0 calc(32px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px}
-h1{font-family:var(--display);font-size:46px;line-height:1.02;margin:0;font-weight:500;letter-spacing:-.3px}
-h1 em,.chapter em,.team em{font-style:italic;font-weight:400;color:var(--gold)}
-h2{font-family:var(--display);font-size:22px;margin:30px 0 10px;color:var(--ink);font-weight:500;line-height:1.2}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+h1{font-family:var(--display);font-size:44px;line-height:1.04;margin:0;font-weight:500;letter-spacing:-.3px}
+h1 em,.team em{font-style:italic;font-weight:400;color:var(--gold)}
+h2{font-family:var(--display);font-size:22px;margin:28px 0 8px;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+h3{margin:0}
 .muted{color:var(--muted)} .small{font-size:13px} .gold{color:var(--gold)} .red{color:var(--red)}
 .ribbon-rule{display:block;width:44px;height:3px;background:var(--gold);margin:16px 0 0;border:0}
 /* sign-in */
-.gate{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;gap:18px;padding:0 0 32px}
+.gate{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:32px 0}
 .gate p{margin:0}
-.hero{position:relative;height:330px;margin:0 -16px -150px;overflow:hidden;pointer-events:none;
-  background:
-    radial-gradient(circle at 18% 22%,rgba(232,211,162,.55) 0,rgba(232,211,162,0) 22px),
-    radial-gradient(circle at 74% 14%,rgba(245,239,227,.40) 0,rgba(245,239,227,0) 30px),
-    radial-gradient(circle at 58% 38%,rgba(232,211,162,.35) 0,rgba(232,211,162,0) 16px),
-    radial-gradient(circle at 88% 44%,rgba(232,211,162,.50) 0,rgba(232,211,162,0) 12px),
-    radial-gradient(circle at 34% 50%,rgba(245,239,227,.28) 0,rgba(245,239,227,0) 26px),
-    radial-gradient(circle at 8% 60%,rgba(232,211,162,.30) 0,rgba(232,211,162,0) 14px),
-    radial-gradient(circle at 46% 12%,rgba(232,211,162,.42) 0,rgba(232,211,162,0) 9px),
-    radial-gradient(ellipse 120% 92% at 50% 0%,#2A2F63 0%,#0D1230 74%)}
-.hero::before{content:"";position:absolute;inset:0;
-  background:
-    radial-gradient(circle at 28% 32%,rgba(245,239,227,.55) 0,rgba(245,239,227,0) 7px),
-    radial-gradient(circle at 66% 26%,rgba(232,211,162,.60) 0,rgba(232,211,162,0) 6px),
-    radial-gradient(circle at 82% 30%,rgba(245,239,227,.45) 0,rgba(245,239,227,0) 5px),
-    radial-gradient(circle at 14% 40%,rgba(232,211,162,.50) 0,rgba(232,211,162,0) 5px),
-    radial-gradient(circle at 52% 52%,rgba(232,211,162,.40) 0,rgba(232,211,162,0) 8px)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,18,48,0) 40%,var(--bg) 96%)}
-@media (prefers-reduced-motion:no-preference){
-  .hero::before{animation:glow 5s ease-in-out infinite alternate}
-  @keyframes glow{from{opacity:.55}to{opacity:1}}
-}
-.gate .title{position:relative}
-.gate .kick{font-size:12px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
-.gate .lede{margin-top:14px;color:var(--muted)}
+.kick{font-size:12px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.lede{margin-top:14px;color:var(--muted)}
 .field{width:100%;min-height:58px;border:0;border-bottom:2px solid var(--gold);border-radius:0;background:transparent;
-  padding:0 2px;font-size:22px;font-weight:500;letter-spacing:3px;text-transform:uppercase;margin-top:6px}
-.field::placeholder{color:var(--muted);opacity:1;letter-spacing:3px}
+  padding:0 2px;font-size:22px;font-weight:500;letter-spacing:2px}
+.field::placeholder{color:var(--muted);opacity:1}
 .field:focus{outline:none;border-bottom-color:var(--ink)}
 .field:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-.btn{min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 18px;
-  font-weight:600;font-size:15px;letter-spacing:.2px;color:var(--ink)}
+.btn{min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 16px;
+  font-weight:600;font-size:15px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .btn.primary{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold)}
-.btn.block{width:100%} .btn.ghost{background:transparent}
-.gate .btn.primary{min-height:56px;font-size:15px;letter-spacing:2px;text-transform:uppercase}
+.btn.block{width:100%}
+.gate .btn.primary{min-height:56px;letter-spacing:2px;text-transform:uppercase}
 .btn[disabled]{opacity:.5}
 .err{color:var(--red);min-height:22px}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:44px;min-width:44px;padding:0 10px;font-size:14px}
 /* header */
-.top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
-.toprow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
-.team{font-family:var(--display);font-size:28px;font-weight:500;line-height:1.15;min-width:0;overflow-wrap:anywhere}
-.clock{font-variant-numeric:tabular-nums;font-weight:600;font-size:18px;color:var(--gold);white-space:nowrap}
-.stats{display:flex;gap:4px 14px;margin-top:4px;flex-wrap:wrap;align-items:center}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:calc(8px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.team{font-family:var(--display);font-size:24px;font-weight:500;line-height:1.15;min-width:0;overflow-wrap:anywhere}
+.scoreline{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-top:2px}
+.score{font-family:var(--display);font-size:40px;font-weight:500;line-height:1;color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.score small{font-family:var(--body);font-size:14px;color:var(--muted);font-weight:500;margin-left:4px}
 .pill{font-size:13px;color:var(--muted);white-space:nowrap}
 .pill b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.pill.warn{color:var(--red);border:1px solid var(--red);border-radius:2px;padding:1px 8px} .pill.ok{color:var(--green)}
-.progress{height:3px;background:var(--track);margin:12px -16px 0}
-.progress i{display:block;height:100%;background:var(--gold);max-width:100%}
+.pill.warn{color:var(--red)} .pill.ok{color:var(--green)}
+.warnline{margin:8px 0 0;font-size:13px;color:var(--red)}
 .banner{margin:16px 0 0;padding:12px 14px;border-radius:2px;background:var(--surface);border-left:3px solid var(--gold)}
-/* filters */
-.filters{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 2px}
-.chip{flex:0 0 auto;min-height:44px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 14px;font-size:14px;font-weight:500}
-.chip[aria-pressed="true"]{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold);font-weight:600}
-.seg{display:flex;border:1.5px solid var(--outline);border-radius:2px;overflow:hidden;margin-top:16px}
+.banner .win{font-family:var(--display);font-size:22px;color:var(--gold)}
+/* controls */
+.seg{display:flex;border:1.5px solid var(--outline);border-radius:2px;overflow:hidden;margin-top:14px}
 .seg button{flex:1;min-height:44px;border:0;background:transparent;font-weight:500;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--raise);color:var(--gold);font-weight:600}
-/* chapters (Days) */
-.chapter{margin:40px 0 4px}
-.chapter h2{font-size:30px;margin:0;line-height:1.1}
-.chapter p{margin:6px 0 0;font-style:italic;color:var(--muted);font-size:15px}
-/* missions — museum wall labels */
-.card{border-left:3px solid var(--line);padding:2px 0 4px 16px;margin:26px 0}
-.card.done{border-left-color:var(--gold)}
-.card.locked{border-left-style:dashed}
-.mhead{display:block}
-.num{display:block;font-family:var(--display);font-style:italic;font-weight:400;font-size:18px;line-height:1.2;color:var(--gold);font-variant-numeric:lining-nums}
-.mtitle{display:block;font-family:var(--display);font-size:20px;font-weight:500;line-height:1.25;margin-top:2px}
-.mtext{margin:8px 0;font-size:15.5px;line-height:1.5}
-.claimed{font-style:italic;color:var(--gold);font-size:14.5px;margin:6px 0 0}
-.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:6px}
-.tag.new{color:var(--gold);font-weight:600;letter-spacing:1.6px;text-transform:uppercase;font-size:12px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.acts>*{flex:0 0 auto}
-.acts .btn{min-height:48px;white-space:nowrap}
-.step{display:flex;align-items:center;border:1.5px solid var(--outline);border-radius:2px;overflow:hidden}
-.step button{width:52px;min-height:52px;border:0;background:transparent;font-size:24px;font-weight:500;color:var(--gold)}
-.step span{min-width:64px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
-.pts{margin-left:auto;font-weight:600;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
-.photo{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
-.photo input{position:absolute;inset:0;margin:0;overflow:hidden;font-size:0;opacity:0;width:100%;height:100%}
-details.rules{margin:40px 0 0;border-top:1px solid var(--line);padding:6px 0 0}
-details.rules summary{font-family:var(--display);font-size:20px;font-weight:500;min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}
-details.rules summary::-webkit-details-marker{display:none}
-details.rules summary::after{content:"+";font-family:var(--body);color:var(--gold);font-size:22px;padding:0 4px}
-details.rules[open] summary::after{content:"−"}
-details.rules ol{margin:6px 0 0;padding-left:22px}
-details.rules li{margin:8px 0}
-details.rules li::marker{color:var(--gold)}
-/* judge — The Judges' Table */
-.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0 4px}
-.card.panel{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:6px 16px;margin:10px 0}
-#jsum.panel{padding:14px 16px}
-.card.panel.seal{position:relative;padding-top:32px}
-.seal::before{content:"";position:absolute;top:-20px;right:16px;width:42px;height:42px;border-radius:50%;
-  background:radial-gradient(circle at 36% 32%,#F7EBCB 0,#E8D3A2 42%,#C9AE72 100%);
-  box-shadow:inset 0 0 0 4px rgba(13,18,48,.18),0 0 0 3px var(--surface),0 2px 8px rgba(0,0,0,.45)}
-.seal::after{content:"";position:absolute;top:-8px;right:28px;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(13,18,48,.45)}
-.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.search{width:100%;min-height:48px;margin-top:10px;border:1.5px solid var(--outline);border-radius:2px;background:var(--surface);padding:0 12px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 2px}
+.chip{flex:0 0 auto;min-height:44px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 14px;font-size:14px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold);font-weight:600}
+/* zone cards */
+.zcard{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);
+  border-radius:2px;padding:14px 16px;margin:12px 0;min-height:64px}
+.zcard .zname{display:block;font-family:var(--display);font-size:21px;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+.zcard .znote{display:block;color:var(--muted);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.zcard .zstat{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px;font-weight:600;color:var(--gold)}
+.zcard.alldone{border-left-color:var(--green)}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 12px 0 0;border:0;background:none;color:var(--gold);font-weight:600;font-size:15px}
+.zhead{margin:6px 0 4px}
+.zhead h2{margin:0;font-size:28px}
+.zhead p{margin:6px 0 0;color:var(--muted);overflow-wrap:anywhere}
+.dayh{font-family:var(--display);font-size:22px;font-weight:500;margin:30px 0 4px}
+/* mission cards */
+.mcard{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:2px;padding:14px 16px;margin:16px 0}
+.mcard.done{border-left-color:var(--gold)}
+.mcard.locked{border-left-style:dashed}
+.mhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.num{white-space:nowrap;font-family:var(--display);font-style:italic;font-size:18px;color:var(--gold);font-variant-numeric:lining-nums}
+.mpts{font-weight:600;color:var(--gold);font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mtitle{display:block;font-family:var(--display);font-size:20px;font-weight:500;line-height:1.25;margin-top:2px;overflow-wrap:anywhere}
+.mtext{margin:8px 0;font-size:15.5px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.tag{font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold)}
+.held{margin:10px 0 0;color:var(--muted);font-style:italic}
+.answer{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.adds{display:flex;flex-wrap:wrap;gap:10px}
+.adds .btn{flex:1 1 140px;min-height:52px}
+.pick{position:relative;overflow:hidden}
+.pick input{position:absolute;inset:0;margin:0;opacity:0;width:100%;height:100%;font-size:0;cursor:pointer}
+.txt{width:100%;min-height:76px;margin-top:10px;border:1.5px solid var(--outline);border-radius:2px;background:var(--bg);padding:10px 12px;font-size:16px;line-height:1.4;resize:vertical}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--outline);border-radius:2px;overflow:hidden;margin-top:10px}
+.step button{width:52px;min-height:52px;border:0;background:transparent;font-size:24px;color:var(--gold)}
+.step span{min-width:72px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.strip:empty{display:none}
+.tile{position:relative;width:96px;height:96px;flex:0 0 96px;border:1px solid var(--line);border-radius:2px;background:var(--bg);overflow:hidden}
+.tile .open{display:block;width:100%;height:100%;padding:0;border:0;background:none}
+.tile img{display:block;width:100%;height:100%;object-fit:cover}
+.tile .vid{display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-size:30px;color:var(--gold)}
+.tile .x{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:rgba(13,18,48,.72);color:var(--ink);font-size:18px}
+.tile .prog{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;background:rgba(13,18,48,.8);font-size:12px;text-align:center}
+.tile .sure{position:absolute;inset:0;display:flex;flex-direction:column;background:rgba(13,18,48,.94)}
+.tile .sure button{flex:1;border:0;background:none;font-size:14px;font-weight:600}
+.tile .sure .yes{color:var(--red)}
+.status{margin-top:10px;font-size:14px;color:var(--muted);min-height:20px}
+.status .ok{color:var(--green)} .status .warn{color:var(--red)} .status .jn{display:block;color:var(--ink);margin-top:2px}
+/* judges */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-top:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:12px 14px;margin:10px 0;min-width:0}
+.cols .panel{margin:0}
+.big{font-family:var(--display);font-size:38px;font-weight:500;line-height:1.1;color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
+.zl{list-style:none;padding:0;margin:8px 0 0;font-size:13px;color:var(--muted)}
+.zl li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.feed{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.feed .th{flex:0 0 56px;width:56px;height:56px;border:1px solid var(--line);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--gold);overflow:hidden}
+.feed .th img{width:100%;height:100%;object-fit:cover}
+.feed .fx{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.need{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-on-gold);background:var(--gold);padding:1px 7px;border-radius:2px}
+.tblock{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.tblock .tn{font-weight:600}
+.jrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.yn{width:48px;height:48px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;font-size:20px}
+.yn[aria-pressed="true"]{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold)}
+.yn.no[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+.num-in{width:92px;min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:var(--bg);padding:0 10px;font-size:16px}
+.note-in{flex:1 1 160px;min-width:0;min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:var(--bg);padding:0 10px;font-size:16px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
-.row .grow{flex:1;min-width:0}
-.row input[type=number],.row select{width:92px;min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:var(--bg);padding:0 10px;font-size:16px}
-.row select{width:150px;-webkit-appearance:none;appearance:none;padding-right:30px;text-overflow:ellipsis;
-  background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23E8D3A2' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center}
-.row.aud{flex-wrap:wrap}
-.thumb{flex:0 0 56px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--bg);border-radius:2px}
-.thumb .linkbtn{width:56px;height:56px;min-height:56px;padding:4px;font-size:11.5px;line-height:1.2;text-decoration:none;color:var(--gold);font-weight:600}
-.thumb .nophoto{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.2}
-.thumb:has(img.shot){flex:0 0 100%;width:100%;height:auto;order:9;border:0;background:none}
-.yn{display:flex;gap:8px}
-.yn button{width:48px;height:48px;min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;font-size:20px;line-height:1}
-.yn button.on{background:var(--gold);color:var(--ink-on-gold);border-color:var(--gold)}
-.big{font-family:var(--display);font-size:40px;font-weight:500;line-height:1.1;color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
-.res{display:flex;align-items:center;gap:14px}
-.rn{flex:0 0 48px;font-family:var(--display);font-style:italic;font-weight:400;font-size:30px;color:var(--gold);text-align:center}
-.shot{max-width:100%;border-radius:2px;margin-top:8px;display:block}
-.foot{margin:34px 0 0;text-align:center}
-.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px}
+.row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.row select{width:150px;min-height:48px;border-radius:2px;border:1.5px solid var(--outline);background:var(--bg);padding:0 8px;font-size:16px}
+.bd{width:100%;border-collapse:collapse;font-size:14px}
+.bd td{padding:6px 0;border-bottom:1px solid var(--line)}
+.bd td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;border:0;background:none;text-align:left;font-weight:600}
+.switch .knob{flex:0 0 52px;width:52px;height:30px;border-radius:15px;background:var(--track);position:relative}
+.switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:left .15s}
+.switch[aria-checked="true"] .knob{background:var(--gold)}
+.switch[aria-checked="true"] .knob::after{left:25px;background:var(--ink-on-gold)}
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.viewer .vbar{display:flex;justify-content:space-between;align-items:center;padding:calc(4px + env(safe-area-inset-top)) 8px 4px}
+.viewer .vbar button{min-width:48px;min-height:48px;border:0;background:none;color:#fff;font-size:22px}
+.viewer .stage{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom pan-x pan-y}
+.viewer .stage img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer .stage.zoom{display:block}
+.viewer .stage.zoom img{max-width:none;max-height:none;width:250%}
+.viewer video{max-width:100%;max-height:100%}
+.empty{color:var(--muted);font-style:italic;margin:24px 0}
+.vhint{margin:6px 0 0;font-size:14px;color:var(--muted)}
 </style></head>
 <body>
 <div id="app" class="wrap"></div>
+<div id="viewer"></div>
 <script>
 'use strict';
-/* ---- press · Supabase (publishable key; shared press_tasks shape, rows scoped by the x-plan-id header) ---- */
+/* ---- press · Supabase (publishable key; the shared press_tasks shape, rows scoped by the x-plan-id header) ---- */
 const SB_URL='https://eepjhpyziczrxvirczio.supabase.co';
 const SB_KEY='sb_publishable__iv3bI7xDAsOdHUlXzbVZQ_2yyFS4uX';
 const PAGE='rally';
 const REST=SB_URL+'/rest/v1/press_tasks';
+const OBJ=SB_URL+'/storage/v1/object';
 const COLS='item_id,title,status,category,week,position,extras,updated_at';
+const MAXB=50*1024*1024;
+const LK='press:rally';
+const BAD="That code isn't right — check with Mark";
+const TOO_BIG="This video is too big to send. It's saved on your phone. Trim it in Photos (Edit, then drag the ends) or record a shorter one, then add it again.";
+const BAD_TYPE="This file type can't be sent. It's saved on your phone. Try taking it again with the phone's normal camera.";
+const FULL="We can't take more uploads right now. Keep it on your phone and show us at dinner.";
+/* A refusal the server will repeat (size, type, storage full) is final: stop retrying and say what to do. */
+function finalMsg(e){ const st=e&&e.status, t=String(e&&e.body||'').toLowerCase();
+  if(st===413||/exceed|too large|maximum allowed size|payload/.test(t)) return /quota|storage limit/.test(t)?FULL:TOO_BIG;
+  if(st===402||st===507||/quota|restrict/.test(t)) return FULL;
+  if(st===400||st===415||st===422) return /mime|type|content/.test(t)?BAD_TYPE:(st===415?BAD_TYPE:TOO_BIG);
+  return ''; }
 
 const $=s=>document.querySelector(s);
 const ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>ESC[c]);
 const store={
   get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}},
   del(k){try{localStorage.removeItem(k);}catch(e){}}
 };
-const LKEY='press:rally';
+const obj=v=>(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
+const arr=v=>Array.isArray(v)?v:[];
 
-const S={mode:null,G:'',pin:'',cfg:{},missions:[],name:'',claims:{},queue:{},seen:{},
-  group:'day',zone:'ALL',hideDone:false,err:'',busy:false,lastSync:0,
-  j:{teams:[],claims:{},scores:{},calls:{},tab:0,shots:{}}};
+/* ---- scoring (pure — one function for teams and judges; unit-tested in test/rally.test.mjs) ---- */
+function num(v){ v=Number(v); return isFinite(v)?v:0; }
+function shapeOf(x){ x=x||{}; if(x.info) return 'info'; if(x.judged) return 'judged'; if(x.hidden) return 'hidden'; if(x.each) return 'each'; return 'pts'; }
+function maxOf(x){ x=x||{}; const s=shapeOf(x);
+  if(s==='judged') return typeof x.judged==='number'?x.judged:num(x.max);
+  if(s==='hidden') return typeof x.hidden==='number'?x.hidden:num(x.max);
+  if(s==='each') return num(x.each)*num(x.max)+num(x.bonus);
+  return s==='pts'?num(x.pts):0; }
+function countOf(a){ a=a||{}; const k=arr(a.items).length; return k||num(a.n); }
+function isDone(a){ a=a||{}; return arr(a.items).length>0||!!String(a.text||'').trim()||num(a.n)>0; }
+function autoPts(x,a){
+  x=x||{}; const s=shapeOf(x);
+  if(s==='info'||s==='hidden') return 0;
+  if(s==='judged') return isDone(a)?(x.base==null?5:num(x.base)):0;
+  if(s==='each'){ const n=countOf(a), max=num(x.max)||n; return Math.min(n,max)*num(x.each)+((num(x.bonus)&&num(x.max)&&n>=num(x.max))?num(x.bonus):0); }
+  return isDone(a)?num(x.pts):0;
+}
+function hasPts(sc){ return !!sc&&sc.pts!=null&&sc.pts!==''&&isFinite(Number(sc.pts)); }
+function isDay(d){ return /^(?:[1-9]|1[0-2])$/.test(String(d==null?'':d)); }
+/* missions [{key,day,x}], cfg, answers {key:a}, scores {key:{pts,ok,note}}, extras {joker,flair,late} */
+function scoreTeam(ms,cfg,ans,scores,ex){
+  cfg=cfg||{}; ans=ans||{}; scores=scores||{}; ex=ex||{};
+  const per={}, days={}; let sum=0, auto=0, joker=0, anyDay=false, done=0, of=0;
+  arr(ms).forEach(m=>{
+    const x=m.x||{}, a=ans[m.key], sc=scores[m.key];
+    if(!x.info){ of++; if(isDone(a)) done++; }
+    if(isDay(m.day)) anyDay=true;
+    const au=autoPts(x,a); let v=hasPts(sc)?Number(sc.pts):au;
+    if(sc&&sc.ok===false) v=-Math.abs(v);
+    let jv=v; if(ex.joker&&ex.joker===m.key&&v>0){ joker=v; jv=v*2; }
+    per[m.key]={auto:au,v:jv,judged:hasPts(sc)||!!(sc&&sc.ok===false)};
+    auto+=au; sum+=v;
+    if(jv>0&&isDay(m.day)) days[m.day]=1;
+  });
+  const nDays=Object.keys(days).length;
+  const carol=anyDay&&nDays===12?num(cfg.fullCarol):0;
+  const cap=cfg.flairCap==null?30:num(cfg.flairCap);
+  const flair=Math.max(0,Math.min(num(ex.flair),cap));
+  const late=Math.max(0,num(ex.late))*num(cfg.latePerMin);
+  return {total:sum+joker+carol+flair-late,auto,adjust:sum-auto,joker,flair,carol,late,nDays,done,of,per};
+}
+/* ---- end scoring ---- */
 
 /* ---- data layer ---- */
-const sidGame=()=>'rally:'+S.G;
-const sidTeam=pin=>'rally:'+S.G+':t:'+pin;
-const sidJudge=()=>'rally:'+S.G+':j:'+S.pin;
+const normCode=v=>String(v||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
 function H(sid,extra){return Object.assign({'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','x-plan-id':sid},extra||{});}
-async function getRows(sid,like,notLike){
-  let u=REST+'?page=eq.'+PAGE+'&item_id=like.'+encodeURIComponent(like)+'&select='+COLS+'&order=position.asc.nullslast';
-  if(notLike) u+='&item_id=not.like.'+encodeURIComponent(notLike);
-  const r=await fetch(u,{headers:H(sid),cache:'no-store'});
+async function req(url,opt){
+  const ac=typeof AbortController==='function'?new AbortController():null;
+  const t=ac?setTimeout(()=>ac.abort(),15000):0;
+  try{ return await fetch(url,Object.assign({cache:'no-store'},opt,ac?{signal:ac.signal}:{})); }
+  finally{ clearTimeout(t); }
+}
+async function getRows(sid,like){
+  const u=REST+'?page=eq.'+PAGE+'&item_id=like.'+encodeURIComponent(like)+'&select='+COLS+'&order=position.asc.nullslast';
+  const r=await req(u,{headers:H(sid)});
   if(!r.ok) throw new Error('HTTP '+r.status);
   return r.json();
 }
 async function upsert(sid,row){
-  const body=Object.assign({page:PAGE,sync_id:sid,updated_at:new Date().toISOString()},row);
-  const r=await fetch(REST+'?on_conflict=page,item_id',{method:'POST',
-    headers:H(sid,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(body)});
-  if(!r.ok) throw new Error('HTTP '+r.status);
+  const r=await req(REST+'?on_conflict=page,item_id',{method:'POST',
+    headers:H(sid,{'Prefer':'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify(Object.assign({page:PAGE,sync_id:sid},row))});
+  if(!r.ok){ const e=new Error('HTTP '+r.status); e.status=r.status; throw e; }
 }
-const keyOf=num=>String(num).replace(/\./g,'_');
-const idMission=k=>S.G+'.m.'+k;
-const idClaim=(pin,k)=>S.G+'.t.'+pin+'.c.'+k;
-const idPhoto=(pin,k)=>S.G+'.t.'+pin+'.p.'+k;
+const encPath=p=>String(p).split('/').map(encodeURIComponent).join('/');
+const pubUrl=(bucket,path)=>SB_URL+'/storage/v1/object/public/'+encodeURIComponent(bucket)+'/'+encPath(path);
 
-function parseCode(v){
-  const p=String(v||'').toUpperCase().trim().split(/[\s\-]+/).filter(Boolean);
-  if(p.length<2) return null;
-  const G=p[0].replace(/[^A-Z0-9]/g,''), pin=p.slice(1).join('').replace(/[^A-Z0-9]/g,'');
-  return (G&&pin)?{G,pin}:null;
+/* The write queue: every row write (team answers, judges' scores, releases, reveal) is kept on the device until the
+   server takes it. Newest body per row wins; failures retry with backoff, on 'online' and when the page is shown. */
+let Q=store.get(LK+':q')||{}, qBusy=false, qFails=0, qT=0, qDropped=0;
+function saveQ(){ store.set(LK+':q',Q); }
+function enqueue(sid,row){
+  row=Object.assign({},row,{updated_at:new Date().toISOString()});
+  Q[row.item_id]={sid,row,st:Date.now()+Math.random()}; saveQ(); flushQ();
 }
-
-async function loadGame(){
-  const rows=await getRows(sidGame(),S.G+'.*');
-  const cfg=rows.find(r=>r.item_id===S.G+'.cfg');
-  S.cfg=cfg?cfg.extras:{};
-  S.missions=rows.filter(r=>r.item_id.indexOf(S.G+'.m.')===0).map(r=>{
-    const x=r.extras||{};
-    return {key:r.item_id.slice((S.G+'.m.').length),num:x.num||'',title:r.title||'',day:String(r.category||''),zone:r.week||'ANY',pos:r.position||0,x:x,upd:r.updated_at};
-  }).sort((a,b)=>a.pos-b.pos);
-}
-
-/* ---- scoring ---- */
-function ptsOf(m,n){
-  const x=m.x; n=n||0;
-  if(x.info||x.judged||x.hidden) return 0;
-  if(x.each) return x.each*Math.min(n,x.max||n)+((x.bonus&&x.max&&n>=x.max)?x.bonus:0);
-  return n>0?(x.pts||0):0;
-}
-function ptsLabel(m){
-  const x=m.x;
-  if(x.info) return '';
-  if(x.judged) return 'Scored by the judges · up to '+x.judged;
-  if(x.hidden) return 'Mystery points';
-  if(x.each) return x.each+' each · up to '+x.max+(x.bonus?' · +'+x.bonus+' for all '+x.max:'');
-  return (x.pts||0)+' points';
-}
-const DAYS12=['1','2','3','4','5','6','7','8','9','10','11','12'];
-function dayName(d){const n=(S.cfg.days||{})[d];return n?('Day '+d+' · '+n):(d==='S'?'Stocking fillers':'Day '+d);}
-function zoneName(z){return (S.cfg.zones||{})[z]||z;}
-function fmtTime(iso){try{return new Date(iso).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});}catch(e){return '';}}
-
-/* ---- display-only (Midnight Programme): headings, counts and numerals — no data, storage or requests ---- */
-const ORD=['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth'];
-const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-function chapterHtml(g){
-  if(S.group!=='day') return '<div class="chapter"><h2>'+esc(zoneName(g))+'</h2></div>';
-  const n=(S.cfg.days||{})[g], i=DAYS12.indexOf(g);
-  const h=i>=0?'Day the <em>'+ORD[i]+'</em>':(g==='S'&&!n?'Stocking <em>fillers</em>':esc(dayName(g)));
-  return '<div class="chapter"><h2>'+h+'</h2>'+(i>=0&&n?'<p>'+esc(n)+'</p>':'')+'</div>';
-}
-function claimCount(){
-  const ms=S.missions.filter(m=>!m.x.info);
-  return {n:ms.filter(m=>(S.claims[m.key]||{}).n>0).length,of:ms.length};
-}
-/* ---- end display-only ---- */
-
-/* ================= TEAM VIEW ================= */
-function teamTotals(){
-  let pts=0; const days={};
-  S.missions.forEach(m=>{
-    const c=S.claims[m.key]; const n=c?c.n:0;
-    if(n>0){ pts+=ptsOf(m,n); if(m.day!=='S') days[m.day]=1; }
-  });
-  return {pts,days:DAYS12.filter(d=>days[d]).length};
-}
-function saveLocal(){ store.set(LKEY+':'+S.G+':'+S.pin,{claims:S.claims,queue:S.queue,seen:S.seen}); }
-function setClaim(k,n){
-  const m=S.missions.find(x=>x.key===k); if(!m) return;
-  const max=m.x.each?(m.x.max||99):1;
-  n=Math.max(0,Math.min(max,n));
-  const old=S.claims[k]||{};
-  S.claims[k]={n:n,status:'claimed',at:new Date().toISOString(),photo:!!old.photo};
-  S.queue[k]=stamp(); saveLocal(); renderTeam(); flush();
-}
-let flushing=false;
-const stamp=()=>Date.now()+'-'+Math.random().toString(36).slice(2,8);
-/* Send every queued claim. A claim changed again while its save is in flight keeps its place in the queue
-   (the stamp no longer matches), so the newest value always reaches the server. */
-async function flush(){
-  if(flushing) return; flushing=true;
+async function flushQ(){
+  if(qBusy) return; qBusy=true; clearTimeout(qT);
   try{
     for(;;){
-      const keys=Object.keys(S.queue); if(!keys.length) break;
-      let failed=false;
-      for(const k of keys){
-        const st=S.queue[k], c=S.claims[k]||{n:0}, m=S.missions.find(x=>x.key===k);
-        try{
-          await upsert(sidTeam(S.pin),{item_id:idClaim(S.pin,k),title:m?m.num:k,status:c.n>0?'claimed':'none',extras:{n:c.n,at:c.at,photo:!!c.photo}});
-          if(S.queue[k]===st) delete S.queue[k];
-          S.lastSync=Date.now();
-        }catch(e){ failed=true; break; }
+      const ids=Object.keys(Q); if(!ids.length){ qFails=0; break; }
+      let stop=false;
+      for(const id of ids){
+        const e=Q[id]; if(!e) continue;
+        try{ await upsert(e.sid,e.row); if(Q[id]&&Q[id].st===e.st) delete Q[id]; qFails=0; }
+        catch(err){
+          if([400,404,409,413,422].indexOf(err.status)>=0){ if(Q[id]&&Q[id].st===e.st) delete Q[id]; qDropped++; }
+          else { qFails++; stop=true; break; }
+        }
       }
-      if(failed) break;
+      saveQ(); if(stop) break;
     }
-  }finally{ flushing=false; saveLocal(); paintSync(); }
+  }finally{
+    qBusy=false; saveQ();
+    if(Object.keys(Q).length) qT=setTimeout(flushQ,Math.min(60000,3000*Math.pow(2,Math.min(qFails,5))));
+    paintStatus();
+    if(S.mode==='team') document.querySelectorAll('[data-status]').forEach(el=>{ el.innerHTML=statusHtml(el.dataset.status); });   // "Saving…" → "Saved ✓" on the card too
+  }
 }
-function paintSync(){
-  const el=$('#sync'); if(!el) return;
-  const q=Object.keys(S.queue).length;
-  if(q){ el.className='pill warn'; el.textContent='Waiting for signal · '+q; }
-  else { el.className='pill ok'; el.textContent='Saved'; }
+const qPending=id=>!!Q[id];
+
+/* ---- state ---- */
+const S={mode:null,code:'',meta:{},G:'',game:'',sid:'',pre:'',cfg:{},missions:[],err:'',busy:false,net:false,
+  ans:{},sc:{},ex:{},view:'home',by:'zone',q:'',notes:{},sure:'',lockAsk:false,
+  J:{teams:[],calls:{},tab:'overview',zone:'',q:'',focus:''}};
+const mByKey=k=>S.missions.find(m=>m.key===k);
+function zones(){ return arr(S.cfg.zones).map(obj).filter(z=>z.code!=null); }
+function zoneOf(code){ return zones().find(z=>String(z.code)===String(code)); }
+function zoneName(code){ const z=zoneOf(code); return z?(z.name||z.code):(code||'Other'); }
+function dayLabel(d){ if(d==null||d==='') return ''; const n=obj(S.cfg.days)[d]; return d==='S'?(n||'Stocking fillers'):('Day '+d+(n?' · '+n:'')); }
+function ptsRule(x){
+  const s=shapeOf(x);
+  if(s==='info') return '';
+  if(s==='judged') return 'Judges score it · up to '+maxOf(x)+' ('+(x.base==null?5:num(x.base))+' for sending)';
+  if(s==='hidden') return 'Mystery points';
+  if(s==='each') return num(x.each)+' each · up to '+num(x.max)+(num(x.bonus)?' · +'+num(x.bonus)+' for all '+num(x.max):'');
+  return num(x.pts)+' points';
 }
-async function loadClaims(){
-  const rows=await getRows(sidTeam(S.pin),S.G+'.t.'+S.pin+'.c.*');
+function fmtTime(iso){ try{ return iso?new Date(iso).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''; }catch(e){ return ''; } }
+function applyGame(rows){
+  const cfg=rows.find(r=>r.item_id===S.G+'.cfg');
+  S.cfg=obj(cfg&&cfg.extras);
+  const P=S.G+'.m.';
+  S.missions=rows.filter(r=>r.item_id.indexOf(P)===0&&!obj(r.extras).draft).map(r=>({
+    key:r.item_id.slice(P.length),title:r.title||'',day:r.category==null?'':String(r.category),zone:r.week==null?'':String(r.week),
+    pos:Number(r.position)||0,x:obj(r.extras),num:obj(r.extras).num==null?r.item_id.slice(P.length):String(obj(r.extras).num)
+  })).sort((a,b)=>a.pos-b.pos);
+}
+function readAnswer(r){ const x=obj(r.extras); return {status:r.status,text:x.text||'',items:arr(x.items),n:num(x.n),updated:x.updated||r.updated_at}; }
+function applyTeamRows(rows,pre,t,isMe){
   rows.forEach(r=>{
-    const k=r.item_id.split('.c.')[1];
-    if(S.queue[k]) return;                         // an unsent local change wins
-    const x=r.extras||{};
-    S.claims[k]={n:x.n||0,status:r.status,at:x.at,photo:!!x.photo};
-  });
-  saveLocal();
-}
-function shrink(file,max,q){
-  return new Promise((res,rej)=>{
-    const img=new Image(), url=URL.createObjectURL(file);
-    img.onload=()=>{ const s=Math.min(1,max/Math.max(img.width,img.height));
-      const c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
-      res(c.toDataURL('image/jpeg',q)); };
-    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('image'));};
-    img.src=url;
+    const id=r.item_id;
+    if(id.indexOf(pre+'.a.')===0){ const k=id.slice(pre.length+3); if(isMe&&qPending(id)) return; const n=readAnswer(r), o=t.ans[k];
+      if(isMe&&o&&o.updated&&n.updated&&String(n.updated)<String(o.updated)) return;   // a slow poll never brings back an older row
+      t.ans[k]=n; }
+    else if(id.indexOf(pre+'.s.')===0){ const k=id.slice(pre.length+3); if(!isMe&&qPending(id)) return; t.sc[k]=obj(r.extras); }
+    else if(id===pre+'.x'){ if(!isMe&&qPending(id)) return; t.ex=obj(r.extras); }
   });
 }
-async function attachPhoto(k,file,btn){
-  if(!file) return;
-  const label=btn.querySelector('span'); label.textContent='Sending…';
-  try{
-    const data=await shrink(file,640,0.6);
-    await upsert(sidTeam(S.pin),{item_id:idPhoto(S.pin,k),title:k,status:'photo',extras:{img:data}});
-    const c=S.claims[k]||{n:0}; c.photo=true; S.claims[k]=c;
-    if(!c.n) { setClaim(k,1); S.claims[k].photo=true; } else { S.queue[k]=stamp(); saveLocal(); flush(); }
-    renderTeam();
-  }catch(e){ label.textContent='Photo failed — it is still on your phone'; }
-}
-function bookOpen(){
-  if(S.cfg.open===true) return true;
-  return S.cfg.start? Date.now()>=Date.parse(S.cfg.start) : true;
-}
-function clockText(){
-  const now=Date.now(), st=Date.parse(S.cfg.start||''), en=Date.parse(S.cfg.end||'');
-  const f=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;
-    return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(ss).padStart(2,'0');};
-  if(st&&now<st) return 'Starts in '+f(st-now);
-  if(en&&now<en) return f(en-now)+' left';
-  if(en) return 'Late +'+f(now-en);
-  return '';
-}
-function missionCard(m){
-  const x=m.x, c=S.claims[m.key]||{n:0}, n=c.n||0, done=n>0, K=esc(m.key);
-  const fresh=m.upd&&S.seen[m.key]&&S.seen[m.key]!==m.upd;
-  if(x.locked) return '<div class="card locked"><div class="mhead"><span class="num">No. '+esc(m.num)+'</span><span class="mtitle">'+esc(m.title)+'</span></div>'+
-    '<div class="mtext muted">Sealed. It opens when Mission Control releases it.</div></div>';
-  let acts='';
-  if(!x.info){
-    if(x.each){
-      acts='<div class="step"><button data-act="dec" data-k="'+K+'" aria-label="One fewer">−</button><span>'+n+' / '+x.max+'</span>'+
-           '<button data-act="inc" data-k="'+K+'" aria-label="One more">+</button></div>';
-    }else{
-      acts='<button class="btn'+(done?'':' primary')+'" data-act="tog" data-k="'+K+'">'+(done?'Done ✓ (undo)':(x.judged||x.hidden?'Mark done':'Claim'))+'</button>';
-    }
-    acts+='<label class="btn photo"><span>'+(c.photo?'Photo ✓':'Add photo')+'</span><input type="file" accept="image/*" data-photo="'+K+'"></label>';
-    const p=ptsOf(m,n);
-    acts+='<span class="pts">'+((x.judged||x.hidden)?'sealed':(p?('+'+p):''))+'</span>';
-  }
-  return '<div class="card'+(done?' done':'')+'"><div class="mhead"><span class="num">No. '+esc(m.num)+'</span><span class="mtitle">'+esc(m.title)+'</span></div>'+
-    (x.text?'<div class="mtext">'+esc(x.text)+'</div>':'')+
-    (done&&c.at?'<div class="claimed">Claimed '+esc(fmtTime(c.at))+'</div>':'')+
-    '<div class="meta">'+(fresh||x.released?'<span class="tag new">New</span>':'')+'<span class="tag">'+esc(zoneName(m.zone))+'</span>'+
-    (x.window?'<span class="tag">Open '+esc(x.window)+'</span>':'')+
-    (x.proof?'<span>Proof: '+esc(x.proof)+'</span>':'')+(ptsLabel(m)?'<span>'+esc(ptsLabel(m))+'</span>':'')+'</div>'+
-    (acts?'<div class="acts">'+acts+'</div>':'')+'</div>';
-}
-function renderTeam(){
-  const t=teamTotals(), open=bookOpen();
-  const zones=['ALL'].concat(Object.keys(S.cfg.zones||{}));
-  let list='';
-  if(!open){
-    list='<div class="banner">The Mission Book opens at '+esc(fmtTime(S.cfg.start))+'. Until then: charge this phone and pick your roles.</div>';
-  }else{
-    const ms=S.missions.filter(m=>(S.zone==='ALL'||m.zone===S.zone||m.zone==='ANY')&&!(S.hideDone&&(S.claims[m.key]||{}).n>0));
-    const groups=[]; const by={};
-    ms.forEach(m=>{ const g=S.group==='day'?m.day:m.zone; if(!by[g]){by[g]=[];groups.push(g);} by[g].push(m); });
-    list=groups.map(g=>chapterHtml(g)+by[g].map(missionCard).join('')).join('')||'<p class="muted">Nothing here. Try another filter.</p>';
-  }
-  const rev=S.cfg.reveal, cc=claimCount();
-  $('#app').innerHTML=
-  '<div class="top"><div class="toprow"><div class="team">'+esc(S.name)+'</div><div class="clock" id="clock">'+esc(clockText())+'</div></div>'+
-  '<div class="stats"><span class="pill"><b>'+t.pts+'</b> points</span><span class="pill"><b>'+cc.n+'</b> of '+cc.of+' claimed</span><span class="pill">Days <b>'+t.days+'/12</b></span><span class="pill" id="sync"></span></div>'+
-  '<div class="progress" aria-hidden="true"><i style="width:'+(cc.of?Math.round(100*cc.n/cc.of):0)+'%"></i></div></div>'+
-  (rev?'<div class="banner"><b>Final scores</b><br>'+rev.map(r=>esc(r.name)+': <b class="gold">'+esc(r.total)+'</b>').join('<br>')+'</div>':'')+
-  (S.cfg.note?'<div class="banner">'+esc(S.cfg.note)+'</div>':'')+
-  (open?'<div class="seg" role="group" aria-label="Group missions"><button data-act="grp" data-v="day" aria-pressed="'+(S.group==='day')+'">By Day</button><button data-act="grp" data-v="zone" aria-pressed="'+(S.group==='zone')+'">By zone</button></div>'+
-  '<div class="filters">'+zones.map(z=>'<button class="chip" data-act="zone" data-v="'+z+'" aria-pressed="'+(S.zone===z)+'">'+esc(z==='ALL'?'Everywhere':zoneName(z))+'</button>').join('')+
-  '<button class="chip" data-act="hide" aria-pressed="'+S.hideDone+'">Hide done</button></div>':'')+
-  list+
-  '<details class="rules"><summary>The rules in short</summary><ol>'+(S.cfg.rules||[]).map(r=>'<li>'+esc(r)+'</li>').join('')+'</ol></details>'+
-  '<div class="foot"><span class="muted small">Sealed points and bonuses are added by the judges at dinner.</span><br><button class="linkbtn" data-act="out">Switch code</button></div>';
-  paintSync();
-}
+function cache(){ if(S.mode) store.set(LK+':c:'+S.code,{mode:S.mode,meta:S.meta,cfg:S.cfg,missions:S.missions,ans:S.ans,sc:S.sc,ex:S.ex,
+  teams:S.mode==='judge'?S.J.teams:null,calls:S.J.calls}); }
+function myScore(){ return scoreTeam(S.missions,S.cfg,S.ans,S.sc,S.ex); }
 
-/* ================= JUDGE VIEW ================= */
-async function loadJudge(){
-  const rows=await getRows(sidJudge(),S.G+'.j.*');
-  const meta=rows.find(r=>r.item_id===S.G+'.j.meta');
-  S.j.teams=(meta&&meta.extras.teams)||[];
-  const calls=rows.find(r=>r.item_id===S.G+'.j.calls'); S.j.calls=calls?calls.extras:{};
-  S.j.scores={};
-  rows.filter(r=>r.item_id.indexOf(S.G+'.j.s.')===0).forEach(r=>{ S.j.scores[r.item_id.slice((S.G+'.j.s.').length)]=r.extras||{}; });
-  for(const t of S.j.teams){
-    const cr=await getRows(sidTeam(t.pin),S.G+'.t.'+t.pin+'.c.*');
-    const map={}; cr.forEach(r=>{ const x=r.extras||{}; map[r.item_id.split('.c.')[1]]={n:x.n||0,status:r.status,at:x.at,photo:!!x.photo}; });
-    S.j.claims[t.pin]=map;
-  }
+/* ---- sign-in ---- */
+async function resolve(code){
+  const [t,j]=await Promise.allSettled([getRows('rally:t:'+code,'*.meta'),getRows('rally:j:'+code,'*.meta')]);
+  const pick=(res,role)=>res.status==='fulfilled'?res.value.map(r=>Object.assign({},r,{x:obj(r.extras)})).find(r=>r.x.role===role||(!r.x.role&&r.x.game)):null;
+  const tm=pick(t,'team'), jm=pick(j,'judge');
+  if(tm) return {role:'team',row:tm};
+  if(jm) return {role:'judge',row:jm};
+  if(t.status==='rejected'||j.status==='rejected') throw new Error('net');
+  return null;
 }
-function judgeTotal(pin){
-  const sc=S.j.scores[pin]||{}, sealed=sc.sealed||{}, cl=S.j.claims[pin]||{};
-  let total=0; const days={}; let claimed=0;
-  S.missions.forEach(m=>{
-    const x=m.x; if(x.info) return;
-    const c=cl[m.key]||{n:0}; let v=0;
-    if(x.judged||x.hidden){ v=Number(sealed[m.key])||0; }
-    else{
-      v=ptsOf(m,c.n);
-      if(c.status==='no') v=-v;                     // failed the audit: loses double
-      else if(sc.joker===m.key&&v>0) v*=2;
-      if(c.n>0&&c.status!=='no') claimed+=ptsOf(m,c.n);
-    }
-    if(v>0&&m.day!=='S') days[m.day]=1;
-    total+=v;
-  });
-  const nDays=DAYS12.filter(d=>days[d]).length;
-  const carol=nDays===12?(S.cfg.fullCarol||0):0;
-  const flair=Math.min(Number(sc.flair)||0,S.cfg.flairCap||30);
-  const late=(Number(sc.late)||0)*(S.cfg.latePerMin||0);
-  return {total:total+carol+flair-late,carol,flair,late,nDays,claimed};
-}
-async function saveScore(pin){
-  const sc=S.j.scores[pin]||{};
-  try{ await upsert(sidJudge(),{item_id:S.G+'.j.s.'+pin,title:pin,status:'score',extras:sc}); flash('Saved'); }
-  catch(e){ flash('Not saved — check signal',true); }
-}
-async function setAudit(pin,k,st){
-  const c=(S.j.claims[pin]||{})[k]; if(!c) return;
-  c.status=(c.status===st)?'claimed':st;
-  const m=S.missions.find(x=>x.key===k);
-  try{ await upsert(sidTeam(pin),{item_id:idClaim(pin,k),title:m?m.num:k,status:c.status,extras:{n:c.n,at:c.at,photo:!!c.photo}}); }
-  catch(e){ flash('Not saved — check signal',true); }
-  renderJudge();
-}
-async function showShot(pin,k,btn){
-  const id=pin+'|'+k;
-  if(!S.j.shots[id]){
-    try{ const r=await getRows(sidTeam(pin),idPhoto(pin,k)); S.j.shots[id]=(r[0]&&r[0].extras.img)||''; }catch(e){ S.j.shots[id]=''; }
-  }
-  const src=S.j.shots[id];
-  if(src&&/^data:image\/jpeg;base64,/.test(src)){ const im=document.createElement('img'); im.className='shot'; im.alt='Photo for mission'; im.src=src; btn.replaceWith(im); }
-  else btn.textContent='No photo';
-}
-async function releaseCall(k){
-  const m=S.missions.find(x=>x.key===k); if(!m) return;
-  const text=(S.j.calls[k]||''); const x=Object.assign({},m.x,{locked:false,released:true,text:text||m.x.text||''});
-  try{ await upsert(sidGame(),{item_id:idMission(k),title:m.title,category:m.day,week:m.zone,position:m.pos,extras:x}); m.x=x; flash('Released to both teams'); }
-  catch(e){ flash('Not released — check signal',true); }
-  renderJudge();
-}
-async function saveCfg(patch){
-  const cfg=Object.assign({},S.cfg,patch);
-  try{ await upsert(sidGame(),{item_id:S.G+'.cfg',title:'config',extras:cfg}); S.cfg=cfg; flash('Saved'); }
-  catch(e){ flash('Not saved — check signal',true); }
-  renderJudge();
-}
-let flashT=0;
-function flash(msg,bad){ const el=$('#flash'); if(!el) return; el.textContent=msg; el.className='pill '+(bad?'warn':'ok'); clearTimeout(flashT); flashT=setTimeout(()=>{el.textContent='';el.className='';},2500); }
-function sumHtml(tot){ return '<div class="muted small">Running total (judges only)</div><div class="big">'+tot.total+'</div>'+
-  '<div class="meta"><span>Claims '+tot.claimed+'</span><span>Days '+tot.nDays+'/12</span><span>Full Carol +'+tot.carol+'</span><span>Flair +'+tot.flair+'</span><span>Late −'+tot.late+'</span></div>'; }
-function paintSum(pin){ const el=$('#jsum'); if(el) el.innerHTML=sumHtml(judgeTotal(pin)); }
-function renderJudge(){
-  const tabs=S.j.teams.map((t,i)=>({label:t.name,i})).concat([{label:'Calls',i:S.j.teams.length},{label:'Reveal',i:S.j.teams.length+1}]);
-  let body='';
-  if(S.j.tab<S.j.teams.length){
-    const t=S.j.teams[S.j.tab], pin=t.pin, sc=S.j.scores[pin]||(S.j.scores[pin]={}), sealed=sc.sealed||(sc.sealed={}), cl=S.j.claims[pin]||{};
-    const tot=judgeTotal(pin);
-    const jok=S.missions.filter(m=>!m.x.info&&!m.x.judged&&!m.x.hidden&&m.day!=='12');
-    body+='<div class="card panel" id="jsum">'+sumHtml(tot)+'</div>';
-    body+='<h2>Sealed scores</h2><div class="card panel seal">'+S.missions.filter(m=>m.x.judged||m.x.hidden).map(m=>
-      '<div class="row"><div class="grow"><b class="gold">'+esc(m.num)+'</b> '+esc(m.title)+'<div class="muted small">max '+(m.x.judged||m.x.hidden)+((cl[m.key]||{}).n?' · team marked done':'')+'</div></div>'+
-      '<input type="number" inputmode="numeric" min="0" max="'+(m.x.judged||m.x.hidden)+'" data-seal="'+esc(m.key)+'" data-pin="'+esc(pin)+'" value="'+(sealed[m.key]==null?'':esc(sealed[m.key]))+'" aria-label="Score for '+esc(m.num)+'"></div>').join('')+'</div>';
-    body+='<h2>Joker, flair, lateness</h2><div class="card panel">'+
-      '<div class="row"><div class="grow">Joker mission (scores double)</div><select data-sc="joker" data-pin="'+esc(pin)+'" aria-label="Joker mission"><option value="">None</option>'+jok.map(m=>'<option value="'+esc(m.key)+'"'+(sc.joker===m.key?' selected':'')+'>'+esc(m.num+' '+m.title)+'</option>').join('')+'</select></div>'+
-      '<div class="row"><div class="grow">Flair bonus (cap '+(S.cfg.flairCap||30)+')</div><input type="number" inputmode="numeric" min="0" data-sc="flair" data-pin="'+esc(pin)+'" value="'+(sc.flair==null?'':esc(sc.flair))+'" aria-label="Flair bonus"></div>'+
-      '<div class="row"><div class="grow">Minutes late (−'+(S.cfg.latePerMin||0)+' each)</div><input type="number" inputmode="numeric" min="0" data-sc="late" data-pin="'+esc(pin)+'" value="'+(sc.late==null?'':esc(sc.late))+'" aria-label="Minutes late"></div></div>';
-    const claimed=S.missions.filter(m=>!m.x.info&&!m.x.judged&&!m.x.hidden&&(cl[m.key]||{}).n>0);
-    body+='<h2>Claims to audit ('+claimed.length+')</h2><div class="card panel">'+(claimed.map(m=>{ const c=cl[m.key];
-      return '<div class="row aud"><div class="thumb">'+(c.photo?'<button class="linkbtn" data-shot="'+esc(m.key)+'" data-pin="'+esc(pin)+'" aria-label="Show photo">Photo</button>':'<span class="nophoto">None</span>')+'</div><div class="grow"><b class="gold">'+esc(m.num)+'</b> '+esc(m.title)+
-        '<div class="muted small">'+(m.x.each?(c.n+' × '+m.x.each):'')+' = '+ptsOf(m,c.n)+' pts'+(c.at?' · '+esc(fmtTime(c.at)):'')+'</div>'+
-        (m.x.each?'<div class="row" style="border:0;padding:4px 0 0"><span class="muted small">Correct the count</span><input type="number" inputmode="numeric" min="0" max="'+m.x.max+'" data-n="'+esc(m.key)+'" data-pin="'+esc(pin)+'" value="'+c.n+'" aria-label="Corrected count for '+esc(m.num)+'"></div>':'')+
-        '</div>'+
-        '<div class="yn"><button class="y'+(c.status==='ok'?' on':'')+'" data-aud="ok" data-k="'+esc(m.key)+'" data-pin="'+esc(pin)+'" aria-label="Approve">✓</button>'+
-        '<button class="n'+(c.status==='no'?' on':'')+'" data-aud="no" data-k="'+esc(m.key)+'" data-pin="'+esc(pin)+'" aria-label="Reject">✕</button></div></div>'; }).join('')||'<p class="muted">No claims yet.</p>')+'</div>';
-  }else if(S.j.tab===S.j.teams.length){
-    const locked=S.missions.filter(m=>m.x.locked);
-    body+='<h2>Held-back missions</h2>'+(locked.map(m=>'<div class="card"><div class="mhead"><span class="num">No. '+esc(m.num)+'</span><span class="mtitle">'+esc(m.title)+'</span></div>'+
-      '<div class="mtext">'+esc(S.j.calls[m.key]||'(no text stored)')+'</div><div class="acts"><button class="btn primary" data-rel="'+esc(m.key)+'">Release to both teams now</button></div></div>').join('')||'<p class="muted">Everything has been released.</p>');
-    body+='<h2>Mission Book</h2><div class="card panel"><div class="row"><div class="grow">'+(S.cfg.open===true?'Open to teams now.':'Opens by itself at '+esc(fmtTime(S.cfg.start))+'.')+'</div>'+
-      '<button class="btn" data-open="'+(S.cfg.open===true?'0':'1')+'">'+(S.cfg.open===true?'Close it':'Open it now')+'</button></div></div>';
-  }else{
-    const res=S.j.teams.map(t=>({name:t.name,total:judgeTotal(t.pin).total})).sort((a,b)=>a.total-b.total);
-    body+='<h2>Results, lowest first</h2>'+res.map((r,i)=>'<div class="card panel res"><span class="rn" aria-hidden="true">'+(ROMAN[i]||i+1)+'</span><div><div class="muted">'+esc(r.name)+'</div><div class="big">'+r.total+'</div></div></div>').join('')+
-      '<div class="card panel"><p class="muted small" style="margin:0 0 10px">Team phones show nothing until you send the totals.</p>'+
-      (S.cfg.reveal?'<button class="btn block" data-rev="0">Hide totals on team phones</button>':'<button class="btn primary block" data-rev="1">Show totals on team phones</button>')+'</div>';
-  }
-  $('#app').innerHTML='<div class="top"><div class="toprow"><div class="team">The Judges\' <em>Table</em></div><div class="clock" id="clock">'+esc(clockText())+'</div></div>'+
-    '<div class="stats"><span class="pill">'+esc(S.cfg.title||'Rally')+'</span><span id="flash"></span></div></div>'+
-    '<div class="tabs">'+tabs.map(t=>'<button class="chip" data-tab="'+t.i+'" aria-pressed="'+(S.j.tab===t.i)+'">'+esc(t.label)+'</button>').join('')+'</div>'+body+
-    '<div class="foot"><button class="linkbtn" data-act="refresh">Refresh</button><button class="linkbtn" data-act="out">Switch code</button></div>';
-}
-
-/* ================= SIGN-IN + WIRING ================= */
-function renderGate(){
-  $('#app').innerHTML='<div class="gate"><div class="hero" aria-hidden="true"></div><div class="title"><p class="kick">Christmas Rally</p><h1>The Twelve <em>Days</em></h1><span class="ribbon-rule" aria-hidden="true"></span><p class="lede">Enter the code from your envelope.</p></div>'+
-    '<input class="field" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="WORD-1234" aria-label="Rally code">'+
-    '<button class="btn primary block" id="go">'+(S.busy?'Checking…':'Open')+'</button><div class="err" id="err" role="alert">'+esc(S.err)+'</div></div>';
-  const go=()=>signIn($('#code').value);
-  $('#go').onclick=go; $('#code').onkeydown=e=>{ if(e.key==='Enter') go(); };
+function enter(role,row,code){
+  const x=row.x||obj(row.extras);
+  S.mode=role; S.code=code; S.meta=x; S.G=String(x.G||''); S.game=String(x.game||'');
+  S.sid=role==='team'?'rally:t:'+code:'rally:j:'+code;
+  S.pre=S.G+'.t.'+code;
+  if(role==='judge') S.J.teams=arr(x.teams).map(obj).filter(t=>t.code).map(t=>({code:normCode(t.code),name:t.name||t.code,sync:t.sync||('rally:t:'+normCode(t.code)),
+    pre:S.G+'.t.'+normCode(t.code),ans:{},sc:{},ex:{}}));
 }
 async function signIn(raw,quiet){
-  const p=parseCode(raw);
-  if(!p){ S.err='That code needs two parts, like WORD-1234.'; renderGate(); return; }
-  S.G=p.G; S.pin=p.pin; S.err=''; S.busy=true; if(!quiet) renderGate();
+  const code=normCode(raw);
+  if(!code){ S.err=BAD; renderGate(); return; }
+  S.err=''; S.net=false; S.busy=true; S.tried=code; if(!quiet) renderGate();
   try{
-    const t=await getRows(sidTeam(S.pin),S.G+'.t.'+S.pin+'.meta');
-    if(t.length){
-      S.mode='team'; S.name=t[0].title||'Team';
-      const loc=store.get(LKEY+':'+S.G+':'+S.pin)||{}; S.claims=loc.claims||{}; S.queue=loc.queue||{}; S.seen=loc.seen||{};
-      await loadGame(); await loadClaims();
-    }else{
-      const j=await getRows(sidJudge(),S.G+'.j.meta');
-      if(!j.length){ S.busy=false; S.mode=null; S.err='Code not recognised. Check it and try again.'; renderGate(); return; }
-      S.mode='judge'; await loadGame(); await loadJudge();
-    }
-    store.set(LKEY+':code',S.G+'-'+S.pin);
-    S.busy=false; render(); if(S.mode==='team'){ markSeen(); flush(); }
+    const who=await resolve(code);
+    if(!who){ S.busy=false; S.mode=null; store.del(LK+':code'); S.err=BAD; renderGate(); return; }
+    const keep=S.mode===who.role&&S.code===code;
+    enter(who.role,who.row,code);
+    if(!keep){ S.ans={}; S.sc={}; S.ex={}; S.view='home'; }
+    store.set(LK+':code',code);
+    await loadAll();
+    S.busy=false; viewFromHash(); render(); cache();
+    if(S.mode==='team') pump();
+    flushQ();
   }catch(e){
     S.busy=false;
-    const loc=store.get(LKEY+':'+S.G+':'+S.pin);
-    if(quiet&&loc&&loc.cache){ S.mode='team'; S.name=loc.cache.name; S.cfg=loc.cache.cfg; S.missions=loc.cache.missions; S.claims=loc.claims||{}; S.queue=loc.queue||{}; S.seen=loc.seen||{}; render(); return; }
-    S.mode=null; S.err='No signal. Try again in a moment.'; renderGate();
+    if(S.mode){ paintStatus(); return; }               // already showing the cached game: keep going offline
+    S.net=true; S.err='No signal — tap Retry when you have a bar or two.'; renderGate();
   }
 }
-function markSeen(){ S.missions.forEach(m=>{ if(!S.seen[m.key]) S.seen[m.key]=m.upd; }); cacheGame(); }
-function cacheGame(){ const k=LKEY+':'+S.G+':'+S.pin; const loc=store.get(k)||{}; loc.claims=S.claims; loc.queue=S.queue; loc.seen=S.seen; loc.cache={name:S.name,cfg:S.cfg,missions:S.missions}; store.set(k,loc); }
-function render(){ if(S.mode==='team') renderTeam(); else if(S.mode==='judge') renderJudge(); else renderGate(); }
+async function loadAll(){
+  if(S.mode==='team'){
+    const [g,t]=await Promise.all([getRows(S.game,S.G+'.*'),getRows(S.sid,S.pre+'.*')]);
+    applyGame(g);
+    const me={ans:S.ans,sc:{},ex:{}}; applyTeamRows(t,S.pre,me,true); S.ans=me.ans; S.sc=me.sc; S.ex=me.ex;
+  }else{
+    const parts=await Promise.all([getRows(S.game,S.G+'.*'),getRows(S.sid,S.G+'.j.*')].concat(S.J.teams.map(t=>getRows(t.sync,t.pre+'.*'))));
+    applyGame(parts[0]);
+    const calls=parts[1].find(r=>r.item_id===S.G+'.j.calls'); S.J.calls=obj(calls&&calls.extras);
+    S.J.teams.forEach((t,i)=>{ const keep={sc:t.sc,ex:t.ex}; t.ans={}; t.sc={}; t.ex={};
+      Object.keys(keep.sc).forEach(k=>{ if(qPending(t.pre+'.s.'+k)) t.sc[k]=keep.sc[k]; });
+      if(qPending(t.pre+'.x')) t.ex=keep.ex;
+      applyTeamRows(parts[i+2],t.pre,t,false); });
+  }
+}
+function lock(){
+  store.del(LK+':code'); S.mode=null; S.code=''; S.err=''; S.lockAsk=false; S.ans={}; S.sc={}; S.ex={}; S.view='home';
+  if(location.hash) try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  renderGate();
+}
 
+/* ---- the outbox: every accepted photo/video is stored on the device (IndexedDB) BEFORE the first upload try;
+   the answer row changes only after the upload succeeds. Two uploads at most at once; retries with backoff. ---- */
+const OB={db:null,mem:new Map(),warn:false,urls:{}};
+const ACTIVE=new Map();
+function idbOpen(){ return new Promise(res=>{ try{ const r=indexedDB.open('press-rally',1);
+  r.onupgradeneeded=()=>{ try{ r.result.createObjectStore('outbox',{keyPath:'id'}); }catch(e){} };
+  r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); r.onblocked=()=>res(null); }catch(e){ res(null); } }); }
+function idbDo(mode,fn){ return new Promise((res,rej)=>{ try{ const t=OB.db.transaction('outbox',mode), q=fn(t.objectStore('outbox'));
+  t.oncomplete=()=>res(q&&q.result); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error); }catch(e){ rej(e); } }); }
+async function obInit(){
+  OB.db=await idbOpen();
+  if(!OB.db){ OB.warn=true; return; }
+  try{ arr(await idbDo('readonly',s=>s.getAll())).forEach(r=>{ if(OB.mem.has(r.id)) return;
+    r.blob=new Blob([r.data],{type:r.type}); r.thumb=r.tdata?new Blob([r.tdata],{type:'image/jpeg'}):null; delete r.data; delete r.tdata; OB.mem.set(r.id,r); }); }catch(e){ OB.warn=true; }
+}
+/* Stored as ArrayBuffers (not Blobs): Safari's private/ephemeral sessions refuse Blobs in IndexedDB. */
+async function obPut(rec){
+  OB.mem.set(rec.id,rec); if(!OB.db) return;
+  try{ const row=Object.assign({},rec,{blob:null,thumb:null,data:await rec.blob.arrayBuffer(),tdata:rec.thumb?await rec.thumb.arrayBuffer():null});
+    await idbDo('readwrite',s=>s.put(row)); }catch(e){ OB.warn=true; }
+}
+async function obDel(id){ OB.mem.delete(id); if(OB.urls[id]){ URL.revokeObjectURL(OB.urls[id]); delete OB.urls[id]; } if(OB.db){ try{ await idbDo('readwrite',s=>s.delete(id)); }catch(e){} } }
+const mine=()=>[...OB.mem.values()].filter(r=>r.code===S.code);
+const pendingFor=k=>mine().filter(r=>r.key===k);
+function localUrl(r){ if(!OB.urls[r.id]){ try{ OB.urls[r.id]=URL.createObjectURL(r.thumb||r.blob); }catch(e){ return ''; } } return OB.urls[r.id]; }
+
+function extOf(f,dflt){ const m=String(f.name||'').match(/\.([a-z0-9]{1,5})$/i); if(m) return m[1].toLowerCase();
+  const t=String(f.type||'').split('/')[1]; return t?t.replace('quicktime','mov').replace('jpeg','jpg').slice(0,5):dflt; }
+async function decode(f){
+  if(typeof createImageBitmap==='function'){ try{ return await createImageBitmap(f,{imageOrientation:'from-image'}); }catch(e){} }
+  return new Promise((res,rej)=>{ const u=URL.createObjectURL(f), im=new Image();
+    im.onload=()=>{ res(im); setTimeout(()=>URL.revokeObjectURL(u),0); }; im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('decode')); }; im.src=u; });
+}
+function toJpeg(src,max,q){
+  const w0=src.naturalWidth||src.width, h0=src.naturalHeight||src.height, s=Math.min(1,max/Math.max(w0,h0));
+  const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w0*s)); c.height=Math.max(1,Math.round(h0*s));
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res({blob:b,w:c.width,h:c.height}):rej(new Error('encode')),'image/jpeg',q));
+}
+async function prepPhoto(f){
+  try{
+    const src=await decode(f); const big=await toJpeg(src,2560,0.85), th=await toJpeg(src,480,0.7);
+    if(src.close) try{ src.close(); }catch(e){}
+    return {blob:big.blob,thumb:th.blob,w:big.w,h:big.h,ext:'jpg',type:'image/jpeg'};
+  }catch(e){ return {blob:f,thumb:null,ext:extOf(f,'heic'),type:f.type||'application/octet-stream'}; }   // HEIC the browser can't decode: send as is
+}
+async function addFiles(key,files,kind){
+  const media=obj(S.cfg.media);
+  if(!media.bucket){ S.notes[key]="Uploads aren't switched on yet — tell Mark. Your photo is still on your phone."; refreshCard(key); return; }
+  for(const f of files){
+    const isVid=kind==='video'||/^video\//.test(f.type||'');
+    if(f.size>MAXB){ S.notes[key]=TOO_BIG; refreshCard(key); continue; }
+    delete S.notes[key];
+    const p=isVid?{blob:f,thumb:null,ext:extOf(f,'mp4'),type:f.type||'video/mp4'}:await prepPhoto(f);
+    if(p.blob.size>MAXB){ S.notes[key]=TOO_BIG; refreshCard(key); continue; }
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    const base=String(media.prefix||'').replace(/^\/+|\/+$/g,'')+'/'+S.code+'/'+key+'/'+id;
+    await obPut({id,code:S.code,key,kind:isVid?'video':'photo',blob:p.blob,thumb:p.thumb,type:p.type,bucket:media.bucket,
+      path:base+'.'+p.ext,tpath:p.thumb?base+'-t.jpg':null,w:p.w,h:p.h,bytes:p.blob.size,at:new Date().toISOString(),tries:0,next:0});
+    refreshCard(key); paintStatus();
+  }
+  pump();
+}
+function putObject(bucket,path,blob,type,onp){
+  return new Promise((res,rej)=>{
+    const x=new XMLHttpRequest();
+    x.open('POST',OBJ+'/'+encodeURIComponent(bucket)+'/'+encPath(path));
+    x.setRequestHeader('apikey',SB_KEY); x.setRequestHeader('Authorization','Bearer '+SB_KEY);
+    x.setRequestHeader('x-upsert','true'); x.setRequestHeader('Content-Type',type||'application/octet-stream');
+    x.timeout=15*60000;
+    let last=Date.now(); const dog=setInterval(()=>{ if(Date.now()-last>90000){ clearInterval(dog); try{ x.abort(); }catch(e){} } },5000);   // stalled (no bytes for 90 s): give the slot back and retry
+    if(x.upload) x.upload.onprogress=e=>{ last=Date.now(); if(onp&&e.lengthComputable) onp(Math.min(99,Math.round(100*e.loaded/e.total))); };
+    x.onload=()=>{ clearInterval(dog); if(x.status>=200&&x.status<300) res(); else { const er=new Error('HTTP '+x.status); er.status=x.status; er.body=x.responseText; rej(er); } };
+    x.onerror=x.onabort=x.ontimeout=()=>{ clearInterval(dog); rej(new Error('net')); };
+    x.send(blob);
+  });
+}
+function delObject(bucket,path){ return req(OBJ+'/'+encodeURIComponent(bucket)+'/'+encPath(path),{method:'DELETE',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}}).catch(()=>{}); }
+let pumpT=0;
+function pump(){
+  clearTimeout(pumpT); if(S.mode!=='team') return;
+  const now=Date.now(); let soon=Infinity;
+  for(const r of mine()){
+    if(ACTIVE.has(r.id)||r.failed) continue;
+    if(r.next>now){ soon=Math.min(soon,r.next); continue; }
+    if(ACTIVE.size>=2) break;
+    send(r);
+  }
+  if(soon<Infinity) pumpT=setTimeout(pump,Math.max(500,soon-now));
+}
+async function send(r){
+  ACTIVE.set(r.id,0); refreshCard(r.key);
+  try{
+    if(r.tpath&&!r.tdone){ await putObject(r.bucket,r.tpath,r.thumb,'image/jpeg',null); r.tdone=true; }
+    await putObject(r.bucket,r.path,r.blob,r.type,p=>{ ACTIVE.set(r.id,p); paintProgress(r); });
+    if(!OB.mem.has(r.id)){ delObject(r.bucket,r.path); if(r.tpath) delObject(r.bucket,r.tpath); }   // removed while it was uploading
+    else if(r.code!==S.code||S.mode!=='team'){ r.next=0; obPut(r); }                                  // locked meanwhile: finish when that code is back
+    else{
+      const a=S.ans[r.key]||(S.ans[r.key]={text:'',items:[],n:0});
+      a.items=arr(a.items).filter(i=>i.id!==r.id).concat([{id:r.id,kind:r.kind,path:r.path,thumb:r.tpath||undefined,w:r.w,h:r.h,bytes:r.bytes,at:r.at}]);
+      writeAnswer(r.key); await obDel(r.id);
+    }
+  }catch(e){
+    const fm=finalMsg(e);
+    if(fm){ r.failed=fm; if(OB.mem.has(r.id)) obPut(r); return; }
+    r.tries=(r.tries||0)+1; r.next=Date.now()+Math.min(60000,2000*Math.pow(2,Math.min(r.tries-1,5)));
+    if(OB.mem.has(r.id)) obPut(r);
+  }finally{ ACTIVE.delete(r.id); refreshCard(r.key); paintStatus(); pump(); }
+}
+
+/* ---- team writes ---- */
+function writeAnswer(key){
+  const a=S.ans[key]||(S.ans[key]={text:'',items:[],n:0}), m=mByKey(key);
+  a.updated=new Date().toISOString();
+  enqueue(S.sid,{item_id:S.pre+'.a.'+key,title:m?m.num:key,status:isDone(a)?'done':'none',
+    extras:{text:a.text||'',items:arr(a.items),n:num(a.n),updated:a.updated}});
+  cache(); refreshCard(key); paintTop();
+}
+const typingT={};
+function saveText(key,v){ clearTimeout(typingT[key]); const a=S.ans[key]||(S.ans[key]={text:'',items:[],n:0}); if((a.text||'')===v) return; a.text=v; writeAnswer(key); }
+function removeItem(key,id){
+  S.sure='';
+  if(OB.mem.has(id)){ obDel(id); refreshCard(key); paintStatus(); return; }
+  const a=S.ans[key]; if(!a) return;
+  const it=arr(a.items).find(i=>i.id===id); a.items=arr(a.items).filter(i=>i.id!==id);
+  writeAnswer(key);
+  const b=obj(S.cfg.media).bucket; if(it&&b){ delObject(b,it.path); if(it.thumb) delObject(b,it.thumb); }
+}
+
+/* ---- team view ---- */
+function statusHtml(key){
+  const m=mByKey(key), sc=S.sc[key]||{}, a=S.ans[key], parts=[];
+  const bad=pendingFor(key).filter(r=>r.failed), act=pendingFor(key).filter(r=>ACTIVE.has(r.id)), wait=pendingFor(key).filter(r=>!ACTIVE.has(r.id)&&!r.failed);
+  if(bad.length) parts.push('<span class="warn jn">Not sent: '+esc(bad[bad.length-1].failed)+' Tap ✕ on it to clear.</span>');
+  if(act.length) parts.push('<span>Uploading '+Math.round(act.reduce((s,r)=>s+ACTIVE.get(r.id),0)/act.length)+'%…</span>');
+  else if(wait.length) parts.push('<span class="warn">'+(wait.some(r=>r.tries)?'Waiting for signal — will retry':'Waiting to upload…')+'</span>');
+  else if(qPending(S.pre+'.a.'+key)) parts.push('<span class="'+(qFails?'warn':'')+'">'+(qFails?'Waiting for signal — will retry':'Saving…')+'</span>');
+  else if(a&&a.updated) parts.push('<span class="ok">Saved ✓</span>');
+  if(S.notes[key]) parts.push('<span class="warn jn">'+esc(S.notes[key])+'</span>');
+  if(m){ const j=[]; if(sc.ok===true) j.push('Judges: ✓'); if(sc.ok===false) j.push('Judges: not accepted');
+    if(hasPts(sc)) j.push('Judges gave '+Number(sc.pts)+' pts'); if(sc.note) j.push('“'+sc.note+'”');
+    if(j.length) parts.push('<span class="jn">'+esc(j.join(' · '))+'</span>'); }
+  return parts.join(' ');
+}
+function tileHtml(key,it,pending){
+  const id=it.id, b=obj(S.cfg.media).bucket;
+  let inner;
+  if(pending) inner=it.kind==='video'?'<span class="vid">▶</span>':'<img alt="" src="'+esc(localUrl(it))+'">';
+  else if(it.kind==='video') inner='<span class="vid">▶</span>';
+  else inner='<img alt="" loading="lazy" decoding="async" src="'+esc(pubUrl(b,it.thumb||it.path))+'">';
+  const pr=pending?(ACTIVE.has(id)?ACTIVE.get(id)+'%':'waiting'):'';
+  const sure=S.sure===key+'|'+id;
+  return '<div class="tile" data-id="'+esc(id)+'"><button class="open" data-view="'+esc(key)+'" data-id="'+esc(id)+'" aria-label="Open '+(it.kind==='video'?'video':'photo')+'">'+inner+'</button>'+
+    (pr?'<span class="prog">'+esc(pr)+'</span>':'')+
+    (sure?'<div class="sure"><button class="yes" data-rm="'+esc(key)+'" data-id="'+esc(id)+'">Remove</button><button data-keep="1">Keep</button></div>'
+      :'<button class="x" data-ask="'+esc(key)+'" data-id="'+esc(id)+'" aria-label="Remove">✕</button>')+'</div>';
+}
+function stripHtml(key){
+  const a=S.ans[key]||{};
+  return arr(a.items).map(it=>tileHtml(key,it,false)).join('')+pendingFor(key).map(r=>tileHtml(key,r,true)).join('');
+}
+function card(m,sc){
+  const x=m.x, K=esc(m.key), a=S.ans[m.key]||{}, per=(sc||myScore()).per[m.key]||{v:0}, done=isDone(a)||pendingFor(m.key).length>0;
+  const head='<div class="mhead"><span class="num">No. '+esc(m.num)+'</span><span class="mpts" data-pts="'+K+'">'+(x.info||x.locked?'':(per.v?(per.v>0?'+':'')+per.v:''))+'</span></div>'+
+    '<span class="mtitle">'+esc(m.title)+'</span>';
+  const meta=[dayLabel(m.day),ptsRule(x),x.window?'Open '+x.window:''].filter(Boolean);
+  if(x.locked) return '<article class="mcard locked" id="m-'+K+'">'+head+'<p class="held">Held back — we\'ll text you</p></article>';
+  const ans=x.answer||'any', photo=ans==='photo'||ans==='any', video=ans==='video'||ans==='any', text=ans==='text'||ans==='any';
+  let area='';
+  if(!x.info){
+    area='<div class="answer">'+((photo||video)?'<div class="adds">'+
+      (photo?'<label class="btn primary pick"><span>Add photo</span><input type="file" accept="image/*" multiple data-file="'+K+'" data-kind="photo" aria-label="Add photo"></label>':'')+
+      (video?'<label class="btn pick"><span>Add video</span><input type="file" accept="video/*" data-file="'+K+'" data-kind="video" aria-label="Add video"></label>':'')+'</div>'+(video?'<p class="vhint">Keep videos under 30 seconds.</p>':''):'')+
+      (shapeOf(x)==='each'&&!(photo||video)?'<div class="step"><button data-dec="'+K+'" aria-label="One fewer">−</button><span>'+num(a.n)+' / '+num(x.max)+'</span><button data-inc="'+K+'" aria-label="One more">+</button></div>':'')+
+      (text?'<textarea class="txt" data-txt="'+K+'" placeholder="Type your answer" aria-label="Your answer for '+esc(m.num)+'">'+esc(a.text||'')+'</textarea>':'')+
+      '<div class="strip" data-strip="'+K+'">'+stripHtml(m.key)+'</div>'+
+      '<div class="status" data-status="'+K+'" aria-live="polite">'+statusHtml(m.key)+'</div></div>';
+  }
+  return '<article class="mcard'+(done?' done':'')+'" id="m-'+K+'">'+head+
+    (meta.length?'<div class="meta">'+meta.map(s=>'<span>'+esc(s)+'</span>').join('')+(S.ex.joker===m.key?'<span class="tag">Joker ×2</span>':'')+'</div>':'')+
+    (x.text?'<p class="mtext">'+esc(x.text)+'</p>':'')+(x.proof?'<div class="meta"><span>Proof: '+esc(x.proof)+'</span></div>':'')+area+'</article>';
+}
+function refreshCard(key){
+  const el=document.getElementById('m-'+key); if(!el) return;
+  const st=el.querySelector('[data-status]'), sp=el.querySelector('[data-strip]'), pt=el.querySelector('[data-pts]');
+  if(st) st.innerHTML=statusHtml(key);
+  if(sp) sp.innerHTML=stripHtml(key);
+  if(pt){ const per=myScore().per[key]; pt.textContent=per&&per.v?(per.v>0?'+':'')+per.v:''; }
+  el.classList.toggle('done',isDone(S.ans[key])||pendingFor(key).length>0);
+}
+function paintProgress(r){
+  const t=document.querySelector('.tile[data-id="'+r.id+'"] .prog'); if(t) t.textContent=(ACTIVE.get(r.id)||0)+'%';
+  const st=document.querySelector('[data-status="'+r.key+'"]'); if(st) st.innerHTML=statusHtml(r.key);
+}
+function zoneStats(code,sc){
+  const ms=S.missions.filter(m=>m.zone===code&&!m.x.info);
+  return {done:ms.filter(m=>isDone(S.ans[m.key])).length,of:ms.length,pts:ms.reduce((s,m)=>s+((sc.per[m.key]||{}).v||0),0)};
+}
+function topHtml(){
+  const sc=myScore();
+  return '<header class="top" id="top"><div class="toprow"><div class="team">'+esc(S.meta.name||'Team')+'</div><button class="linkbtn" data-act="lock">Lock</button></div>'+
+    '<div class="scoreline"><span class="score" id="score">'+sc.total+'<small>points</small></span><span class="pill"><b id="donec">'+sc.done+'</b> of '+sc.of+' done</span><span class="pill" id="sync"></span></div>'+
+    (S.lockAsk?'<div class="banner">'+mine().length+' upload'+(mine().length===1?'':'s')+' still waiting. They finish when you open this code again. <button class="btn" data-act="lockyes">Lock anyway</button> <button class="btn" data-act="lockno">Stay</button></div>':'')+
+    (OB.warn?'<p class="warnline">This phone can\'t keep uploads if the page closes — keep it open until they finish.</p>':'')+'</header>';
+}
+function paintTop(){
+  const sc=myScore(), s=$('#score'), d=$('#donec');
+  if(s) s.innerHTML=sc.total+'<small>points</small>'; if(d) d.textContent=sc.done;
+  paintStatus();
+}
+function paintStatus(){
+  const el=$('#sync'); if(!el) return;
+  const up=S.mode==='team'?mine().filter(r=>!r.failed).length:0, bad=S.mode==='team'?mine().filter(r=>r.failed).length:0, q=Object.keys(Q).length;
+  if(bad&&!up){ el.className='pill warn'; el.textContent=bad+' not sent — see the mission'; }
+  else if(up){ el.className='pill warn'; el.textContent=up+' waiting to upload'; }
+  else if(q){ el.className='pill warn'; el.textContent=qFails?'Waiting for signal — will retry':'Saving…'; }
+  else { el.className='pill ok'; el.textContent=qDropped?'Saved (1 change refused — tell Mark)':'Saved ✓'; }
+}
+function revealHtml(){
+  if(!S.cfg.reveal) return '';
+  const res=arr(S.cfg.results).map(obj).slice().sort((a,b)=>num(b.total)-num(a.total));
+  if(!res.length) return '<div class="banner"><b>Final scores are in</b> — the judges will read them out.</div>';
+  const top=res.filter(r=>num(r.total)===num(res[0].total));
+  return '<div class="banner"><div class="win">'+(top.length>1?'It\'s a tie!':esc(top[0].name)+' win!')+'</div>'+
+    res.map(r=>'<div>'+esc(r.name)+': <b class="gold">'+num(r.total)+'</b></div>').join('')+'</div>';
+}
+function matches(m,q){ return (m.num+' '+m.title+' '+(m.x.text||'')).toLowerCase().indexOf(q)>=0; }
+function listHtml(){
+  const sc=myScore(), q=S.q.trim().toLowerCase();
+  if(q){ const ms=S.missions.filter(m=>matches(m,q)); return ms.length?ms.map(m=>card(m,sc)).join(''):'<p class="empty">No mission matches that.</p>'; }
+  if(S.by==='day'){
+    const order=['1','2','3','4','5','6','7','8','9','10','11','12','S',''];
+    const groups={}; S.missions.forEach(m=>{ const d=order.indexOf(m.day)>=0?m.day:''; (groups[d]=groups[d]||[]).push(m); });
+    const out=order.filter(d=>groups[d]).map(d=>'<h2 class="dayh">'+esc(dayLabel(d)||'Any time')+'</h2>'+groups[d].map(m=>card(m,sc)).join('')).join('');
+    return out||'<p class="empty">No missions yet.</p>';
+  }
+  const known=zones().map(z=>String(z.code)), other=S.missions.some(m=>known.indexOf(m.zone)<0);
+  const list=zones().concat(other?[{code:'',name:'Other'}]:[]);
+  const cards=list.map(z=>{ const code=String(z.code), st=code?zoneStats(code,sc):(()=>{ const ms=S.missions.filter(m=>known.indexOf(m.zone)<0&&!m.x.info);
+      return {done:ms.filter(m=>isDone(S.ans[m.key])).length,of:ms.length,pts:ms.reduce((s,m)=>s+((sc.per[m.key]||{}).v||0),0)}; })();
+    if(!st.of&&!S.missions.some(m=>m.zone===code)) return '';
+    return '<button class="zcard'+(st.of&&st.done===st.of?' alldone':'')+'" data-zone="'+esc(code||'_other')+'"><span class="zname">'+esc(z.name||code)+'</span>'+
+      (z.note?'<span class="znote">'+esc(z.note)+'</span>':'')+(z.parking?'<span class="znote">Parking: '+esc(z.parking)+'</span>':'')+
+      '<span class="zstat"><span>Done '+st.done+' / '+st.of+'</span><span>'+st.pts+' pts</span></span></button>'; }).join('');
+  return cards||'<p class="empty">No missions yet.</p>';
+}
+function renderTeam(){
+  let body;
+  if(S.view!=='home'){
+    const code=S.view==='_other'?null:S.view, z=code?zoneOf(code):{name:'Other'}, known=zones().map(x=>String(x.code));
+    const ms=S.missions.filter(m=>code?m.zone===code:known.indexOf(m.zone)<0), sc=myScore();
+    body='<button class="back" data-act="home">‹ All zones</button><div class="zhead"><h2>'+esc((z&&z.name)||code)+'</h2>'+
+      (z&&z.parking?'<p>Parking: '+esc(z.parking)+'</p>':'')+(z&&z.note?'<p>'+esc(z.note)+'</p>':'')+'</div>'+
+      (ms.map(m=>card(m,sc)).join('')||'<p class="empty">No missions here.</p>');
+  }else{
+    body=revealHtml()+(S.cfg.note?'<div class="banner">'+esc(S.cfg.note)+'</div>':'')+
+      '<div class="seg" role="group" aria-label="Show missions"><button data-by="zone" aria-pressed="'+(S.by==='zone')+'">By zone</button><button data-by="day" aria-pressed="'+(S.by==='day')+'">By day</button></div>'+
+      '<input class="search" id="q" type="search" placeholder="Search missions" aria-label="Search missions" value="'+esc(S.q)+'" autocomplete="off">'+
+      '<div id="list">'+listHtml()+'</div>'+
+      (arr(S.cfg.rules).length?'<h2>The rules</h2><ol>'+arr(S.cfg.rules).map(r=>'<li>'+esc(r)+'</li>').join('')+'</ol>':'');
+  }
+  $('#app').innerHTML=topHtml()+'<main id="main">'+body+'</main>';
+  paintStatus();
+}
+
+/* ---- judges ---- */
+const tScore=t=>scoreTeam(S.missions,S.cfg,t.ans,t.sc,t.ex);
+const teamBy=c=>S.J.teams.find(t=>t.code===c);
+function results(){ return S.J.teams.map(t=>({name:t.name,total:tScore(t).total})); }
+function writeCfg(patch){
+  S.cfg=Object.assign({},S.cfg,patch);
+  enqueue(S.game,{item_id:S.G+'.cfg',extras:S.cfg});
+}
+function afterJudge(){ if(S.cfg.reveal){ const r=results(); if(JSON.stringify(r)!==JSON.stringify(S.cfg.results)) writeCfg({results:r}); } cache(); }
+function writeScore(t,key){ const s=t.sc[key]||{}; const m=mByKey(key);
+  enqueue(t.sync,{item_id:t.pre+'.s.'+key,title:m?m.num:key,status:'score',extras:{pts:hasPts(s)?Number(s.pts):null,ok:s.ok===true||s.ok===false?s.ok:null,note:s.note||''}}); afterJudge(); }
+function writeEx(t){ enqueue(t.sync,{item_id:t.pre+'.x',title:'extras',status:'extras',extras:{joker:t.ex.joker||'',flair:num(t.ex.flair),late:num(t.ex.late)}}); afterJudge(); }
+function release(key){
+  const m=mByKey(key); if(!m) return;
+  const x=Object.assign({},m.x,{text:S.J.calls[key]||m.x.text||'',locked:false,released:true}); m.x=x;
+  enqueue(S.game,{item_id:S.G+'.m.'+key,title:m.title,category:m.day===''?null:m.day,week:m.zone===''?null:m.zone,position:m.pos,extras:x});
+  renderJudge();
+}
+function lastAct(t){ let l=''; Object.values(t.ans).forEach(a=>{ if(a.updated&&a.updated>l) l=a.updated; arr(a.items).forEach(i=>{ if(i.at>l) l=i.at; }); }); return l; }
+function thumbFor(it){ const b=obj(S.cfg.media).bucket; return it.kind==='video'?'▶':'<img alt="" loading="lazy" src="'+esc(pubUrl(b,it.thumb||it.path))+'">'; }
+function jOverview(){
+  const cols=S.J.teams.map(t=>{ const sc=tScore(t), la=lastAct(t);
+    return '<div class="panel"><div class="tn"><b>'+esc(t.name)+'</b></div><div class="big">'+sc.total+'</div><div class="small muted">'+sc.done+' of '+sc.of+' done</div>'+
+      '<ul class="zl">'+zones().map(z=>{ const ms=S.missions.filter(m=>m.zone===String(z.code)&&!m.x.info); if(!ms.length) return '';
+        return '<li><span>'+esc(z.name||z.code)+'</span><span>'+ms.filter(m=>isDone(t.ans[m.key])).length+'/'+ms.length+'</span></li>'; }).join('')+'</ul>'+
+      '<div class="small muted" style="margin-top:6px">Last activity '+(la?esc(fmtTime(la)):'—')+'</div></div>'; }).join('');
+  const feed=[]; S.J.teams.forEach(t=>Object.keys(t.ans).forEach(k=>arr(t.ans[k].items).forEach(it=>feed.push({t,k,it}))));
+  feed.sort((a,b)=>String(b.it.at).localeCompare(String(a.it.at)));
+  return '<div class="cols">'+(cols||'<p class="empty">No teams in the judges\' list.</p>')+'</div><h2>Newest uploads</h2>'+
+    (feed.slice(0,60).map(f=>{ const m=mByKey(f.k);
+      return '<button class="feed" data-goto="'+esc(f.k)+'"><span class="th">'+thumbFor(f.it)+'</span><span class="fx"><b>'+esc(f.t.name)+'</b> · '+esc(m?m.num+' '+m.title:f.k)+'<br><span class="muted small">'+esc(fmtTime(f.it.at))+'</span></span></button>'; }).join('')||'<p class="empty">Nothing uploaded yet.</p>');
+}
+function jStrip(t,key){ const a=t.ans[key]||{};
+  return arr(a.items).map(it=>'<div class="tile"><button class="open" data-jview="'+esc(t.code)+'" data-k="'+esc(key)+'" data-id="'+esc(it.id)+'" aria-label="Open">'+
+    (it.kind==='video'?'<span class="vid">▶</span>':'<img alt="" loading="lazy" src="'+esc(pubUrl(obj(S.cfg.media).bucket,it.thumb||it.path))+'">')+'</button></div>').join(''); }
+function jCard(m){
+  const x=m.x, sh=shapeOf(x);
+  const need=(sh==='judged'||sh==='hidden')&&S.J.teams.some(t=>isDone(t.ans[m.key])&&!hasPts(t.sc[m.key]));
+  const blocks=x.info?'':S.J.teams.map(t=>{ const a=t.ans[m.key]||{}, s=t.sc[m.key]||{}, au=autoPts(x,a), C=esc(t.code), K=esc(m.key);
+    return '<div class="tblock"><div class="tn">'+esc(t.name)+' <span class="muted small">· auto '+au+'</span></div>'+
+      (a.text?'<p class="mtext">'+esc(a.text)+'</p>':'')+(a.n&&!arr(a.items).length?'<div class="small muted">Count: '+num(a.n)+'</div>':'')+
+      '<div class="strip">'+jStrip(t,m.key)+'</div>'+(!isDone(a)?'<div class="small muted">No answer yet</div>':'')+
+      '<div class="jrow"><button class="yn" data-ok="1" data-t="'+C+'" data-k="'+K+'" aria-pressed="'+(s.ok===true)+'" aria-label="Accept">✓</button>'+
+      '<button class="yn no" data-ok="0" data-t="'+C+'" data-k="'+K+'" aria-pressed="'+(s.ok===false)+'" aria-label="Reject">✕</button>'+
+      '<input class="num-in" type="number" inputmode="numeric" data-pts="'+K+'" data-t="'+C+'" value="'+(hasPts(s)?esc(s.pts):au)+'" aria-label="Points for '+esc(t.name)+'">'+
+      '<input class="note-in" type="text" data-note="'+K+'" data-t="'+C+'" value="'+esc(s.note||'')+'" placeholder="Note" aria-label="Note for '+esc(t.name)+'"></div></div>'; }).join('');
+  const text=x.locked?(S.J.calls[m.key]||x.text||''):(x.text||'');
+  return '<article class="mcard'+(x.locked?' locked':'')+'" id="j-'+esc(m.key)+'"><div class="mhead"><span class="num">No. '+esc(m.num)+'</span></div>'+
+    '<span class="mtitle">'+esc(m.title)+'</span>'+(need?'<span class="need">Needs your score</span>':'')+
+    '<div class="meta">'+(x.locked?'<span class="tag">Held back</span>':'')+(ptsRule(x)?'<span>'+esc(ptsRule(x))+'</span>':'')+'</div>'+
+    (text?'<p class="mtext">'+esc(text)+'</p>':'')+(x.proof?'<div class="meta"><span>Proof: '+esc(x.proof)+'</span></div>':'')+blocks+'</article>';
+}
+function jReview(){
+  const z=S.J.zone||(zones()[0]?String(zones()[0].code):''), q=S.J.q.trim().toLowerCase();
+  const ms=q?S.missions.filter(m=>matches(m,q)):S.missions.filter(m=>m.zone===z||(!z));
+  return '<div class="chips" role="group" aria-label="Zone">'+zones().map(x=>'<button class="chip" data-jz="'+esc(x.code)+'" aria-pressed="'+(!q&&String(x.code)===z)+'">'+esc(x.name||x.code)+'</button>').join('')+'</div>'+
+    '<input class="search" id="jq" type="search" placeholder="Search missions" aria-label="Search missions" value="'+esc(S.J.q)+'" autocomplete="off">'+
+    '<div id="jlist">'+(ms.map(jCard).join('')||'<p class="empty">No missions here.</p>')+'</div>';
+}
+function jCalls(){
+  const held=S.missions.filter(m=>m.x.locked), done=S.missions.filter(m=>m.x.released&&!m.x.locked);
+  return '<h2>Held back</h2>'+(held.map(m=>'<div class="panel"><span class="num">No. '+esc(m.num)+'</span> <b>'+esc(m.title)+'</b><p class="mtext">'+esc(S.J.calls[m.key]||'(no call text stored)')+'</p>'+
+    '<button class="btn primary" data-rel="'+esc(m.key)+'">Release to teams</button></div>').join('')||'<p class="empty">Nothing held back.</p>')+
+    (done.length?'<h2>Released</h2>'+done.map(m=>'<div class="panel"><span class="num">No. '+esc(m.num)+'</span> '+esc(m.title)+' <span class="tag">Released ✓</span></div>').join(''):'');
+}
+function jExtras(){
+  const cap=S.cfg.flairCap==null?30:num(S.cfg.flairCap), opts=S.missions.filter(m=>!m.x.info);
+  return S.J.teams.map(t=>{ const C=esc(t.code);
+    return '<h2>'+esc(t.name)+'</h2><div class="panel">'+
+      '<div class="row"><div class="grow">Joker (scores double)</div><select data-ex="joker" data-t="'+C+'" aria-label="Joker for '+esc(t.name)+'"><option value="">None</option>'+
+        opts.map(m=>'<option value="'+esc(m.key)+'"'+(t.ex.joker===m.key?' selected':'')+'>'+esc(m.num+' '+m.title)+'</option>').join('')+'</select></div>'+
+      '<div class="row"><div class="grow">Flair (cap '+cap+')</div><input class="num-in" type="number" inputmode="numeric" min="0" data-ex="flair" data-t="'+C+'" value="'+(t.ex.flair==null?'':esc(t.ex.flair))+'" aria-label="Flair for '+esc(t.name)+'"></div>'+
+      '<div class="row"><div class="grow">Minutes late (−'+num(S.cfg.latePerMin)+' each)</div><input class="num-in" type="number" inputmode="numeric" min="0" data-ex="late" data-t="'+C+'" value="'+(t.ex.late==null?'':esc(t.ex.late))+'" aria-label="Minutes late for '+esc(t.name)+'"></div></div>'; }).join('')||'<p class="empty">No teams.</p>';
+}
+function jAwards(){
+  const rows=S.J.teams.map(t=>({t,s:tScore(t)})).sort((a,b)=>b.s.total-a.s.total);
+  return rows.map(r=>'<div class="panel"><b>'+esc(r.t.name)+'</b><div class="big">'+r.s.total+'</div><table class="bd"><tbody>'+
+    [['Automatic',r.s.auto],['Judge changes',r.s.adjust],['Joker',r.s.joker],['Flair',r.s.flair],['Full Carol',r.s.carol],['Late',-r.s.late]]
+      .map(x=>'<tr><td>'+x[0]+'</td><td>'+(x[1]>0?'+':'')+x[1]+'</td></tr>').join('')+'</tbody></table></div>').join('')+
+    '<div class="panel"><button class="switch" role="switch" data-act="reveal" aria-checked="'+(!!S.cfg.reveal)+'"><span>Reveal to teams<br><span class="small muted">Team phones show both totals and the winner</span></span><span class="knob" aria-hidden="true"></span></button></div>';
+}
+const JTABS=[['overview','Overview'],['review','Review'],['calls','Calls'],['extras','Extras'],['awards','Awards']];
+function renderJudge(){
+  const T=S.J.tab, V={overview:jOverview,review:jReview,calls:jCalls,extras:jExtras,awards:jAwards};
+  $('#app').innerHTML='<header class="top" id="top"><div class="toprow"><div class="team">The Judges\' <em>Table</em></div><button class="linkbtn" data-act="lock">Lock</button></div>'+
+    '<div class="scoreline"><span class="pill">'+esc(S.cfg.title||'Rally')+'</span><span class="pill" id="sync"></span></div>'+
+    '<div class="tabs" role="group" aria-label="Judges">'+JTABS.map(t=>'<button class="chip" data-jt="'+t[0]+'" aria-pressed="'+(T===t[0])+'">'+t[1]+'</button>').join('')+'</div></header>'+
+    '<main id="main" data-tab="'+T+'">'+V[T]()+'</main>';
+  paintStatus();
+  if(S.J.focus){ const el=document.getElementById('j-'+S.J.focus); S.J.focus=''; if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'}); }
+}
+
+/* ---- viewer (full screen; photos pinch-zoom / tap to zoom, videos play with native controls) ---- */
+let VW=null;
+function openViewer(items,i){ VW={items,i}; paintViewer(); }
+function paintViewer(){
+  const el=$('#viewer');
+  if(!VW){ el.innerHTML=''; return; }
+  const it=VW.items[VW.i], many=VW.items.length>1;
+  el.innerHTML='<div class="viewer" role="dialog" aria-modal="true" aria-label="Viewer"><div class="vbar">'+
+    '<button data-vw="prev" aria-label="Previous"'+(many?'':' style="visibility:hidden"')+'>‹</button><span class="small">'+(VW.i+1)+' / '+VW.items.length+'</span>'+
+    '<span><button data-vw="next" aria-label="Next"'+(many?'':' style="visibility:hidden"')+'>›</button><button data-vw="close" aria-label="Close">✕</button></span></div>'+
+    '<div class="stage" data-vw="zoom">'+(it.kind==='video'?'<video controls playsinline preload="metadata" src="'+esc(it.url)+'"></video>':'<img alt="Answer photo" src="'+esc(it.url)+'">')+'</div></div>';
+}
+function itemsForTeam(key,id){
+  const a=S.ans[key]||{}, b=obj(S.cfg.media).bucket;
+  const list=arr(a.items).map(i=>({id:i.id,kind:i.kind,url:pubUrl(b,i.path)})).concat(pendingFor(key).map(r=>({id:r.id,kind:r.kind,url:(OB.urls[r.id+'f']||(OB.urls[r.id+'f']=URL.createObjectURL(r.blob)))})));
+  return {list,i:Math.max(0,list.findIndex(x=>x.id===id))};
+}
+
+/* ---- gate ---- */
+function renderGate(){
+  $('#app').innerHTML='<div class="gate"><div><p class="kick">Family game</p><h1>Christmas <em>Rally</em></h1><span class="ribbon-rule" aria-hidden="true"></span>'+
+    '<p class="lede">Type the code from your envelope.</p></div>'+
+    '<input class="field" id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="your code" aria-label="Rally code" enterkeyhint="go">'+
+    '<button class="btn primary block" id="go"'+(S.busy?' disabled':'')+'>'+(S.busy?'Checking…':(S.net?'Retry':'Start'))+'</button>'+
+    '<div class="err" id="err" role="alert">'+esc(S.err)+'</div></div>';
+  const inp=$('#code'); if(S.tried&&S.net) inp.value=S.tried;
+  const go=()=>signIn(inp.value);
+  $('#go').onclick=go; inp.onkeydown=e=>{ if(e.key==='Enter') go(); };
+}
+function render(){ if(S.mode==='team') renderTeam(); else if(S.mode==='judge') renderJudge(); else renderGate(); }
+function viewFromHash(){ const m=(location.hash||'').match(/^#z\/(.+)$/); S.view=(S.mode==='team'&&m)?decodeURIComponent(m[1]):'home'; }
+
+/* ---- wiring ---- */
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return;
+  const b=e.target.closest('button,.stage'); if(!b) return;
   const d=b.dataset;
-  if(d.act==='tog'){ const c=S.claims[d.k]||{n:0}; setClaim(d.k,c.n>0?0:1); }
-  else if(d.act==='inc'){ setClaim(d.k,((S.claims[d.k]||{}).n||0)+1); }
-  else if(d.act==='dec'){ setClaim(d.k,((S.claims[d.k]||{}).n||0)-1); }
-  else if(d.act==='grp'){ S.group=d.v; renderTeam(); }
-  else if(d.act==='zone'){ S.zone=d.v; renderTeam(); }
-  else if(d.act==='hide'){ S.hideDone=!S.hideDone; renderTeam(); }
-  else if(d.act==='out'){ store.del(LKEY+':code'); S.mode=null; S.err=''; renderGate(); }
-  else if(d.act==='refresh'){ poll(true); }
-  else if(d.tab!=null){ S.j.tab=Number(d.tab); renderJudge(); }
-  else if(d.aud){ setAudit(d.pin,d.k,d.aud); }
-  else if(d.shot){ showShot(d.pin,d.shot,b); }
-  else if(d.rel){ releaseCall(d.rel); }
-  else if(d.open!=null){ saveCfg({open:d.open==='1'}); }
-  else if(d.rev!=null){ saveCfg({reveal:d.rev==='1'?S.j.teams.map(t=>({name:t.name,total:judgeTotal(t.pin).total})).sort((a,b)=>b.total-a.total):null}); }
+  if(d.vw){ if(d.vw==='close') VW=null; else if(d.vw==='next') VW.i=(VW.i+1)%VW.items.length; else if(d.vw==='prev') VW.i=(VW.i-1+VW.items.length)%VW.items.length;
+    else if(d.vw==='zoom'){ if(e.target.tagName==='IMG') b.classList.toggle('zoom'); return; }
+    paintViewer(); return; }
+  if(d.act==='lock'){ if(S.mode==='team'&&mine().length){ S.lockAsk=true; render(); } else lock(); }
+  else if(d.act==='lockyes') lock();
+  else if(d.act==='lockno'){ S.lockAsk=false; render(); }
+  else if(d.act==='home'){ if(history.state&&history.state.rz) history.back(); else { S.view='home'; try{ history.replaceState(null,'',location.pathname+location.search); }catch(x){} render(); window.scrollTo(0,0); } }
+  else if(d.zone!=null){ S.view=d.zone; try{ history.pushState({rz:1},'','#z/'+encodeURIComponent(d.zone)); }catch(x){} render(); window.scrollTo(0,0); }
+  else if(d.by){ S.by=d.by; render(); }
+  else if(d.inc||d.dec){ const k=d.inc||d.dec, m=mByKey(k), a=S.ans[k]||(S.ans[k]={text:'',items:[],n:0});
+    a.n=Math.max(0,Math.min(num(m&&m.x.max)||99,num(a.n)+(d.inc?1:-1))); writeAnswer(k); const sp=b.parentNode.querySelector('span'); if(sp) sp.textContent=a.n+' / '+num(m&&m.x.max); }
+  else if(d.ask){ S.sure=d.ask+'|'+d.id; refreshCard(d.ask); }
+  else if(d.keep){ const k=S.sure.split('|')[0]; S.sure=''; refreshCard(k); }
+  else if(d.rm){ removeItem(d.rm,d.id); }
+  else if(d.view){ const r=itemsForTeam(d.view,d.id); openViewer(r.list,r.i); }
+  else if(d.jview){ const t=teamBy(d.jview), a=(t&&t.ans[d.k])||{}, bk=obj(S.cfg.media).bucket;
+    const list=arr(a.items).map(i=>({id:i.id,kind:i.kind,url:pubUrl(bk,i.path)})); openViewer(list,Math.max(0,list.findIndex(x=>x.id===d.id))); }
+  else if(d.jt){ S.J.tab=d.jt; renderJudge(); window.scrollTo(0,0); }
+  else if(d.jz){ S.J.zone=d.jz; S.J.q=''; renderJudge(); }
+  else if(d.goto){ const m=mByKey(d.goto); S.J.tab='review'; S.J.q=''; if(m) S.J.zone=m.zone; S.J.focus=d.goto; renderJudge(); }
+  else if(d.ok){ const t=teamBy(d.t); if(!t) return; const s=t.sc[d.k]||(t.sc[d.k]={}); const v=d.ok==='1'; s.ok=(s.ok===v)?null:v; writeScore(t,d.k);
+    b.parentNode.querySelectorAll('.yn').forEach(y=>y.setAttribute('aria-pressed',String(y.dataset.ok==='1'?s.ok===true:s.ok===false))); }
+  else if(d.rel){ release(d.rel); }
+  else if(d.act==='reveal'){ const on=!S.cfg.reveal; writeCfg({reveal:on,results:on?results():null}); renderJudge(); }
 });
 document.addEventListener('change',e=>{
   const el=e.target, d=el.dataset;
-  if(d.photo){ pickUntil=0; attachPhoto(d.photo,el.files&&el.files[0],el.closest('label')); return; }
+  if(d.file){ pickUntil=0; const files=[...(el.files||[])]; el.value=''; if(files.length) addFiles(d.file,files,d.kind); return; }
   if(S.mode!=='judge') return;
-  if(d.seal){ const sc=S.j.scores[d.pin]||(S.j.scores[d.pin]={}); sc.sealed=sc.sealed||{};
-    const max=Number(el.max)||0; let v=el.value===''?null:Math.max(0,Math.min(max,Math.round(Number(el.value)||0)));
-    if(v==null) delete sc.sealed[d.seal]; else { sc.sealed[d.seal]=v; el.value=v; } paintSum(d.pin); saveScore(d.pin); }
-  else if(d.n){ const c=(S.j.claims[d.pin]||{})[d.n]; const m=S.missions.find(x=>x.key===d.n); if(!c||!m) return;
-    c.n=Math.max(0,Math.min(m.x.max||99,Math.round(Number(el.value)||0))); el.value=c.n; paintSum(d.pin);
-    upsert(sidTeam(d.pin),{item_id:idClaim(d.pin,d.n),title:m.num,status:c.status,extras:{n:c.n,at:c.at,photo:!!c.photo}}).then(()=>flash('Saved'),()=>flash('Not saved — check signal',true)); }
-  else if(d.sc){ const sc=S.j.scores[d.pin]||(S.j.scores[d.pin]={});
-    sc[d.sc]=d.sc==='joker'?el.value:(el.value===''?null:Math.max(0,Math.round(Number(el.value)||0))); paintSum(d.pin); saveScore(d.pin); }
+  const t=teamBy(d.t); if(!t) return;
+  if(d.pts!=null){ const s=t.sc[d.pts]||(t.sc[d.pts]={}); const m=mByKey(d.pts);
+    if(el.value===''){ s.pts=null; el.value=autoPts(m?m.x:{},t.ans[d.pts]); } else s.pts=Math.round(Number(el.value)||0);
+    writeScore(t,d.pts); }
+  else if(d.note!=null){ const s=t.sc[d.note]||(t.sc[d.note]={}); s.note=el.value.trim(); writeScore(t,d.note); }
+  else if(d.ex){ t.ex[d.ex]=d.ex==='joker'?el.value:(el.value===''?null:Math.max(0,Math.round(Number(el.value)||0))); writeEx(t); }
 });
+document.addEventListener('input',e=>{
+  const el=e.target, d=el.dataset;
+  if(d.txt){ clearTimeout(typingT[d.txt]); typingT[d.txt]=setTimeout(()=>saveText(d.txt,el.value),800); }
+  else if(el.id==='q'){ S.q=el.value; const l=$('#list'); if(l) l.innerHTML=listHtml(); }
+  else if(el.id==='jq'){ S.J.q=el.value; const l=$('#jlist'); if(l){ const q=S.J.q.trim().toLowerCase(); l.innerHTML=(q?S.missions.filter(m=>matches(m,q)):S.missions.filter(m=>m.zone===(S.J.zone||(zones()[0]?String(zones()[0].code):'')))).map(jCard).join('')||'<p class="empty">No missions here.</p>'; } }
+});
+document.addEventListener('focusout',e=>{ const d=e.target.dataset||{}; if(d.txt) saveText(d.txt,e.target.value); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&VW){ VW=null; paintViewer(); } });
+window.addEventListener('popstate',()=>{ if(S.mode!=='team') return; viewFromHash(); render(); });
 
+/* ---- polling: every 20 s and when the page is shown; a card being typed in is never re-rendered ---- */
 let polling=false, lastSig='', pickUntil=0;
-const sigOf=()=>JSON.stringify([S.cfg,S.missions.map(m=>[m.key,m.upd]),S.claims,S.zone,S.group,S.hideDone,bookOpen()]);
-document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('label.photo')) pickUntil=Date.now()+120000; },true);
-async function poll(force){
-  if(polling||!S.mode) return; polling=true;
+/* iOS does not focus a file input while its camera/library sheet is open: a redraw then would detach the input and drop
+   the chosen file. A tap on Add photo/video holds redraws until the pick lands (or 5 minutes pass). */
+document.addEventListener('click',e=>{ pickUntil=(e.target.closest&&e.target.closest('.pick'))?Date.now()+300000:0; },true);
+const picking=()=>Date.now()<pickUntil;
+const typing=()=>{ const a=document.activeElement; return !!(a&&a.closest&&a.closest('#app')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+async function poll(){
+  if(polling||!S.mode||VW) return; polling=true;
   try{
-    if(S.mode==='team'){
-      await loadGame(); await flush(); if(!Object.keys(S.queue).length) await loadClaims();
-      cacheGame();
-      const sig=sigOf(); if(sig!==lastSig&&Date.now()>pickUntil){ lastSig=sig; renderTeam(); }
-      markSeen();
-    }else{
-      const a=document.activeElement; const typing=a&&(a.tagName==='INPUT'||a.tagName==='SELECT');
-      if(force||!typing){ await loadGame(); await loadJudge(); if(force||!typing) renderJudge(); }
-    }
-  }catch(e){ paintSync(); }
-  polling=false;
+    await loadAll(); cache();
+    const sig=JSON.stringify([S.cfg,S.missions,S.ans,S.sc,S.ex,S.J.teams,S.J.calls]);
+    if(sig!==lastSig){
+      if(picking()){ if(S.mode==='team') paintTop(); }
+      else if(typing()&&S.mode==='team'&&document.activeElement.type==='search'){   // search box focused: redraw (zone totals, reveal) and keep the cursor
+        const a=document.activeElement, s0=a.selectionStart, s1=a.selectionEnd; lastSig=sig; render();
+        const b=document.querySelector('#app input[type="search"]'); if(b){ b.focus(); try{ b.setSelectionRange(s0,s1); }catch(x){} } }
+      else if(typing()){ if(S.mode==='judge'){ paintStatus(); return; } lastSig=sig; if(S.mode==='team'){ paintTop(); const a=document.activeElement, sc=myScore();
+        S.missions.forEach(m=>{ const el=document.getElementById('m-'+m.key); if(!el) return; if(el.contains(a)) refreshCard(m.key); else el.outerHTML=card(m,sc); }); } }
+      else { lastSig=sig; render(); } }
+  }catch(e){ paintStatus(); }
+  finally{ polling=false; }
 }
-setInterval(()=>{ const c=$('#clock'); if(c&&S.mode) c.textContent=clockText(); },1000);
-setInterval(()=>poll(false),20000);
-window.addEventListener('online',()=>{ flush(); poll(false); });
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) poll(false); });
+setInterval(poll,20000);
+function retryNow(){ qFails=0; mine().forEach(r=>{ r.next=0; }); flushQ(); pump(); poll(); }   // signal back: no waiting out the backoff
+window.addEventListener('online',retryNow);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) retryNow(); });
 
-(function boot(){
-  const fromHash=decodeURIComponent((location.hash||'').replace(/^#/,''));
-  const saved=fromHash||store.get(LKEY+':code');
-  if(fromHash){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
-  if(saved){ renderGate(); signIn(saved,true); } else renderGate();
+(async function boot(){
+  const saved=store.get(LK+':code');
+  const c=saved&&store.get(LK+':c:'+saved);
+  if(saved&&c&&c.mode){                                    // paint the cached game at once (works with no signal), then refresh
+    S.mode=c.mode; S.code=saved; S.meta=obj(c.meta); S.G=String(S.meta.G||''); S.game=String(S.meta.game||'');
+    S.sid=(c.mode==='team'?'rally:t:':'rally:j:')+saved; S.pre=S.G+'.t.'+saved;
+    S.cfg=obj(c.cfg); S.missions=arr(c.missions); S.ans=obj(c.ans); S.sc=obj(c.sc); S.ex=obj(c.ex);
+    if(c.mode==='judge'){ S.J.teams=arr(c.teams); S.J.calls=obj(c.calls); }
+    viewFromHash(); render();
+  }else if(saved){ S.busy=true; renderGate(); }
+  else renderGate();
+  await obInit(); paintStatus();
+  if(saved) await signIn(saved,true);
+  if(S.mode==='team'){ S.missions.forEach(m=>refreshCard(m.key)); pump(); }
+  flushQ();
 })();
 </script>
 </body></html>

@@ -1,0 +1,13 @@
+rally-v2 slice 3 — rally-plan.html: judge-code resolution (rally:j:/rally:t: doors), zones-first missions + By day + search,
+Zones tab from cfg.zones, printable team/judge sheets. All fixtures are PLACEHOLDER (lorem text, fake codes judgetest99 /
+teamtest11); Supabase mocked with page.route — the real backend was never called.
+
+Commands (worktree root) and final pass lines:
+  sed -n '/<script>/,/<\/script>/p' rally-plan.html | sed '1d;$d' > plan.js && node --check plan.js   → OK
+  node --test test/rally-plan.test.mjs                                        → # tests 6 / # pass 6 / # fail 0
+  npx playwright test test/rally-plan.spec.mjs --project=iphone-webkit        → 16 passed
+  (one --last-failed rerun while fixing: judge sheet drew team-points columns on an info mission → fixed in the page)
+
+Evidence PNGs (print media emulated, placeholder data only):
+  docs/evidence/rally-v2-slice-3-print-team.png
+  docs/evidence/rally-v2-slice-3-print-judge.png

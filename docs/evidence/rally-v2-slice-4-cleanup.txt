@@ -1,0 +1,9 @@
+arc/rally-v2 — slice 4 (clean-up)
+- rally.html + rally-plan.html: no sandbox/demo path, no GAME-PIN (WORD-1234) parsing, no countdown/closed state
+  (grep parseCode|WORD-1234|DEMO|countdown → 0 in both); dead CSS (.foot) removed; static guards in test/rally.test.mjs
+  and test/rally-plan.test.mjs assert the absence.
+- docs/spec.md → Tenants: "Rally pages" paragraph (code resolution, rows, Storage outbox, scoring, reveal results).
+- test/ui-audit.config.mjs: rally fixtures moved to the v2 contract (placeholder rows, fake codes); states rally-gate,
+  rally-home, rally-zone, rally-judge-overview, rally-judge-review, rally-plan-gate/-tonight/-missions/-zones/-todo/-print.
+  The ui-audit itself runs only inside the close gauntlet (test-budget hook rule (d)): VIEWS=rally,rally-plan.
+$ node --test test/rally.test.mjs → # pass 10 # fail 0 (after the CSS removal)

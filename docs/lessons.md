@@ -476,3 +476,7 @@ around the scope.
   published base — a reviewer reads one green line instead of diffing the data layer. Cloud sessions cannot reach Google
   Fonts (egress): specs block it (proving the fallback), and an evidence screenshot serves the same faces from npm
   `@fontsource` through `page.route`, outside the repo. [tag: press] (2026-12-19)
+- **Store outbox files in IndexedDB as ArrayBuffers, not Blobs.** WebKit refuses Blob values in IndexedDB in ephemeral
+  sessions (Playwright's contexts, Safari private tabs), so a Blob-based outbox silently loses queued photos on reload.
+  `rally.html` stores `{data: ArrayBuffer, type}` and rebuilds the Blob on load. Also: Playwright's WebKit route does not
+  expose XHR Blob request bodies (`postDataBuffer()` is empty) — assert uploads by headers + the written row. [tag: press] (2026-12-20)
