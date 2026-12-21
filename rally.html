@@ -154,6 +154,7 @@ h3{margin:0}
 .viewer .stage.zoom img{max-width:none;max-height:none;width:250%}
 .viewer video{max-width:100%;max-height:100%}
 .empty{color:var(--muted);font-style:italic;margin:24px 0}
+.vhint{margin:6px 0 0;font-size:14px;color:var(--muted)}
 </style></head>
 <body>
 <div id="app" class="wrap"></div>
@@ -170,7 +171,15 @@ const COLS='item_id,title,status,category,week,position,extras,updated_at';
 const MAXB=50*1024*1024;
 const LK='press:rally';
 const BAD="That code isn't right — check with Mark";
-const TOO_BIG="Too big to upload — it's still on your phone. Try a shorter clip (under ~30 s)";
+const TOO_BIG="This video is too big to send. It's saved on your phone. Trim it in Photos (Edit, then drag the ends) or record a shorter one, then add it again.";
+const BAD_TYPE="This file type can't be sent. It's saved on your phone. Try taking it again with the phone's normal camera.";
+const FULL="We can't take more uploads right now. Keep it on your phone and show us at dinner.";
+/* A refusal the server will repeat (size, type, storage full) is final: stop retrying and say what to do. */
+function finalMsg(e){ const st=e&&e.status, t=String(e&&e.body||'').toLowerCase();
+  if(st===413||/exceed|too large|maximum allowed size|payload/.test(t)) return /quota|storage limit/.test(t)?FULL:TOO_BIG;
+  if(st===402||st===507||/quota|restrict/.test(t)) return FULL;
+  if(st===400||st===415||st===422) return /mime|type|content/.test(t)?BAD_TYPE:(st===415?BAD_TYPE:TOO_BIG);
+  return ''; }
 
 const $=s=>document.querySelector(s);
 const ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
@@ -454,9 +463,10 @@ function putObject(bucket,path,blob,type,onp){
     x.setRequestHeader('apikey',SB_KEY); x.setRequestHeader('Authorization','Bearer '+SB_KEY);
     x.setRequestHeader('x-upsert','true'); x.setRequestHeader('Content-Type',type||'application/octet-stream');
     x.timeout=15*60000;
-    if(onp&&x.upload) x.upload.onprogress=e=>{ if(e.lengthComputable) onp(Math.min(99,Math.round(100*e.loaded/e.total))); };
-    x.onload=()=>(x.status>=200&&x.status<300)?res():rej(new Error('HTTP '+x.status));
-    x.onerror=x.onabort=x.ontimeout=()=>rej(new Error('net'));
+    let last=Date.now(); const dog=setInterval(()=>{ if(Date.now()-last>90000){ clearInterval(dog); try{ x.abort(); }catch(e){} } },5000);   // stalled (no bytes for 90 s): give the slot back and retry
+    if(x.upload) x.upload.onprogress=e=>{ last=Date.now(); if(onp&&e.lengthComputable) onp(Math.min(99,Math.round(100*e.loaded/e.total))); };
+    x.onload=()=>{ clearInterval(dog); if(x.status>=200&&x.status<300) res(); else { const er=new Error('HTTP '+x.status); er.status=x.status; er.body=x.responseText; rej(er); } };
+    x.onerror=x.onabort=x.ontimeout=()=>{ clearInterval(dog); rej(new Error('net')); };
     x.send(blob);
   });
 }
@@ -466,7 +476,7 @@ function pump(){
   clearTimeout(pumpT); if(S.mode!=='team') return;
   const now=Date.now(); let soon=Infinity;
   for(const r of mine()){
-    if(ACTIVE.has(r.id)) continue;
+    if(ACTIVE.has(r.id)||r.failed) continue;
     if(r.next>now){ soon=Math.min(soon,r.next); continue; }
     if(ACTIVE.size>=2) break;
     send(r);
@@ -486,6 +496,8 @@ async function send(r){
       writeAnswer(r.key); await obDel(r.id);
     }
   }catch(e){
+    const fm=finalMsg(e);
+    if(fm){ r.failed=fm; if(OB.mem.has(r.id)) obPut(r); return; }
     r.tries=(r.tries||0)+1; r.next=Date.now()+Math.min(60000,2000*Math.pow(2,Math.min(r.tries-1,5)));
     if(OB.mem.has(r.id)) obPut(r);
   }finally{ ACTIVE.delete(r.id); refreshCard(r.key); paintStatus(); pump(); }
@@ -513,7 +525,8 @@ function removeItem(key,id){
 /* ---- team view ---- */
 function statusHtml(key){
   const m=mByKey(key), sc=S.sc[key]||{}, a=S.ans[key], parts=[];
-  const act=pendingFor(key).filter(r=>ACTIVE.has(r.id)), wait=pendingFor(key).filter(r=>!ACTIVE.has(r.id));
+  const bad=pendingFor(key).filter(r=>r.failed), act=pendingFor(key).filter(r=>ACTIVE.has(r.id)), wait=pendingFor(key).filter(r=>!ACTIVE.has(r.id)&&!r.failed);
+  if(bad.length) parts.push('<span class="warn jn">Not sent: '+esc(bad[bad.length-1].failed)+' Tap ✕ on it to clear.</span>');
   if(act.length) parts.push('<span>Uploading '+Math.round(act.reduce((s,r)=>s+ACTIVE.get(r.id),0)/act.length)+'%…</span>');
   else if(wait.length) parts.push('<span class="warn">'+(wait.some(r=>r.tries)?'Waiting for signal — will retry':'Waiting to upload…')+'</span>');
   else if(qPending(S.pre+'.a.'+key)) parts.push('<span class="'+(qFails?'warn':'')+'">'+(qFails?'Waiting for signal — will retry':'Saving…')+'</span>');
@@ -552,7 +565,7 @@ function card(m,sc){
   if(!x.info){
     area='<div class="answer">'+((photo||video)?'<div class="adds">'+
       (photo?'<label class="btn primary pick"><span>Add photo</span><input type="file" accept="image/*" multiple data-file="'+K+'" data-kind="photo" aria-label="Add photo"></label>':'')+
-      (video?'<label class="btn pick"><span>Add video</span><input type="file" accept="video/*" data-file="'+K+'" data-kind="video" aria-label="Add video"></label>':'')+'</div>':'')+
+      (video?'<label class="btn pick"><span>Add video</span><input type="file" accept="video/*" data-file="'+K+'" data-kind="video" aria-label="Add video"></label>':'')+'</div>'+(video?'<p class="vhint">Keep videos under 30 seconds.</p>':''):'')+
       (shapeOf(x)==='each'&&!(photo||video)?'<div class="step"><button data-dec="'+K+'" aria-label="One fewer">−</button><span>'+num(a.n)+' / '+num(x.max)+'</span><button data-inc="'+K+'" aria-label="One more">+</button></div>':'')+
       (text?'<textarea class="txt" data-txt="'+K+'" placeholder="Type your answer" aria-label="Your answer for '+esc(m.num)+'">'+esc(a.text||'')+'</textarea>':'')+
       '<div class="strip" data-strip="'+K+'">'+stripHtml(m.key)+'</div>'+
@@ -592,8 +605,9 @@ function paintTop(){
 }
 function paintStatus(){
   const el=$('#sync'); if(!el) return;
-  const up=S.mode==='team'?mine().length:0, q=Object.keys(Q).length;
-  if(up){ el.className='pill warn'; el.textContent=up+' waiting to upload'; }
+  const up=S.mode==='team'?mine().filter(r=>!r.failed).length:0, bad=S.mode==='team'?mine().filter(r=>r.failed).length:0, q=Object.keys(Q).length;
+  if(bad&&!up){ el.className='pill warn'; el.textContent=bad+' not sent — see the mission'; }
+  else if(up){ el.className='pill warn'; el.textContent=up+' waiting to upload'; }
   else if(q){ el.className='pill warn'; el.textContent=qFails?'Waiting for signal — will retry':'Saving…'; }
   else { el.className='pill ok'; el.textContent=qDropped?'Saved (1 change refused — tell Mark)':'Saved ✓'; }
 }
@@ -832,6 +846,9 @@ async function poll(){
     const sig=JSON.stringify([S.cfg,S.missions,S.ans,S.sc,S.ex,S.J.teams,S.J.calls]);
     if(sig!==lastSig){
       if(picking()){ if(S.mode==='team') paintTop(); }
+      else if(typing()&&S.mode==='team'&&document.activeElement.type==='search'){   // search box focused: redraw (zone totals, reveal) and keep the cursor
+        const a=document.activeElement, s0=a.selectionStart, s1=a.selectionEnd; lastSig=sig; render();
+        const b=document.querySelector('#app input[type="search"]'); if(b){ b.focus(); try{ b.setSelectionRange(s0,s1); }catch(x){} } }
       else if(typing()){ if(S.mode==='judge'){ paintStatus(); return; } lastSig=sig; if(S.mode==='team'){ paintTop(); const a=document.activeElement, sc=myScore();
         S.missions.forEach(m=>{ const el=document.getElementById('m-'+m.key); if(!el) return; if(el.contains(a)) refreshCard(m.key); else el.outerHTML=card(m,sc); }); } }
       else { lastSig=sig; render(); } }

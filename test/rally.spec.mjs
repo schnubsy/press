@@ -76,6 +76,7 @@ async function rig(page, st) {
     if (req.method() === 'DELETE') { st.deletes.push(path); st.objects.delete(path); return route.fulfill({ status: 200, body: '{}' }); }
     if (st.hold) await st.hold;
     const body = req.postDataBuffer() || Buffer.alloc(0);
+    if (st.refuse && st.refuse(req)) { st.refused = (st.refused || 0) + 1; return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify(st.refuse(req)) }); }
     st.uploads.push({ path, type: req.headers()['content-type'], upsert: req.headers()['x-upsert'], bytes: body.length, body });
     st.objects.set(path, body);
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ Key: path }) });
@@ -218,8 +219,29 @@ test('rally team: video shows upload progress; over 50 MB is refused up front wi
   const fd = openSync(big, 'w'); ftruncateSync(fd, 50 * 1024 * 1024 + 1); closeSync(fd);
   const before = st.uploads.length;
   await page.setInputFiles('#m-4_1 input[data-kind="video"]', big);
-  await expect(page.locator('#m-4_1 [data-status]')).toContainText("Too big to upload — it's still on your phone. Try a shorter clip (under ~30 s)");
+  await expect(page.locator('#m-4_1 [data-status]')).toContainText("This video is too big to send. It's saved on your phone. Trim it in Photos");
+  await expect(page.locator('#m-4_1 .vhint')).toHaveText('Keep videos under 30 seconds.');
   expect(st.uploads.length).toBe(before);
+});
+
+test('rally team: an upload the server refuses (wrong type, too large, storage full) stops retrying and says what to do', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const st = backend(); await rig(page, st);
+  await signIn(page, T1);
+  await page.click('.zcard[data-zone="ZC"]');
+  st.refuse = req => /\.mkv$/.test(req.url()) ? { statusCode: '415', error: 'invalid_mime_type', message: 'mime type video/x-matroska is not supported' }
+    : /\.mp4$/.test(req.url()) ? { statusCode: '413', error: 'Payload too large', message: 'The object exceeded the maximum allowed size' } : null;
+  await page.setInputFiles('#m-4_1 input[data-kind="video"]', { name: 'clip.mkv', mimeType: 'video/x-matroska', buffer: Buffer.alloc(2000, 1) });
+  await expect(page.locator('#m-4_1 [data-status]')).toContainText("Not sent: This file type can't be sent.", { timeout: 10000 });
+  await expect(page.locator('#sync')).toHaveText('1 not sent — see the mission', { timeout: 10000 });
+  const tries = st.refused;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.waitForTimeout(1500);
+  expect(st.refused).toBe(tries);                                   // final: never retried
+  await page.setInputFiles('#m-4_1 input[data-kind="video"]', { name: 'clip.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(2000, 2) });
+  await expect(page.locator('#m-4_1 [data-status]')).toContainText('This video is too big to send.');
+  expect(st.uploads.length).toBe(0);
 });
 
 test('rally team: a pick through the file chooser across a poll still lands (the iOS detach itself is not reproducible here); a slow poll never brings back an older row', async ({ page }) => {
