@@ -77,8 +77,8 @@ for (const withArt of [false, true]) {
       await page.goto(base);
       await expect(page.locator('#go')).toHaveText('Start');
       await expect(page.locator('#app input')).toHaveCount(1);                                   // the one code field, same ids
-      await expect(page.locator('h1')).toHaveAttribute('aria-label', '2026 Gubb Family Christmas Rally');
-      await expect(page.locator('.rsub')).toHaveText('The Twelve Days Rally · 5 to 8 pm');
+      await expect(page.locator('h1')).toHaveAttribute('aria-label', '2026 Twelve Days of Christmas Rally');
+      await expect(page.locator('.rsub')).toHaveText('5 to 8 pm');
       await expect(page.locator('.ring .gift')).toHaveCount(0);                               // classy pass: no clip-art ring, no motif row
       await expect(page.locator('.rmotifs, .rbg .scene')).toHaveCount(0);
       const n = await page.locator('.rbg .spk > *').count(); expect(n).toBeGreaterThan(20); expect(n).toBeLessThanOrEqual(40);

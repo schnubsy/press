@@ -737,7 +737,7 @@ function listHtml(){
       return {done:ms.filter(m=>isDone(S.ans[m.key])).length,of:ms.length,pts:ms.reduce((s,m)=>s+((sc.per[m.key]||{}).v||0),0)}; })();
     if(!st.of&&!S.missions.some(m=>m.zone===code)) return '';
     return '<button class="zcard'+(st.of&&st.done===st.of?' alldone':'')+'" data-zone="'+esc(code||'_other')+'"><span class="zname">'+esc(z.name||code)+'</span>'+
-      (z.note?'<span class="znote">'+esc(z.note)+'</span>':'')+(z.parking?'<span class="znote">Parking: '+esc(z.parking)+'</span>':'')+
+      (z.parking?'<span class="znote">Parking: '+esc(z.parking)+'</span>':'')+(z.note?'<span class="znote">'+esc(z.note)+'</span>':'')+
       '<span class="zstat"><span>Done '+st.done+' / '+st.of+'</span><span>'+st.pts+' pts</span></span></button>'; }).join('');
   return cards||'<p class="empty">No missions yet.</p>';
 }
@@ -913,20 +913,20 @@ const SCENE='<svg class="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidY
   '<use href="#ra-watch" x="346" y="470" width="38" height="38"/><use href="#ra-trophy" x="330" y="34" width="46" height="46"/>'+
   [[40,90,'#FF5A5F',20],[90,140,'#3DDC84',-30],[220,40,'#8FD3FF',45],[370,180,'#FFD166',15],[20,300,'#FF9DE2',-10],[380,360,'#3DDC84',60],[250,620,'#FFD166',-40],[150,700,'#FF5A5F',30],[360,740,'#8FD3FF',10],[200,300,'#FF9DE2',70]]
     .map(c=>'<rect x="'+c[0]+'" y="'+c[1]+'" width="8" height="4" rx="1" fill="'+c[2]+'" opacity=".8" transform="rotate('+c[3]+' '+c[0]+' '+c[1]+')"/>').join('')+'</svg>';
-const ART_TITLE='2026 Gubb Family Christmas Rally';
+const ART_TITLE='2026 Twelve Days of Christmas Rally';
 function titleBand(){                               // team home + judge overview only; not sticky — scrolls away under the slim bar
   artProbe('title');
   return '<div class="tband'+artOn('title')+'">'+artImg('title')+'<div class="tscrim"></div>'+sparkles(16,7)+
     '<div class="tin">'+
-    '<p class="ttl"><small>2026 · Gubb Family</small> <span>Christmas Rally</span></p></div></div>';
+    '<p class="ttl"><small>2026 · Twelve Days of</small> <span>Christmas Rally</span></p></div></div>';
 }
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('art-off',document.hidden));
 
 /* ---- gate ---- */
 function renderGate(){
   $('#app').innerHTML='<div class="gate rgate"><div class="rbg'+artOn('hero')+'" aria-hidden="true">'+artImg('hero')+'<div class="scrim"></div>'+sparkles(28,11,1)+'</div>'+
-    '<div class="crest"><h1 class="rtitle" aria-label="'+ART_TITLE+'"><span class="yr">2026 · Gubb Family</span> <span class="xm">Christmas</span> <span class="rl">Rally</span></h1></div>'+
-    '<p class="rsub">The Twelve Days Rally <b>·</b> 5 to 8 pm</p>'+
+    '<div class="crest"><h1 class="rtitle" aria-label="'+ART_TITLE+'"><span class="yr">2026 · Twelve Days of</span> <span class="xm">Christmas</span> <span class="rl">Rally</span></h1></div>'+
+    '<p class="rsub">5 to 8 pm</p>'+
     '<div class="rpanel"><p class="lede">Type the code from your envelope.</p>'+
     '<input class="field" id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="your code" aria-label="Rally code" enterkeyhint="go">'+
     '<button class="btn primary block" id="go"'+(S.busy?' disabled':'')+'>'+(S.busy?'Checking…':(S.net?'Retry':'Start'))+'</button>'+
