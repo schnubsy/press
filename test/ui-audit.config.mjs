@@ -152,47 +152,35 @@ async function open(page, path, opts, ready) {
   await page.waitForTimeout(150);
 }
 
-// rally.html: an in-memory press_tasks answer keyed by the x-plan-id header (invented test game TEST, pins 11 / 22).
-async function rallyRows(page) {
-  const g = 'rally:TEST', t = 'rally:TEST:t:11', j = 'rally:TEST:j:22', now = Date.now(), at = (m) => new Date(now + m * 60000).toISOString();
-  const rows = [
-    [g, 'TEST.cfg', { extras: { title: 'Test game', start: at(-60), end: at(90), open: true, days: { '4': 'Four Test Birds' }, zones: { A: 'Zone A', B: 'Zone B' }, rules: ['Rule one'] } }],
-    [g, 'TEST.m.4_1', { title: 'Invented single mission with a longer title', category: '4', week: 'A', position: 1, extras: { num: '4.1', text: 'Invented text.', proof: 'Photo', pts: 10 } }],
-    [g, 'TEST.m.4_2', { title: 'Invented counter', category: '4', week: 'B', position: 2, extras: { num: '4.2', text: 'Count.', each: 2, max: 5, bonus: 3 } }],
-    [g, 'TEST.m.4_3', { title: 'Invented sealed call', category: '4', week: 'ANY', position: 3, extras: { num: '4.3', locked: true, judged: 20 } }],
-    [g, 'TEST.m.S1', { title: 'Invented judged', category: 'S', week: 'ANY', position: 4, extras: { num: 'S1', text: 'Judged.', judged: 20 } }],
-    [t, 'TEST.t.11.meta', { title: 'Team Test' }],
-    [t, 'TEST.t.11.c.4_1', { status: 'claimed', extras: { n: 1, at: at(-10), photo: true } }],
-    [j, 'TEST.j.meta', { extras: { teams: [{ pin: '11', name: 'Team Test' }, { pin: '12', name: 'Team Second' }] } }],
-    [j, 'TEST.j.calls', { extras: { '4_3': 'Invented call.' } }],
-  ].map(([sync_id, item_id, r]) => ({ item_id, sync_id, status: null, category: null, week: null, position: null, updated_at: at(0), ...r }));
-  await page.route('**/rest/v1/press_tasks**', (r) => {
-    if (r.request().method() !== 'GET') return r.fulfill({ status: 201, body: '' });
-    const sid = r.request().headers()['x-plan-id'];
-    const like = new URL(r.request().url()).searchParams.get('item_id').replace(/^like\./, '');
-    const re = new RegExp('^' + like.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
-    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows.filter((x) => x.sync_id === sid && re.test(x.item_id))) });
-  });
-}
-
-// rally-plan.html: the judges' plan — PLACEHOLDER rows only (lorem text, fake code TEST-99), keyed by x-plan-id; to-do POSTs answer 201.
-async function planRows(page) {
-  const g = 'rally:TEST', j = 'rally:TEST:j:99';
+// rally.html + rally-plan.html (arc/rally-v2): an in-memory press_tasks answer keyed by the x-plan-id header — PLACEHOLDER
+// rows only (lorem text, fake codes teamtest11 / teamtest12 / judgetest99), never the real game. Storage GETs answer a tiny PNG.
+const RALLY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN8+/btfwAJXgPfWS5WrwAAAABJRU5ErkJggg==', 'base64');
+function rallyDb() {
+  const G = 'TST', GAME = 'rally:g:test', t1 = 'rally:t:teamtest11', t2 = 'rally:t:teamtest12', j = 'rally:j:judgetest99';
+  const item = (team, id) => ({ id, kind: 'photo', path: `test/${team}/1_1/${id}.jpg`, thumb: `test/${team}/1_1/${id}-t.jpg`, bytes: 9, at: iso(5) });
   const plan = { title: 'Placeholder plan with a longer title', date: 'Monday placeholder', story: 'Lorem ipsum story line that runs on a little.',
-    glance: ['Lorem glance one', 'Lorem glance two that is a bit longer than the first'],
-    tonight: [{ t: '4:30 pm', what: 'Lorem arrive', us: true }, { t: '5:00 pm', what: 'Lorem start with a longer line of text', call: true }, { t: '7:00 pm', what: 'Lorem end' }],
-    calls: 'Lorem calls note.', route: { zones: [{ name: 'Zone Alpha', has: 'Lorem shops', check: 'Lorem check' }], parking: 'Lorem parking', bounds: 'Lorem bounds' },
-    stations: [{ name: 'Station One', day: '1', where: 'Lorem where', open: '5–6', game: 'Lorem game', score: 'Lorem score', snack: 'Lorem snack', also: 'Lorem also' }],
-    stationNotes: ['Lorem note'], scoring: ['Lorem score line'], rules: ['Lorem rule'], roles: 'Lorem roles.', judgeNotes: { riddles: ['Lorem riddle'], spares: 'Lorem spares' },
-    todo: [{ id: 'a1', when: 'Saturday', text: 'Lorem todo one with a longer line of placeholder text' }, { id: 'b1', when: 'Sunday night', text: 'Lorem todo two' }], done: {} };
-  const rows = [
-    [g, 'TEST.cfg', { extras: { title: 'Placeholder game', days: { '1': 'Placeholder gift one' }, zones: { AA: 'Zone Alpha', BB: 'Zone Beta with a long name', ANY: 'Anywhere' } } }],
-    [g, 'TEST.m.1_1', { title: 'Placeholder single mission with a longer title', category: '1', week: 'AA', position: 1, extras: { num: '1.1', text: 'Lorem text.', proof: 'Photo', pts: 15 } }],
-    [g, 'TEST.m.1_2', { title: 'Placeholder counter', category: '1', week: 'BB', position: 2, extras: { num: '1.2', each: 10, max: 3, bonus: 25, window: '5:30–6:00' } }],
-    [g, 'TEST.m.S1', { title: 'Placeholder held', category: 'S', week: 'ANY', position: 3, extras: { num: 'S1', locked: true, hidden: 40 } }],
-    [j, 'TEST.j.meta', { extras: {} }], [j, 'TEST.j.calls', { extras: { S1: 'Lorem held-back text.' } }], [j, 'TEST.j.plan', { extras: plan }],
-    [j, 'TEST.j.todo.a1', { status: 'done', extras: {} }],
+    glance: ['Lorem glance one'], tonight: [{ t: '4:30 pm', what: 'Lorem arrive', us: true }, { t: '7:00 pm', what: 'Lorem end' }],
+    route: { parking: 'Lorem parking', bounds: 'Lorem bounds' }, stations: [{ name: 'Station One', day: '1', where: 'Lorem where' }],
+    scoring: ['Lorem score line'], rules: ['Lorem rule'], roles: 'Lorem roles.', todo: [{ id: 'a1', when: 'Saturday', text: 'Lorem todo one with a longer line of placeholder text' }], done: {} };
+  return [
+    [GAME, G + '.cfg', { extras: { title: 'Placeholder game', fullCarol: 50, latePerMin: 2, flairCap: 30, rules: ['Lorem rule one'], days: { '1': 'Lorem gift', '2': 'Ipsum gift' },
+      media: { bucket: 'rallytest', prefix: 'test' },
+      zones: [{ code: 'ZA', name: 'Zone Alpha with a longer name', note: 'Lorem note that runs on for a while', parking: 'Lorem lot A' }, { code: 'ZB', name: 'Zone Beta', note: 'Lorem', parking: 'Lorem lot B' }] } }],
+    [GAME, G + '.m.1_1', { title: 'Lorem single mission with a longer title', category: '1', week: 'ZA', position: 1, extras: { num: '1.1', text: 'Lorem photo of a thing.', proof: 'Photo', pts: 10 } }],
+    [GAME, G + '.m.1_2', { title: 'Lorem counter', category: '1', week: 'ZA', position: 2, extras: { num: '1.2', text: 'Count lorem.', answer: 'photo', each: 2, max: 3, bonus: 5, window: '5:30–6:00' } }],
+    [GAME, G + '.m.2_1', { title: 'Lorem judged', category: '2', week: 'ZA', position: 3, extras: { num: '2.1', text: 'Lorem judged text.', judged: 20, base: 5 } }],
+    [GAME, G + '.m.2_2', { title: 'Lorem held', category: '2', week: 'ZB', position: 4, extras: { num: '2.2', locked: true, hidden: 15 } }],
+    [t1, G + '.t.teamtest11.meta', { title: 'Team Alpha', extras: { role: 'team', game: GAME, G, name: 'Team Alpha' } }],
+    [t1, G + '.t.teamtest11.a.1_1', { status: 'done', extras: { text: 'Lorem typed answer', items: [item('teamtest11', 'a1'), item('teamtest11', 'a2')], updated: iso(5) } }],
+    [t1, G + '.t.teamtest11.s.1_1', { extras: { pts: 8, ok: true, note: 'Lorem note from the judges' } }],
+    [t2, G + '.t.teamtest12.meta', { title: 'Team Beta', extras: { role: 'team', game: GAME, G, name: 'Team Beta' } }],
+    [t2, G + '.t.teamtest12.a.2_1', { status: 'done', extras: { text: 'Lorem beta answer', items: [item('teamtest12', 'b1')], updated: iso(3) } }],
+    [j, G + '.j.meta', { extras: { role: 'judge', game: GAME, G, name: 'Judges', teams: [{ code: 'teamtest11', name: 'Team Alpha', sync: t1 }, { code: 'teamtest12', name: 'Team Beta', sync: t2 }] } }],
+    [j, G + '.j.calls', { extras: { '2_2': 'Lorem held-back text.' } }], [j, G + '.j.plan', { extras: plan }], [j, G + '.j.todo.a1', { status: 'done', extras: {} }],
   ].map(([sync_id, item_id, r]) => ({ item_id, sync_id, status: null, category: null, week: null, position: null, updated_at: iso(0), ...r }));
+}
+async function rallyRows(page, code) {
+  const rows = rallyDb();
   await page.route('**/rest/v1/press_tasks**', (r) => {
     if (r.request().method() !== 'GET') return r.fulfill({ status: 201, body: '' });
     const sid = r.request().headers()['x-plan-id'];
@@ -200,7 +188,8 @@ async function planRows(page) {
     const re = new RegExp('^' + like.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
     return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows.filter((x) => x.sync_id === sid && re.test(x.item_id))) });
   });
-  await page.addInitScript(() => { try { localStorage.setItem('press:rally-plan:code', '"TEST-99"'); } catch (e) {} });
+  await page.route('**/storage/v1/object/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: RALLY_PNG }));
+  if (code) await page.addInitScript(([k, c]) => { try { localStorage.setItem(k, JSON.stringify(c)); } catch (e) {} }, code);
 }
 
 export default {
@@ -259,16 +248,23 @@ export default {
       await p.fill('#an', 'Barbara'); await p.fill('#ae', 'barbara.with.a.long.address@family.test'); await p.click('#addBtn');
       await p.waitForSelector('#addMsg.err:not(:empty)');
     } },
-    // ── rally.html (public; arc/rally-midnight) — INVENTED rows only, never the real game's codes or missions ──
+    // ── rally.html v2 (public; arc/rally-v2) — PLACEHOLDER rows only ──
     { name: 'rally-gate', view: 'rally', run: (p) => open(p, '/rally.html', {}, '#code') },
-    { name: 'rally-team', view: 'rally', run: async (p) => { await rallyRows(p); await open(p, '/rally.html#TEST-11', {}, '.card'); } },
-    { name: 'rally-judge', view: 'rally', run: async (p) => { await rallyRows(p); await open(p, '/rally.html#TEST-22', {}, '#jsum'); } },
-    // ── rally-plan.html (public; arc/rally-plan) — PLACEHOLDER rows only ──
+    { name: 'rally-home', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'teamtest11']); await open(p, '/rally.html', {}, '.zcard'); } },
+    { name: 'rally-zone', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'teamtest11']); await open(p, '/rally.html', {}, '.zcard'); await p.click('.zcard[data-zone="ZA"]'); await p.waitForSelector('#m-1_1 .tile img'); } },
+    { name: 'rally-judge-overview', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'judgetest99']); await open(p, '/rally.html', {}, '.cols .panel'); } },
+    { name: 'rally-judge-review', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'judgetest99']); await open(p, '/rally.html', {}, '.cols .panel'); await p.click('button[data-jt="review"]'); await p.waitForSelector('#j-1_1'); } },
+    // ── rally-plan.html (public; arc/rally-plan, v2 codes) — PLACEHOLDER rows only ──
     { name: 'rally-plan-gate', view: 'rally-plan', run: (p) => open(p, '/rally-plan.html', {}, '#code') },
-    { name: 'rally-plan-tonight', view: 'rally-plan', run: async (p) => { await planRows(p); await open(p, '/rally-plan.html#tonight', {}, '.timeline'); } },
-    { name: 'rally-plan-missions', view: 'rally-plan', run: async (p) => { await planRows(p); await open(p, '/rally-plan.html#missions', {}, '.mrow'); } },
-    { name: 'rally-plan-stations', view: 'rally-plan', run: async (p) => { await planRows(p); await open(p, '/rally-plan.html#stations', {}, '.kv'); } },
-    { name: 'rally-plan-todo', view: 'rally-plan', run: async (p) => { await planRows(p); await open(p, '/rally-plan.html#todo', {}, '.todo'); } },
+    { name: 'rally-plan-tonight', view: 'rally-plan', run: async (p) => { await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#tonight', {}, '.timeline'); } },
+    { name: 'rally-plan-missions', view: 'rally-plan', run: async (p) => { await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#missions', {}, '.mrow'); } },
+    { name: 'rally-plan-zones', view: 'rally-plan', run: async (p) => { await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#zones', {}, '#view[data-tab="zones"] .panel'); } },
+    { name: 'rally-plan-todo', view: 'rally-plan', run: async (p) => { await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#todo', {}, '.todo'); } },
+    { name: 'rally-plan-print', view: 'rally-plan', run: async (p) => {   // the team sheet as paper: window.print stubbed, print media emulated
+      await p.addInitScript(() => { window.print = () => {}; });
+      await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#missions', {}, '[data-print="team"]');
+      await p.click('button[data-print="team"]'); await p.emulateMedia({ media: 'print' }); await p.waitForSelector('.sheet[data-sheet="team"]', { state: 'visible' });
+    } },
   ],
   probe: {
     surfaces: '#family-gate, #recoveryKit:not([hidden]), dialog[open], [aria-modal="true"]:not([hidden])',
