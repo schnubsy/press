@@ -180,6 +180,8 @@ test('rally team: add photo (resized to 2560 + 480 thumb), text saves after idle
   expect(row.extras.items[0].thumb).toMatch(/-t\.jpg$/);
   await expect(page.locator('#score')).toContainText('10');
   await expect(page.locator('#m-1_1 .tile img')).toHaveCount(1);
+  // a done card keeps its stacked layout (regression: the header's done-counter class once leaked onto .mcard.done)
+  expect(await page.locator('#m-1_1').evaluate(e => [e.classList.contains('done'), getComputedStyle(e).display])).toEqual([true, 'block']);
   // text: saves on idle
   await page.fill('#m-1_1 textarea', 'Lorem typed answer');
   await expect.poll(() => ansRow(st, T1, '1_1').extras.text, { timeout: 4000 }).toBe('Lorem typed answer');
