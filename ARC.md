@@ -81,6 +81,7 @@ SCORING (shown live to teams and judges; one pure function, unit-tested)
   see both.
 
 === SLICE 1 — Team app (rally.html) ===
+Status: done 4443c18
 - Gate: one field, the code, big "Start" button. Midnight Programme look kept (current tokens + fonts, non-blocking).
 - Home: team name + RUNNING SCORE (big) + "n of N done"; a zone list as big tap cards in cfg.zones order, each
   showing name, note, parking, "done x / y" and its points so far; plus two small toggles "By zone | By day" and a
@@ -118,6 +119,7 @@ matches the scoring function for each shape, search and by-day work, held-back h
 360 px; ui-audit clean.
 
 === SLICE 2 — Judges' view (same page, judge code) ===
+Status: done 4443c18
 - Overview: both teams side by side — total, per-zone done counts, outbox-agnostic "last activity" time, and a
   newest-first feed of uploads (thumb, team, mission, time) — tap opens the review.
 - Review by mission: pick zone (or search), each mission card shows BOTH teams' answers (text + media strips);
@@ -133,6 +135,7 @@ matches the scoring function for each shape, search and by-day work, held-back h
   mission to teams; reveal toggles; works with two teams from j.meta.
 
 === SLICE 3 — Plan page (rally-plan.html) + printable team sheets ===
+Status: done 1f3d5da
 - Adopt the new code resolution (judge codes only, same as above).
 - Missions tab: By zone (default, cfg.zones order, with parking) / By day toggle + search, cards as in the app.
 - Route tab → "Zones": cfg.zones (name, note, parking), replacing plan.route.zones; keep plan.route.parking/bounds if
