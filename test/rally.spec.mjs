@@ -133,7 +133,8 @@ test('rally team home: score, zones in cfg order with notes/parking/counts, by d
   await expect(page.locator('.zcard .zname')).toHaveText(['Zone Alpha', 'Zone Beta', 'Zone Gamma']);
   await expect(page.locator('.zcard').first()).toContainText('Lorem lot A');
   await expect(page.locator('.zcard').first()).toContainText('Done 0 / 2');
-  await expect(page.locator('.scoreline')).toContainText('0 of 6 done');
+  await expect(page.locator('#donec')).toContainText('of 6 done');
+  await expect(page.locator('.znav .zall')).toHaveAttribute('aria-pressed', 'true');
   await noHScroll(page); expect(await smallTargets(page)).toEqual([]);
   await page.click('button[data-by="day"]');
   await expect(page.locator('.dayh').first()).toHaveText('Day 1 · Lorem gift');
