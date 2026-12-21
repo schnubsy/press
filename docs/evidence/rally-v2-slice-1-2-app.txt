@@ -1,0 +1,16 @@
+arc/rally-v2 — slices 1 (team app) + 2 (judges' view): both live in rally.html, built and tested together.
+Fixtures: placeholder rows + fake codes only (teamtest11 / teamtest12 / judgetest99), mocked press_tasks + Storage.
+
+$ node --check <rally.html script>                                   → OK
+$ node --test test/rally.test.mjs                                    → # pass 10  # fail 0
+  (scoring: pts, each/max/bonus, judged base, hidden, info, override / ok=false / clear, joker, flair cap, late, Full Carol;
+   static: fonts non-blocking, one Supabase host, no capture attr, no GAME-PIN / countdown, IndexedDB outbox, 50 MB cap)
+$ npx playwright test test/rally.spec.mjs --project=iphone-webkit    → 6 passed (11.6s), no retries
+  gate (wrong code, remember, Lock, offline Retry) · home (zones in cfg order, by day, search, drafts + held-back hidden,
+  360 px no h-scroll, 44 px targets) · photo (2560 px JPEG + 480 px thumb, row only after upload, text on idle, inline
+  remove + Storage DELETE, each/max = item count, viewer) · video (progress, >50 MB refused with the plain message) ·
+  offline → outbox → reload mid-queue → online → uploaded · judges (overview both teams + feed, override → team total
+  after a poll, reject, release, joker, awards, reveal on/off)
+  Fix-loop: WebKit refuses Blobs in IndexedDB in ephemeral sessions → outbox stores ArrayBuffers; Retry keeps the typed code.
+  After the judge-card heading fix: `-g judges` → 1 passed.
+Screenshots: rally-v2-slice-1-zone.png, rally-v2-slice-1-card.png, rally-v2-slice-2-review.png

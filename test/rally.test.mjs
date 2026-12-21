@@ -1,58 +1,100 @@
-// rally.html behaviour guard (arc/rally-midnight). A reskin may change CSS, static markup and display-only formatting —
-// never the data layer, sync ids, scoring, polling or the offline queue. This test strips ONLY the render functions and
-// the marked display-only block, then hashes what is left of the script: it must equal the published base
-// (blob 8514374, commit 5740509) byte for byte. Run: node --test test/rally.test.mjs
+// rally.html (arc/rally-v2) — the scoring function (pure; one for teams and judges) + static guards.
+// The scoring block is cut out of the page by its markers and run here, so the page and the test share ONE source.
+// Run: node --test test/rally.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 
 const HTML = readFileSync(new URL('../rally.html', import.meta.url), 'utf8');
+const JS = HTML.slice(HTML.indexOf('<script>') + 8, HTML.lastIndexOf('</script>'));
+const block = JS.slice(JS.indexOf('/* ---- scoring'), JS.indexOf('/* ---- end scoring ---- */'));
+const arr = (v) => (Array.isArray(v) ? v : []);
+const F = new Function('arr', block + '\nreturn {scoreTeam, autoPts, isDone, shapeOf, maxOf};')(arr);
 
-// The script with the render functions and the display-only block removed.
-export function behaviourCore(html) {
-  let js = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
-  js = js.replace(/\/\* ---- display-only[\s\S]*?\/\* ---- end display-only ---- \*\/\n\n/, '');
-  for (const name of ['missionCard', 'renderTeam', 'renderJudge', 'renderGate', 'sumHtml']) {
-    const a = js.indexOf('function ' + name + '(');
-    assert.ok(a >= 0, name + ' missing');
-    let i = js.indexOf('{', a), depth = 0;
-    for (; i < js.length; i++) { if (js[i] === '{') depth++; else if (js[i] === '}' && --depth === 0) break; }
-    js = js.slice(0, a) + js.slice(i + 1);
-  }
-  return js;
-}
-const sha = s => createHash('sha256').update(s).digest('hex');
+const M = (key, x, day = '') => ({ key, day, x });
+const cfg = { fullCarol: 50, flairCap: 30, latePerMin: 2 };
 
-// sha256 of behaviourCore(<rally.html at 5740509>) — recomputed with `git show 5740509:rally.html`.
-const BASE_CORE = 'dd69e3eb622f7ff965cc06924ddd3d735ed58ea41e20b9ec8e7eab6dfa1f5506';
-// Every hook the flows and the private smoke test drive: ids, data-* attributes and the classes they select.
-const HOOKS = ['id="app"', 'id="code"', 'id="go"', 'id="err"', 'id="clock"', 'id="sync"', 'id="jsum"', 'id="flash"',
-  'data-act="tog"', 'data-act="inc"', 'data-act="dec"', 'data-act="grp"', 'data-act="zone"', 'data-act="hide"',
-  'data-act="out"', 'data-act="refresh"', 'data-photo=', 'data-tab=', 'data-aud="ok"', 'data-aud="no"', 'data-shot=',
-  'data-rel=', 'data-open=', 'data-rev=', 'data-seal=', 'data-sc="joker"', 'data-sc="flair"', 'data-sc="late"',
-  'data-n=', 'class="team"', 'class="stats"', 'class="tabs"', 'class="chip"', 'class="card', 'class="banner"',
-  "className='shot'", 'class="btn photo"', 'class="pill"'];
-
-test('rally: data layer, scoring, sync, polling and offline queue are byte-identical to the published base', () => {
-  assert.equal(sha(behaviourCore(HTML)), BASE_CORE);
+test('scoring: pts — full points once answered by photo, text or count; nothing before', () => {
+  const ms = [M('a', { pts: 10 })];
+  assert.equal(F.scoreTeam(ms, cfg, {}, {}, {}).total, 0);
+  assert.equal(F.scoreTeam(ms, cfg, { a: { items: [{ id: 1 }] } }, {}, {}).total, 10);
+  assert.equal(F.scoreTeam(ms, cfg, { a: { text: '  answer ' } }, {}, {}).total, 10);
+  assert.equal(F.scoreTeam(ms, cfg, { a: { text: '   ' } }, {}, {}).total, 0);
 });
-test('rally: every flow hook the page and the smoke test use is still rendered', () => {
-  for (const h of HOOKS) assert.ok(HTML.includes(h), 'hook gone: ' + h);
+test('scoring: each+max(+bonus) — n = media items (else the stepper), capped, bonus only at max', () => {
+  const ms = [M('c', { each: 2, max: 3, bonus: 5 })];
+  const items = (n) => ({ c: { items: Array.from({ length: n }, (_, i) => ({ id: i })) } });
+  assert.equal(F.scoreTeam(ms, cfg, items(1), {}, {}).total, 2);
+  assert.equal(F.scoreTeam(ms, cfg, items(2), {}, {}).total, 4);
+  assert.equal(F.scoreTeam(ms, cfg, items(3), {}, {}).total, 11);
+  assert.equal(F.scoreTeam(ms, cfg, items(5), {}, {}).total, 11);
+  assert.equal(F.scoreTeam(ms, cfg, { c: { n: 2 } }, {}, {}).total, 4);
+  assert.equal(F.scoreTeam([M('c', { each: 4, max: 2 })], cfg, items(2), {}, {}).total, 8);
 });
-test('rally: exactly one icon, title unchanged, one Google Fonts link with display=swap', () => {
-  assert.equal((HTML.match(/rel="icon"/g) || []).length, 1);
+test('scoring: judged — base on upload (default 5), the judges then set the final; hidden 0 until scored; info 0', () => {
+  const ms = [M('j', { judged: 20, base: 3 }), M('k', { judged: 20 }), M('h', { hidden: 15 }), M('i', { info: true })];
+  const ans = { j: { items: [{ id: 1 }] }, k: { text: 'x' }, h: { text: 'x' }, i: { text: 'x' } };
+  assert.equal(F.scoreTeam(ms, cfg, ans, {}, {}).total, 3 + 5);
+  assert.equal(F.scoreTeam(ms, cfg, ans, { j: { pts: 18 }, h: { pts: 12 } }, {}).total, 18 + 5 + 12);
+  assert.equal(F.scoreTeam(ms, cfg, {}, {}, {}).of, 3);                              // info never counts toward "done"
+  assert.equal(F.maxOf({ judged: true, max: 40 }), 40);
+});
+test('scoring: a judges score REPLACES the automatic value; ok=false scores minus it; clearing goes back to automatic', () => {
+  const ms = [M('a', { pts: 10 })], ans = { a: { text: 'x' } };
+  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { pts: 4 } }, {}).total, 4);
+  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { pts: 0 } }, {}).total, 0);
+  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { ok: false } }, {}).total, -10);
+  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { ok: true } }, {}).total, 10);
+  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { pts: null, note: 'n' } }, {}).total, 10);
+  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { pts: '' } }, {}).total, 10);
+});
+test('scoring: joker doubles one mission (positive only), flair capped, late × latePerMin', () => {
+  const ms = [M('a', { pts: 10 }), M('b', { pts: 7 })], ans = { a: { text: 'x' }, b: { text: 'y' } };
+  const s = F.scoreTeam(ms, cfg, ans, {}, { joker: 'a', flair: 45, late: 3 });
+  assert.deepEqual([s.total, s.auto, s.joker, s.flair, s.late], [10 * 2 + 7 + 30 - 6, 17, 10, 30, 6]);
+  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { ok: false } }, { joker: 'a' }).total, -10 + 7);
+  assert.equal(F.scoreTeam(ms, { flairCap: 5 }, ans, {}, { flair: 9 }).flair, 5);
+  assert.equal(F.scoreTeam(ms, {}, ans, {}, { flair: 9 }).flair, 9);                 // default cap 30
+});
+test('scoring: Full Carol only with a positive score in all twelve Days, and only when missions carry Days', () => {
+  const days = Array.from({ length: 12 }, (_, i) => M('d' + (i + 1), { pts: 1 }, String(i + 1)));
+  const all = Object.fromEntries(days.map((m) => [m.key, { text: 'x' }]));
+  assert.equal(F.scoreTeam(days, cfg, all, {}, {}).total, 12 + 50);
+  const eleven = { ...all }; delete eleven.d7;
+  assert.equal(F.scoreTeam(days, cfg, eleven, {}, {}).total, 11);
+  const noDays = [M('a', { pts: 1 })];
+  assert.equal(F.scoreTeam(noDays, cfg, { a: { text: 'x' } }, {}, {}).carol, 0);
+  const s = F.scoreTeam(days, cfg, all, { d3: { pts: 5 } }, {});
+  assert.deepEqual([s.auto, s.adjust, s.carol], [12, 4, 50]);
+});
+
+test('rally: one title, one icon, noindex, Google Fonts never block the first paint', () => {
   assert.match(HTML, /<title>Christmas Rally<\/title>/);
   assert.match(HTML, /<meta name="page-title" content="Christmas Rally">/);
-  const fonts = HTML.match(/<link[^>]+fonts\.googleapis\.com[^>]*>/g) || [];
-  assert.equal(fonts.length, 1);
-  assert.match(fonts[0], /display=swap/);
-  const svg = Buffer.from(HTML.match(/rel="icon"[^>]+base64,([^"]+)"/)[1], 'base64').toString();
-  assert.match(svg, /fill="#0D1230"/); assert.match(svg, /stroke="#E8D3A2"/);
+  assert.equal((HTML.match(/rel="icon"/g) || []).length, 1);
+  assert.match(HTML, /<meta name="robots" content="noindex">/);
+  const sheets = HTML.match(/<link[^>]+rel="stylesheet"[^>]*>/g) || [];
+  assert.equal(sheets.length, 1);
+  assert.match(sheets[0], /display=swap/); assert.match(sheets[0], /media="print"/); assert.match(sheets[0], /onload="this\.media='all'"/);
 });
-test('rally: no new requests, storage keys or Supabase endpoints', () => {
-  const js = HTML.slice(HTML.indexOf('<script>'));
-  assert.equal((js.match(/fetch\(/g) || []).length, 2);
-  assert.equal((js.match(/localStorage\./g) || []).length, 3);
-  assert.equal((HTML.match(/https:\/\/[a-z0-9.-]+/gi) || []).filter(u => !/fonts\.googleapis\.com|www\.w3\.org/.test(u)).length, 1);
+test('rally: one Supabase host, no third-party script, the shared press_tasks + Storage shape', () => {
+  const hosts = (HTML.match(/https:\/\/[a-z0-9.-]+/gi) || []).filter((u) => !/fonts\.googleapis\.com|www\.w3\.org/.test(u));
+  assert.deepEqual([...new Set(hosts)], ['https://eepjhpyziczrxvirczio.supabase.co']);
+  assert.equal((HTML.match(/<script/g) || []).length, 1);
+  assert.match(JS, /const PAGE='rally';/);
+  assert.match(JS, /'Prefer':'resolution=merge-duplicates,return=minimal'/);
+  assert.match(JS, /\/storage\/v1\/object\/public\//);
+  assert.match(JS, /'x-upsert','true'/);
+});
+test('rally: v2 codes only — no GAME-PIN parsing, no countdown/closed state, code never read from the URL', () => {
+  assert.doesNotMatch(JS, /parseCode|WORD-1234|bookOpen|clockText|Starts in|Mission Book opens/);
+  assert.doesNotMatch(JS, /decodeURIComponent\(\(location\.hash/);
+  assert.match(JS, /'rally:t:'\+code/); assert.match(JS, /'rally:j:'\+code/);
+  assert.match(JS, /That code isn't right — check with Mark/);
+});
+test('rally: file pickers have no capture attribute (camera OR library), photos + videos accepted', () => {
+  assert.doesNotMatch(HTML, /capture=/);
+  assert.match(JS, /accept="image\/\*"/); assert.match(JS, /accept="video\/\*"/);
+  assert.match(JS, /indexedDB\.open\('press-rally'/);
+  assert.match(JS, /const MAXB=50\*1024\*1024;/);
 });
