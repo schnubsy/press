@@ -737,7 +737,7 @@ function listHtml(){
       return {done:ms.filter(m=>isDone(S.ans[m.key])).length,of:ms.length,pts:ms.reduce((s,m)=>s+((sc.per[m.key]||{}).v||0),0)}; })();
     if(!st.of&&!S.missions.some(m=>m.zone===code)) return '';
     return '<button class="zcard'+(st.of&&st.done===st.of?' alldone':'')+'" data-zone="'+esc(code||'_other')+'"><span class="zname">'+esc(z.name||code)+'</span>'+
-      (z.parking?'<span class="znote">Parking: '+esc(z.parking)+'</span>':'')+(z.note?'<span class="znote">'+esc(z.note)+'</span>':'')+
+      (z.parking?'<span class="znote">Parking: '+esc(z.parking)+'</span>':'')+(z.note?'<span class="znote">'+(/^Important/.test(z.note)?'<b>'+esc(z.note)+'</b>':esc(z.note))+'</span>':'')+
       '<span class="zstat"><span>Done '+st.done+' / '+st.of+'</span><span>'+st.pts+' pts</span></span></button>'; }).join('');
   return cards||'<p class="empty">No missions yet.</p>';
 }
@@ -747,7 +747,7 @@ function renderTeam(){
     const code=S.view==='_other'?null:S.view, z=code?zoneOf(code):{name:'Other'}, known=zones().map(x=>String(x.code));
     const ms=S.missions.filter(m=>code?m.zone===code:known.indexOf(m.zone)<0), sc=myScore();
     body='<button class="back" data-act="home">‹ All zones</button><div class="zhead"><h2>'+esc((z&&z.name)||code)+'</h2>'+
-      (z&&z.parking?'<p>Parking: '+esc(z.parking)+'</p>':'')+(z&&z.note?'<p>'+esc(z.note)+'</p>':'')+'</div>'+
+      (z&&z.parking?'<p>Parking: '+esc(z.parking)+'</p>':'')+(z&&z.note?'<p>'+(/^Important/.test(z.note)?'<b>'+esc(z.note)+'</b>':esc(z.note))+'</p>':'')+'</div>'+
       (ms.map(m=>card(m,sc)).join('')||'<p class="empty">No missions here.</p>');
   }else{
     body=revealHtml()+(S.cfg.note?'<div class="banner">'+esc(S.cfg.note)+'</div>':'')+
