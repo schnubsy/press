@@ -1,4 +1,4 @@
-press gauntlet — LANE=quick PRIMARY=iphone-webkit VIEWS=rally EXTRAS= — 2026-12-21T21:45:55Z — HEAD 9b8b3ec — node v22.23.5
+press gauntlet — LANE=quick PRIMARY=iphone-webkit VIEWS=rally EXTRAS= — 2026-12-21T22:15:13Z — HEAD f85899f — node v22.23.5
 Installing dependencies...
 Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease
 Hit:2 http://archive.ubuntu.com/ubuntu noble InRelease
@@ -79,859 +79,859 @@ TAP version 13
 # Subtest: cleanEmail / cleanName
 ok 1 - cleanEmail / cleanName
   ---
-  duration_ms: 2.299637
+  duration_ms: 2.153289
   type: 'test'
   ...
 # Subtest: no token / the anon key → 401, nothing else called
 ok 2 - no token / the anon key → 401, nothing else called
   ---
-  duration_ms: 0.732118
+  duration_ms: 0.630007
   type: 'test'
   ...
 # Subtest: expired / invalid JWT → 401, no admin check, no admin-users call
 ok 3 - expired / invalid JWT → 401, no admin check, no admin-users call
   ---
-  duration_ms: 2.045404
+  duration_ms: 1.460879
   type: 'test'
   ...
 # Subtest: signed-in NON-admin → 403 and NEVER reaches the service role or admin-users
 ok 4 - signed-in NON-admin → 403 and NEVER reaches the service role or admin-users
   ---
-  duration_ms: 0.384302
+  duration_ms: 0.317324
   type: 'test'
   ...
 # Subtest: bad address → 400 (after the admin check, before any write)
 ok 5 - bad address → 400 (after the admin check, before any write)
   ---
-  duration_ms: 0.18542
+  duration_ms: 0.142431
   type: 'test'
   ...
 # Subtest: rate limit: invited <10 min ago → 429, no account call, no mail
 ok 6 - rate limit: invited <10 min ago → 429, no account call, no mail
   ---
-  duration_ms: 1.095886
+  duration_ms: 0.594071
   type: 'test'
   ...
 # Subtest: happy path (new person): row first, then account, then mail, then stamp → created:true emailed:true
 ok 7 - happy path (new person): row first, then account, then mail, then stamp → created:true emailed:true
   ---
-  duration_ms: 0.820565
+  duration_ms: 0.722749
   type: 'test'
   ...
 # Subtest: name omitted → the row carries no name key (existing name kept)
 ok 8 - name omitted → the row carries no name key (existing name kept)
   ---
-  duration_ms: 0.360032
+  duration_ms: 0.32269
   type: 'test'
   ...
 # Subtest: existing account (422 email_exists) → created:false, still emailed
 ok 9 - existing account (422 email_exists) → created:false, still emailed
   ---
-  duration_ms: 0.519299
+  duration_ms: 0.380238
   type: 'test'
   ...
 # Subtest: other account-creation failure → 502, no mail
 ok 10 - other account-creation failure → 502, no mail
   ---
-  duration_ms: 0.570323
+  duration_ms: 0.480535
   type: 'test'
   ...
 # Subtest: mailer failure (not ok / throws) → ok:true emailed:false, account + row stand, NO stamp, no secret leaked
 ok 11 - mailer failure (not ok / throws) → ok:true emailed:false, account + row stand, NO stamp, no secret leaked
   ---
-  duration_ms: 2.420354
+  duration_ms: 1.875263
   type: 'test'
   ...
 # Subtest: row upsert failure → 502 before any account is made
 ok 12 - row upsert failure → 502 before any account is made
   ---
-  duration_ms: 0.214911
+  duration_ms: 0.228158
   type: 'test'
   ...
 # Subtest: an existing ADMIN row is never rewritten by an invite (no upsert), the rest still runs
 ok 13 - an existing ADMIN row is never rewritten by an invite (no upsert), the rest still runs
   ---
-  duration_ms: 0.265836
+  duration_ms: 0.216916
   type: 'test'
   ...
 # Subtest: rate-limit lookup failure fails CLOSED (502), nothing created or sent
 ok 14 - rate-limit lookup failure fails CLOSED (502), nothing created or sent
   ---
-  duration_ms: 0.209838
+  duration_ms: 0.150525
   type: 'test'
   ...
 # Subtest: a network throw anywhere → clean 502, never an uncaught error
 ok 15 - a network throw anywhere → clean 502, never an uncaught error
   ---
-  duration_ms: 0.142876
+  duration_ms: 0.19033
   type: 'test'
   ...
 # Subtest: inviteText: plain, friendly, no app names, no secrets
 ok 16 - inviteText: plain, friendly, no app names, no secrets
   ---
-  duration_ms: 0.069711
+  duration_ms: 0.062608
   type: 'test'
   ...
 # Subtest: access.html APP_NAMES match the marquee LABELS titles for every family page
 ok 17 - access.html APP_NAMES match the marquee LABELS titles for every family page
   ---
-  duration_ms: 1.339776
+  duration_ms: 1.026368
   type: 'test'
   ...
 # Subtest: CT day keys: 03:00 UTC on Oct 13 is still Oct 12 in Chicago
 ok 18 - CT day keys: 03:00 UTC on Oct 13 is still Oct 12 in Chicago
   ---
-  duration_ms: 28.910318
+  duration_ms: 31.472724
   type: 'test'
   ...
 # Subtest: CT midnight handles CDT and CST
 ok 19 - CT midnight handles CDT and CST
   ---
-  duration_ms: 0.84979
+  duration_ms: 0.627524
   type: 'test'
   ...
 # Subtest: last 7 complete CT days exclude today
 ok 20 - last 7 complete CT days exclude today
   ---
-  duration_ms: 0.968936
+  duration_ms: 0.955052
   type: 'test'
   ...
 # Subtest: remaining days are fractional to the next CT month start
 ok 21 - remaining days are fractional to the next CT month start
   ---
-  duration_ms: 0.378097
+  duration_ms: 0.349359
   type: 'test'
   ...
 # Subtest: projection = MTD + avg(last 7 complete days) × remaining days
 ok 22 - projection = MTD + avg(last 7 complete days) × remaining days
   ---
-  duration_ms: 0.285664
+  duration_ms: 0.335797
   type: 'test'
   ...
 # Subtest: projection: a quiet week projects only what is already spent
 ok 23 - projection: a quiet week projects only what is already spent
   ---
-  duration_ms: 0.362414
+  duration_ms: 0.197475
   type: 'test'
   ...
 # Subtest: status mapping: server status → dot; unknown never shows green
 ok 24 - status mapping: server status → dot; unknown never shows green
   ---
-  duration_ms: 0.330376
+  duration_ms: 0.270363
   type: 'test'
   ...
 # Subtest: overall verdict: failed → red, late → amber, otherwise green; off rows ignored
 ok 25 - overall verdict: failed → red, late → amber, otherwise green; off rows ignored
   ---
-  duration_ms: 0.382973
+  duration_ms: 0.432766
   type: 'test'
   ...
 # Subtest: groupByApp: worst app first, off rows set aside
 ok 26 - groupByApp: worst app first, off rows set aside
   ---
-  duration_ms: 0.514577
+  duration_ms: 0.544959
   type: 'test'
   ...
 # Subtest: schedule words
 ok 27 - schedule words
   ---
-  duration_ms: 0.80596
+  duration_ms: 0.695243
   type: 'test'
   ...
 # Subtest: admin session: reads press:family:v1, rejects junk
 ok 28 - admin session: reads press:family:v1, rejects junk
   ---
-  duration_ms: 0.808442
+  duration_ms: 0.891936
   type: 'test'
   ...
 # Subtest: watcher (quiet-alerts): a blip under 24h is stored silently, never alerted
 ok 29 - watcher (quiet-alerts): a blip under 24h is stored silently, never alerted
   ---
-  duration_ms: 0.468018
+  duration_ms: 0.415005
   type: 'test'
   ...
 # Subtest: watcher (quiet-alerts): down 24h+ alerts once, then one "working again" note
 ok 30 - watcher (quiet-alerts): down 24h+ alerts once, then one "working again" note
   ---
-  duration_ms: 1.746759
+  duration_ms: 1.622577
   type: 'test'
   ...
 # Subtest: watcher (quiet nights): a push 22:00–07:00 America/Chicago goes out at -1; daytime unchanged; DST-safe
 ok 31 - watcher (quiet nights): a push 22:00–07:00 America/Chicago goes out at -1; daytime unchanged; DST-safe
   ---
-  duration_ms: 2.401439
+  duration_ms: 1.951712
   type: 'test'
   ...
 # Subtest: watcher: notices its own gap only after a day
 ok 32 - watcher: notices its own gap only after a day
   ---
-  duration_ms: 0.207918
+  duration_ms: 0.196711
   type: 'test'
   ...
 # Subtest: GH notifier runs: a run that flagged a problem still did its job
 ok 33 - GH notifier runs: a run that flagged a problem still did its job
   ---
-  duration_ms: 0.162032
+  duration_ms: 0.141166
   type: 'test'
   ...
 # Subtest: GH watcher-of-the-watcher: a watcher silent for a day (or missing) fails the job
 ok 34 - GH watcher-of-the-watcher: a watcher silent for a day (or missing) fails the job
   ---
-  duration_ms: 0.327226
+  duration_ms: 0.365592
   type: 'test'
   ...
 # Subtest: GH watcher: late/failed agents only warn (the watcher alerts after a day); STRICT fails all
 ok 35 - GH watcher: late/failed agents only warn (the watcher alerts after a day); STRICT fails all
   ---
-  duration_ms: 0.15281
+  duration_ms: 0.207031
   type: 'test'
   ...
 # Subtest: subject is the wing-level "Your Family Wing sign-in code"
 ok 36 - subject is the wing-level "Your Family Wing sign-in code"
   ---
-  duration_ms: 1.879082
+  duration_ms: 1.833375
   type: 'test'
   ...
 # Subtest: template carries the OTP {{ .Token }} (primary) and keeps the magic link (the gate also lands links)
 ok 37 - template carries the OTP {{ .Token }} (primary) and keeps the magic link (the gate also lands links)
   ---
-  duration_ms: 0.212723
+  duration_ms: 0.195107
   type: 'test'
   ...
 # Subtest: template + subject name NO family-wing app (remit / perth / runway / optimo)
 ok 38 - template + subject name NO family-wing app (remit / perth / runway / optimo)
   ---
-  duration_ms: 0.362901
+  duration_ms: 0.264827
   type: 'test'
   ...
 # Subtest: buildPayload maps to the Management API magic-link fields, project eepjhpyziczrxvirczio
 ok 39 - buildPayload maps to the Management API magic-link fields, project eepjhpyziczrxvirczio
   ---
-  duration_ms: 1.165382
+  duration_ms: 0.893849
   type: 'test'
   ...
 # Subtest: buildPayload refuses a template without the token, or one naming an app
 ok 40 - buildPayload refuses a template without the token, or one naming an app
   ---
-  duration_ms: 1.299013
+  duration_ms: 0.946567
   type: 'test'
   ...
 # Subtest: the workflow runs the sync on docs/auth changes and fails clearly without the secret
 ok 41 - the workflow runs the sync on docs/auth changes and fails clearly without the secret
   ---
-  duration_ms: 0.515373
+  duration_ms: 0.436295
   type: 'test'
   ...
 # Subtest: gatedDecision — the fail-closed union
 ok 42 - gatedDecision — the fail-closed union
   ---
-  duration_ms: 1.164951
+  duration_ms: 0.853313
   type: 'test'
   ...
 # Subtest: sessionFromToken — expires_in seconds and expires_at epoch seconds
 ok 43 - sessionFromToken — expires_in seconds and expires_at epoch seconds
   ---
-  duration_ms: 0.310069
+  duration_ms: 0.27865
   type: 'test'
   ...
 # Subtest: normSession — rejects malformed, round-trips good
 ok 44 - normSession — rejects malformed, round-trips good
   ---
-  duration_ms: 0.676566
+  duration_ms: 0.607514
   type: 'test'
   ...
 # Subtest: isExpired — honours the skew
 ok 45 - isExpired — honours the skew
   ---
-  duration_ms: 0.121191
+  duration_ms: 0.116859
   type: 'test'
   ...
 # Subtest: isGated — spaces.family short-circuits before any apps read
 ok 46 - isGated — spaces.family short-circuits before any apps read
   ---
-  duration_ms: 0.41824
+  duration_ms: 0.416208
   type: 'test'
   ...
 # Subtest: isGated — not in family: apps 401 fails closed, apps gated:false opens
 ok 47 - isGated — not in family: apps 401 fails closed, apps gated:false opens
   ---
-  duration_ms: 0.379058
+  duration_ms: 0.344607
   type: 'test'
   ...
 # Subtest: isGated — spaces.json unreadable fails closed
 ok 48 - isGated — spaces.json unreadable fails closed
   ---
-  duration_ms: 0.157186
+  duration_ms: 0.156389
   type: 'test'
   ...
 # Subtest: verifyCode — structured result carries the status and GoTrue error code
 ok 49 - verifyCode — structured result carries the status and GoTrue error code
   ---
-  duration_ms: 0.315269
+  duration_ms: 0.2644
   type: 'test'
   ...
 # Subtest: verifyErr — a bad/expired code blames the CODE, never the family list
 ok 50 - verifyErr — a bad/expired code blames the CODE, never the family list
   ---
-  duration_ms: 0.429408
+  duration_ms: 0.408348
   type: 'test'
   ...
 # Subtest: friendlyAuthErr — the family-list wording stays on the send-code path
 ok 51 - friendlyAuthErr — the family-list wording stays on the send-code path
   ---
-  duration_ms: 0.294521
+  duration_ms: 0.30071
   type: 'test'
   ...
 # Subtest: isValidCode — accepts any 6–10 digit code, not just 6
 ok 52 - isValidCode — accepts any 6–10 digit code, not just 6
   ---
-  duration_ms: 1.152874
+  duration_ms: 0.159517
   type: 'test'
   ...
 # Subtest: parseHashParams — reads a fragment, tolerates the leading \# and junk
 ok 53 - parseHashParams — reads a fragment, tolerates the leading \# and junk
   ---
-  duration_ms: 0.330198
+  duration_ms: 0.30769
   type: 'test'
   ...
 # Subtest: b64urlToJson — decodes a JWT payload segment, null on garbage
 ok 54 - b64urlToJson — decodes a JWT payload segment, null on garbage
   ---
-  duration_ms: 0.367665
+  duration_ms: 0.268369
   type: 'test'
   ...
 # Subtest: sessionFromHash — a GoTrue token fragment becomes a normal session
 ok 55 - sessionFromHash — a GoTrue token fragment becomes a normal session
   ---
-  duration_ms: 0.309127
+  duration_ms: 0.191082
   type: 'test'
   ...
 # Subtest: sessionFromHash — expires_in falls back to now + seconds
 ok 56 - sessionFromHash — expires_in falls back to now + seconds
   ---
-  duration_ms: 0.180151
+  duration_ms: 0.088346
   type: 'test'
   ...
 # Subtest: sessionFromHash — malformed fragments return null (falls through to sign-in)
 ok 57 - sessionFromHash — malformed fragments return null (falls through to sign-in)
   ---
-  duration_ms: 0.149866
+  duration_ms: 0.206475
   type: 'test'
   ...
 # Subtest: ensureFresh — valid stays, expired refreshes, failed refresh clears
 ok 58 - ensureFresh — valid stays, expired refreshes, failed refresh clears
   ---
-  duration_ms: 0.655886
+  duration_ms: 0.496658
   type: 'test'
   ...
 # Subtest: requestAccess — POSTs rpc/press_access_request with the caller JWT and returns the text verdict
 ok 59 - requestAccess — POSTs rpc/press_access_request with the caller JWT and returns the text verdict
   ---
-  duration_ms: 0.348336
+  duration_ms: 0.231441
   type: 'test'
   ...
 # Subtest: requestAccess — an HTTP error is a result, not a throw
 ok 60 - requestAccess — an HTTP error is a result, not a throw
   ---
-  duration_ms: 0.183807
+  duration_ms: 0.184671
   type: 'test'
   ...
 # Subtest: requestView — maps every verdict to the blocked-screen state
 ok 61 - requestView — maps every verdict to the blocked-screen state
   ---
-  duration_ms: 0.258687
+  duration_ms: 0.234297
   type: 'test'
   ...
 # Subtest: index.html + perth.html inline src/family-gate.js byte-for-byte
 ok 62 - index.html + perth.html inline src/family-gate.js byte-for-byte
   ---
-  duration_ms: 3.203836
+  duration_ms: 2.889688
   type: 'test'
   ...
 # Subtest: view v4: the rollback file is the captured live v3 (md5 of 2026-11-15) and the guard pins it
 ok 63 - view v4: the rollback file is the captured live v3 (md5 of 2026-11-15) and the guard pins it
   ---
-  duration_ms: 1.750395
+  duration_ms: 1.257124
   type: 'test'
   ...
 # Subtest: view v4: the CTE list — runs replaced by ek, cf_runs added, g materialised; nothing else renamed
 ok 64 - view v4: the CTE list — runs replaced by ek, cf_runs added, g materialised; nothing else renamed
   ---
-  duration_ms: 1.274594
+  duration_ms: 0.955801
   type: 'test'
   ...
 # Subtest: view v4: e, cf_jobs and f are byte-identical; g differs only by MATERIALIZED
 ok 65 - view v4: e, cf_jobs and f are byte-identical; g differs only by MATERIALIZED
   ---
-  duration_ms: 1.839636
+  duration_ms: 1.052501
   type: 'test'
   ...
 # Subtest: view v4: s and the final SELECT are byte-identical outside the two last-run SubPlans
 ok 66 - view v4: s and the final SELECT are byte-identical outside the two last-run SubPlans
   ---
-  duration_ms: 0.546656
+  duration_ms: 0.39475
   type: 'test'
   ...
 # Subtest: view v4: no all-time runs CTE — every press_agent_runs read is keyed by (app, agent)
 ok 67 - view v4: no all-time runs CTE — every press_agent_runs read is keyed by (app, agent)
   ---
-  duration_ms: 0.600127
+  duration_ms: 0.39764
   type: 'test'
   ...
 # Subtest: view v4: the run key selects what the two UNION ALL branches of runs selected
 ok 68 - view v4: the run key selects what the two UNION ALL branches of runs selected
   ---
-  duration_ms: 0.496058
+  duration_ms: 2.346033
   type: 'test'
   ...
 # Subtest: view v4: n_runs is not a view column and is only tested = 0 (the cap cannot change the output)
 ok 69 - view v4: n_runs is not a view column and is only tested = 0 (the cap cannot change the output)
   ---
-  duration_ms: 1.205632
+  duration_ms: 1.219134
   type: 'test'
   ...
 # Subtest: view v4: the cron branch aggregates job history ONCE (cf_runs) and keeps cf's six columns
 ok 70 - view v4: the cron branch aggregates job history ONCE (cf_runs) and keeps cf's six columns
   ---
-  duration_ms: 0.295622
+  duration_ms: 0.33836
   type: 'test'
   ...
 # Subtest: view v4: grants as v3 (anon reads the public status view; nothing else widened)
 ok 71 - view v4: grants as v3 (anon reads the public status view; nothing else widened)
   ---
-  duration_ms: 0.371168
+  duration_ms: 0.366935
   type: 'test'
   ...
 # Subtest: mirror: db/20261106_press_agent_due_times_multi_dow.sql is the live definition (md5 of pg_get_functiondef, 2026-11-15)
 ok 72 - mirror: db/20261106_press_agent_due_times_multi_dow.sql is the live definition (md5 of pg_get_functiondef, 2026-11-15)
   ---
-  duration_ms: 0.827319
+  duration_ms: 0.91993
   type: 'test'
   ...
 # Subtest: prune: idempotent, off the Data API, search_path pinned
 ok 73 - prune: idempotent, off the Data API, search_path pinned
   ---
-  duration_ms: 1.047661
+  duration_ms: 1.118816
   type: 'test'
   ...
 # Subtest: prune: 45 days for every job, 15 days (the strip window) for sub-hourly jobs
 ok 74 - prune: 45 days for every job, 15 days (the strip window) for sub-hourly jobs
   ---
-  duration_ms: 0.807092
+  duration_ms: 0.646665
   type: 'test'
   ...
 # Subtest: prune: a job's latest, latest succeeded and latest failed run are never deleted
 ok 75 - prune: a job's latest, latest succeeded and latest failed run are never deleted
   ---
-  duration_ms: 0.156799
+  duration_ms: 0.136502
   type: 'test'
   ...
 # Subtest: prune: "more often than hourly" = minute field not a single number, or a seconds schedule
 ok 76 - prune: "more often than hourly" = minute field not a single number, or a seconds schedule
   ---
-  duration_ms: 0.919685
+  duration_ms: 0.883219
   type: 'test'
   ...
 # Subtest: prune: one daily job off the hour, registered on the monitor with an allowlisted retry
 ok 77 - prune: one daily job off the hour, registered on the monitor with an allowlisted retry
   ---
-  duration_ms: 0.961888
+  duration_ms: 0.849962
   type: 'test'
   ...
 # Subtest: view v3: the rollback file is the captured live definition (md5 of 2026-11-15)
 ok 78 - view v3: the rollback file is the captured live definition (md5 of 2026-11-15)
   ---
-  duration_ms: 3.695404
+  duration_ms: 3.40969
   type: 'test'
   ...
 # Subtest: view v3: every CTE but the cron branch and the final SELECT are byte-identical to the live view
 ok 79 - view v3: every CTE but the cron branch and the final SELECT are byte-identical to the live view
   ---
-  duration_ms: 0.437363
+  duration_ms: 0.468689
   type: 'test'
   ...
 # Subtest: view v3: the cron branch reads per job (LATERAL), never sorts every run, same output columns
 ok 80 - view v3: the cron branch reads per job (LATERAL), never sorts every run, same output columns
   ---
-  duration_ms: 0.533035
+  duration_ms: 0.868417
   type: 'test'
   ...
 # Subtest: view v3: grants as v2 (anon reads the public status view; nothing else widened)
 ok 81 - view v3: grants as v2 (anon reads the public status view; nothing else widened)
   ---
-  duration_ms: 0.3255
+  duration_ms: 0.335405
   type: 'test'
   ...
 # Subtest: retry: 500 then 200 ⇒ rows; one ::warning:: with the attempt number; waits ~10 s
 ok 82 - retry: 500 then 200 ⇒ rows; one ::warning:: with the attempt number; waits ~10 s
   ---
-  duration_ms: 0.779222
+  duration_ms: 0.82015
   type: 'test'
   ...
 # Subtest: retry: a network error then 200 ⇒ rows
 ok 83 - retry: a network error then 200 ⇒ rows
   ---
-  duration_ms: 0.278293
+  duration_ms: 0.266627
   type: 'test'
   ...
 # Subtest: retry: 500 ×3 ⇒ the existing failure message after 3 attempts (2 retries)
 ok 84 - retry: 500 ×3 ⇒ the existing failure message after 3 attempts (2 retries)
   ---
-  duration_ms: 0.514617
+  duration_ms: 0.527017
   type: 'test'
   ...
 # Subtest: retry: a 4xx is not transient — fails at once, no retry
 ok 85 - retry: a 4xx is not transient — fails at once, no retry
   ---
-  duration_ms: 0.1343
+  duration_ms: 0.111459
   type: 'test'
   ...
 # Subtest: retry: 500 ×3 through the real die() ⇒ process exit 1 with the ::error:: message
 ok 86 - retry: 500 ×3 through the real die() ⇒ process exit 1 with the ::error:: message
   ---
-  duration_ms: 32.300809
+  duration_ms: 30.592689
   type: 'test'
   ...
 # Subtest: timeout: every attempt carries an AbortSignal of TIMEOUT_MS (20 s by default)
 ok 87 - timeout: every attempt carries an AbortSignal of TIMEOUT_MS (20 s by default)
   ---
-  duration_ms: 0.555895
+  duration_ms: 0.365267
   type: 'test'
   ...
 # Subtest: timeout: a hang then 200 ⇒ rows; the hang is a ::warning:: retry like a network error
 ok 88 - timeout: a hang then 200 ⇒ rows; the hang is a ::warning:: retry like a network error
   ---
-  duration_ms: 10.201028
+  duration_ms: 7.282151
   type: 'test'
   ...
 # Subtest: timeout: hang ×3 ⇒ the failure message after 3 attempts
 ok 89 - timeout: hang ×3 ⇒ the failure message after 3 attempts
   ---
-  duration_ms: 0.892659
+  duration_ms: 0.697794
   type: 'test'
   ...
 # Subtest: timeout: hang ×3 through the real die() and a real AbortSignal.timeout ⇒ exit 1 with the ::error:: message
 ok 90 - timeout: hang ×3 through the real die() and a real AbortSignal.timeout ⇒ exit 1 with the ::error:: message
   ---
-  duration_ms: 119.087707
+  duration_ms: 119.158758
   type: 'test'
   ...
 # Subtest: bad body: 200 + a non-JSON body ⇒ fails at once with the existing wording (no retry, no unhandled throw)
 ok 91 - bad body: 200 + a non-JSON body ⇒ fails at once with the existing wording (no retry, no unhandled throw)
   ---
-  duration_ms: 0.81499
+  duration_ms: 0.739767
   type: 'test'
   ...
 # Subtest: bad body: through the real die() ⇒ exit 1, an ::error:: line, no stack trace
 ok 92 - bad body: through the real die() ⇒ exit 1, an ::error:: line, no stack trace
   ---
-  duration_ms: 34.260888
+  duration_ms: 31.309631
   type: 'test'
   ...
 # Subtest: bad body: a body stream that times out is transient (retried), not "not JSON"
 ok 93 - bad body: a body stream that times out is transient (retried), not "not JSON"
   ---
-  duration_ms: 0.493858
+  duration_ms: 0.375776
   type: 'test'
   ...
 # Subtest: the real wing puts Cardsharp at its own origin
 ok 94 - the real wing puts Cardsharp at its own origin
   ---
-  duration_ms: 1.461554
+  duration_ms: 1.455102
   type: 'test'
   ...
 # Subtest: sweep: an own-origin app's creds or stub become {moved}; other apps and an already-moved entry are untouched
 ok 95 - sweep: an own-origin app's creds or stub become {moved}; other apps and an already-moved entry are untouched
   ---
-  duration_ms: 0.721562
+  duration_ms: 0.444107
   type: 'test'
   ...
 # Subtest: every wing unlock goes through wingUnlock (unlock → silent sweep); add-device sweeps the new row
 ok 96 - every wing unlock goes through wingUnlock (unlock → silent sweep); add-device sweeps the new row
   ---
-  duration_ms: 0.894718
+  duration_ms: 0.473728
   type: 'test'
   ...
 # Subtest: the retired seal: loading the module tombstoned the IndexedDB store (v2) and stripped the session .seal
 ok 97 - the retired seal: loading the module tombstoned the IndexedDB store (v2) and stripped the session .seal
   ---
-  duration_ms: 1.742695
+  duration_ms: 1.684739
   type: 'test'
   ...
 # Subtest: enrolOwn: own rpId, platform + client-device hints, PRF; the row reads back; only the hint flag persists
 ok 98 - enrolOwn: own rpId, platform + client-device hints, PRF; the row reads back; only the hint flag persists
   ---
-  duration_ms: 12.911575
+  duration_ms: 11.199326
   type: 'test'
   ...
 # Subtest: unlockOwn: the same passkey opens the creds; nothing new persists
 ok 99 - unlockOwn: the same passkey opens the creds; nothing new persists
   ---
-  duration_ms: 3.515806
+  duration_ms: 2.199633
   type: 'test'
   ...
 # Subtest: unlockOwn fails CLOSED: wrong key, tampered row, no row, another page
 ok 100 - unlockOwn fails CLOSED: wrong key, tampered row, no row, another page
   ---
-  duration_ms: 9.269799
+  duration_ms: 6.177441
   type: 'test'
   ...
 # Subtest: unlockOwn(page, adopt): an orphan passkey gets its row (insert-only, read back, flag set); never on a read error or over a row
 ok 101 - unlockOwn(page, adopt): an orphan passkey gets its row (insert-only, read back, flag set); never on a read error or over a row
   ---
-  duration_ms: 4.954649
+  duration_ms: 3.635942
   type: 'test'
   ...
 # Subtest: enrolOwn refuses a row that does not read back as these creds (no flag set)
 ok 102 - enrolOwn refuses a row that does not read back as these creds (no flag set)
   ---
-  duration_ms: 2.914459
+  duration_ms: 1.589005
   type: 'test'
   ...
 # Subtest: wing unlock() no longer seals anything (no IndexedDB open, no .seal)
 ok 103 - wing unlock() no longer seals anything (no IndexedDB open, no .seal)
   ---
-  duration_ms: 3.559031
+  duration_ms: 1.956681
   type: 'test'
   ...
 # Subtest: moveOut: answers only the opened window at its exact origin, after READY; resolves on DONE with the same nonce
 ok 104 - moveOut: answers only the opened window at its exact origin, after READY; resolves on DONE with the same nonce
   ---
-  duration_ms: 6.152041
+  duration_ms: 6.573734
   type: 'test'
   ...
 # Subtest: moveOut: a closed tab rejects (nothing changed); bad args reject; a blocked popup rejects
 ok 105 - moveOut: a closed tab rejects (nothing changed); bad args reject; a blocked popup rejects
   ---
-  duration_ms: 502.11145
+  duration_ms: 502.459564
   type: 'test'
   ...
 # Subtest: moveIn: READY to the wing's exact origin; accepts creds only from the opener at that origin with its nonce
 ok 106 - moveIn: READY to the wing's exact origin; accepts creds only from the opener at that origin with its nonce
   ---
-  duration_ms: 6.844357
+  duration_ms: 7.68289
   type: 'test'
   ...
 # Subtest: viewports are the train gate pair: 1280×800 + 390×844
 ok 107 - viewports are the train gate pair: 1280×800 + 390×844
   ---
-  duration_ms: 1.028416
+  duration_ms: 1.224281
   type: 'test'
   ...
 # Subtest: identical renders diff 0%
 ok 108 - identical renders diff 0%
   ---
-  duration_ms: 8.113192
+  duration_ms: 6.298982
   type: 'test'
   ...
 # Subtest: a painted block is counted as its share of pixels
 ok 109 - a painted block is counted as its share of pixels
   ---
-  duration_ms: 8.313262
+  duration_ms: 11.920989
   type: 'test'
   ...
 # Subtest: a height change counts: the shorter render is padded white, the extra dark rows differ
 ok 110 - a height change counts: the shorter render is padded white, the extra dark rows differ
   ---
-  duration_ms: 3.993105
+  duration_ms: 4.377058
   type: 'test'
   ...
 # Subtest: a parented family page gets no card; non-parented family pages still do
 ok 111 - a parented family page gets no card; non-parented family pages still do
   ---
-  duration_ms: 1.883036
+  duration_ms: 1.394522
   type: 'test'
   ...
 # Subtest: the real registries: optimo.html is carded in the family wing (no parent), App Lab too
 ok 112 - the real registries: optimo.html is carded in the family wing (no parent), App Lab too
   ---
-  duration_ms: 0.20313
+  duration_ms: 0.195322
   type: 'test'
   ...
 # Subtest: every portal card list goes through cardFiles (lobby, wing-door counts, private wing, family wing)
 ok 113 - every portal card list goes through cardFiles (lobby, wing-door counts, private wing, family wing)
   ---
-  duration_ms: 0.655335
+  duration_ms: 0.614241
   type: 'test'
   ...
 # Subtest: rally-plan: title, one icon (champagne on velvet, not rally.html's glyph), noindex
 ok 114 - rally-plan: title, one icon (champagne on velvet, not rally.html's glyph), noindex
   ---
-  duration_ms: 2.161552
+  duration_ms: 2.603502
   type: 'test'
   ...
 # Subtest: rally-plan: Google Fonts never block the first paint (print-media swap, display=swap)
 ok 115 - rally-plan: Google Fonts never block the first paint (print-media swap, display=swap)
   ---
-  duration_ms: 0.213069
+  duration_ms: 0.25917
   type: 'test'
   ...
 # Subtest: rally-plan: one Supabase host, the shared press_tasks REST shape, rally.html's project and key
 ok 116 - rally-plan: one Supabase host, the shared press_tasks REST shape, rally.html's project and key
   ---
-  duration_ms: 1.32116
+  duration_ms: 1.76919
   type: 'test'
   ...
 # Subtest: rally-plan: judge codes only — normalised, both doors asked, no WORD-1234 game-pin parsing left
 ok 117 - rally-plan: judge codes only — normalised, both doors asked, no WORD-1234 game-pin parsing left
   ---
-  duration_ms: 0.248895
+  duration_ms: 0.368818
   type: 'test'
   ...
 # Subtest: rally-plan: printable sheets are print-only, black on white, boxes never split
 ok 118 - rally-plan: printable sheets are print-only, black on white, boxes never split
   ---
-  duration_ms: 0.211872
+  duration_ms: 0.31657
   type: 'test'
   ...
 # Subtest: rally-plan: the code is remembered on the device, never read from the URL
 ok 119 - rally-plan: the code is remembered on the device, never read from the URL
   ---
-  duration_ms: 0.245166
+  duration_ms: 0.349895
   type: 'test'
   ...
 # Subtest: scoring: pts — full points once answered by photo, text or count; nothing before
 ok 120 - scoring: pts — full points once answered by photo, text or count; nothing before
   ---
-  duration_ms: 1.095048
+  duration_ms: 1.010551
   type: 'test'
   ...
 # Subtest: scoring: each+max(+bonus) — n = media items (else the stepper), capped, bonus only at max
 ok 121 - scoring: each+max(+bonus) — n = media items (else the stepper), capped, bonus only at max
   ---
-  duration_ms: 0.521322
+  duration_ms: 0.483764
   type: 'test'
   ...
 # Subtest: scoring: judged — base on upload (default 5), the judges then set the final; hidden 0 until scored; info 0
 ok 122 - scoring: judged — base on upload (default 5), the judges then set the final; hidden 0 until scored; info 0
   ---
-  duration_ms: 0.30793
+  duration_ms: 0.301409
   type: 'test'
   ...
 # Subtest: scoring: a judges score REPLACES the automatic value; ok=false scores minus it; clearing goes back to automatic
 ok 123 - scoring: a judges score REPLACES the automatic value; ok=false scores minus it; clearing goes back to automatic
   ---
-  duration_ms: 0.15699
+  duration_ms: 0.124405
   type: 'test'
   ...
 # Subtest: scoring: joker doubles one mission (positive only), flair capped, late × latePerMin
 ok 124 - scoring: joker doubles one mission (positive only), flair capped, late × latePerMin
   ---
-  duration_ms: 0.677974
+  duration_ms: 0.624643
   type: 'test'
   ...
 # Subtest: scoring: Full Carol only with a positive score in all twelve Days, and only when missions carry Days
 ok 125 - scoring: Full Carol only with a positive score in all twelve Days, and only when missions carry Days
   ---
-  duration_ms: 0.25751
+  duration_ms: 0.29345
   type: 'test'
   ...
 # Subtest: rally: one title, one icon, noindex, Google Fonts never block the first paint
 ok 126 - rally: one title, one icon, noindex, Google Fonts never block the first paint
   ---
-  duration_ms: 0.405448
+  duration_ms: 0.36593
   type: 'test'
   ...
 # Subtest: rally: one Supabase host, no third-party script, the shared press_tasks + Storage shape
 ok 127 - rally: one Supabase host, no third-party script, the shared press_tasks + Storage shape
   ---
-  duration_ms: 0.517285
+  duration_ms: 0.775149
   type: 'test'
   ...
 # Subtest: rally: v2 codes only — no GAME-PIN parsing, no countdown/closed state, code never read from the URL
 ok 128 - rally: v2 codes only — no GAME-PIN parsing, no countdown/closed state, code never read from the URL
   ---
-  duration_ms: 0.579636
+  duration_ms: 0.618264
   type: 'test'
   ...
 # Subtest: rally: file pickers have no capture attribute (camera OR library), photos + videos accepted
 ok 129 - rally: file pickers have no capture attribute (camera OR library), photos + videos accepted
   ---
-  duration_ms: 0.356572
+  duration_ms: 0.34056
   type: 'test'
   ...
 # Subtest: the vendored ui-audit pair carries the council stamp (re-vendor the pair together)
 ok 130 - the vendored ui-audit pair carries the council stamp (re-vendor the pair together)
   ---
-  duration_ms: 2.968016
+  duration_ms: 2.71227
   type: 'test'
   ...
 # Subtest: every press mini control is a real <button> — no clickable <span> the audit cannot gate
 ok 131 - every press mini control is a real <button> — no clickable <span> the audit cannot gate
   ---
-  duration_ms: 2.634039
+  duration_ms: 2.210151
   type: 'test'
   ...
 # Subtest: no text-entry field under 16px on a press-native page (iOS zoom-on-focus)
 ok 132 - no text-entry field under 16px on a press-native page (iOS zoom-on-focus)
   ---
-  duration_ms: 0.930594
+  duration_ms: 0.751408
   type: 'test'
   ...
 # Subtest: the shared gates stay byte-identical to press/src — the 44px gate fixes are page-level overrides
 ok 133 - the shared gates stay byte-identical to press/src — the 44px gate fixes are page-level overrides
   ---
-  duration_ms: 2.455621
+  duration_ms: 1.924006
   type: 'test'
   ...
 # Subtest: cleanPlanId accepts only 32 lowercase-hex (trimmed, case-folded)
 ok 134 - cleanPlanId accepts only 32 lowercase-hex (trimmed, case-folded)
   ---
-  duration_ms: 1.045502
+  duration_ms: 2.307014
   type: 'test'
   ...
 # Subtest: ungated request (no x-plan-id) → 401 with NO lookup
 ok 135 - ungated request (no x-plan-id) → 401 with NO lookup
   ---
-  duration_ms: 0.808135
+  duration_ms: 0.940338
   type: 'test'
   ...
 # Subtest: malformed id (filter-injection shape) → 401 with NO lookup
 ok 136 - malformed id (filter-injection shape) → 401 with NO lookup
   ---
-  duration_ms: 0.205853
+  duration_ms: 0.252237
   type: 'test'
   ...
 # Subtest: wrong capability → 401; the ONLY lookup is the server-held-default RPC (POST, id in the body)
 ok 137 - wrong capability → 401; the ONLY lookup is the server-held-default RPC (POST, id in the body)
   ---
-  duration_ms: 0.23657
+  duration_ms: 0.273579
   type: 'test'
   ...
 # Subtest: review 🔴: a FORGED press_deals row for an attacker id does not open the reports
 ok 138 - review 🔴: a FORGED press_deals row for an attacker id does not open the reports
   ---
-  duration_ms: 0.272297
+  duration_ms: 0.307325
   type: 'test'
   ...
 # Subtest: right capability → ok
 ok 139 - right capability → ok
   ---
-  duration_ms: 0.159443
+  duration_ms: 0.201182
   type: 'test'
   ...
 # Subtest: only a literal true passes (truthy look-alikes fail closed)
 ok 140 - only a literal true passes (truthy look-alikes fail closed)
   ---
-  duration_ms: 0.227697
+  duration_ms: 0.267437
   type: 'test'
   ...
 # Subtest: lookup failures fail closed (503, never ok)
 ok 141 - lookup failures fail closed (503, never ok)
   ---
-  duration_ms: 0.199884
+  duration_ms: 0.223374
   type: 'test'
   ...
 # Subtest: reportsPath reads 12 weeks, newest first, bounded
 ok 142 - reportsPath reads 12 weeks, newest first, bounded
   ---
-  duration_ms: 0.605432
+  duration_ms: 0.56092
   type: 'test'
   ...
 # Subtest: shape: latest in full, history light (no sections), empty-safe
 ok 143 - shape: latest in full, history light (no sections), empty-safe
   ---
-  duration_ms: 0.385592
+  duration_ms: 0.427997
   type: 'test'
   ...
 # fatal: not a git repository (or any of the parent directories): .git
@@ -994,373 +994,373 @@ ok 143 - shape: latest in full, history light (no sections), empty-safe
 # Subtest: T1 registry PASS — tier matches spaces.json
 ok 144 - T1 registry PASS — tier matches spaces.json
   ---
-  duration_ms: 60.597359
+  duration_ms: 51.116738
   type: 'test'
   ...
 # Subtest: T1 registry FAIL — tenants tier disagrees with spaces.json
 ok 145 - T1 registry FAIL — tenants tier disagrees with spaces.json
   ---
-  duration_ms: 47.679198
+  duration_ms: 39.099014
   type: 'test'
   ...
 # Subtest: T1 registry FAIL — page in BOTH personal[] and family[]
 ok 146 - T1 registry FAIL — page in BOTH personal[] and family[]
   ---
-  duration_ms: 57.629677
+  duration_ms: 43.773797
   type: 'test'
   ...
 # Subtest: T2 source PASS — repo present + git
 ok 147 - T2 source PASS — repo present + git
   ---
-  duration_ms: 61.398165
+  duration_ms: 55.274318
   type: 'test'
   ...
 # Subtest: T2 source FAIL — repo missing but coupling declared
 ok 148 - T2 source FAIL — repo missing but coupling declared
   ---
-  duration_ms: 56.280345
+  duration_ms: 53.671327
   type: 'test'
   ...
 # Subtest: T3 gate PASS — vendored byte-identical to canonical
 ok 149 - T3 gate PASS — vendored byte-identical to canonical
   ---
-  duration_ms: 57.211551
+  duration_ms: 49.606208
   type: 'test'
   ...
 # Subtest: T3 gate FAIL — vendored drift
 ok 150 - T3 gate FAIL — vendored drift
   ---
-  duration_ms: 70.991448
+  duration_ms: 50.466236
   type: 'test'
   ...
 # Subtest: T3 gate PASS — checked subset
 ok 151 - T3 gate PASS — checked subset
   ---
-  duration_ms: 53.047255
+  duration_ms: 49.314662
   type: 'test'
   ...
 # Subtest: T3 gate FAIL — subset drift
 ok 152 - T3 gate FAIL — subset drift
   ---
-  duration_ms: 50.829073
+  duration_ms: 53.882087
   type: 'test'
   ...
 # Subtest: T3 gate FAIL — subset pinned blob mismatch (press pins the vendored file, not the tenant)
 ok 153 - T3 gate FAIL — subset pinned blob mismatch (press pins the vendored file, not the tenant)
   ---
-  duration_ms: 54.331732
+  duration_ms: 49.118344
   type: 'test'
   ...
 # Subtest: T3 gate FAIL — vendored MISSING (not SKIP)
 ok 154 - T3 gate FAIL — vendored MISSING (not SKIP)
   ---
-  duration_ms: 48.382597
+  duration_ms: 52.321045
   type: 'test'
   ...
 # Subtest: T4 release PASS — PRESS_DIR + spaces.json + gate compare, no writes
 ok 155 - T4 release PASS — PRESS_DIR + spaces.json + gate compare, no writes
   ---
-  duration_ms: 51.66017
+  duration_ms: 51.883952
   type: 'test'
   ...
 # Subtest: T4 release FAIL — missing PRESS_DIR
 ok 156 - T4 release FAIL — missing PRESS_DIR
   ---
-  duration_ms: 51.338885
+  duration_ms: 39.537388
   type: 'test'
   ...
 # Subtest: T4 release FAIL — writes spaces.json (registry is read-only)
 ok 157 - T4 release FAIL — writes spaces.json (registry is read-only)
   ---
-  duration_ms: 53.104266
+  duration_ms: 40.069281
   type: 'test'
   ...
 # Subtest: T5 rebuild PASS — deterministic build reproduces the live page
 ok 158 - T5 rebuild PASS — deterministic build reproduces the live page
   ---
-  duration_ms: 89.496353
+  duration_ms: 66.440343
   type: 'test'
   ...
 # Subtest: T5 rebuild FAIL — deterministic build differs from the live page
 ok 159 - T5 rebuild FAIL — deterministic build differs from the live page
   ---
-  duration_ms: 95.28953
+  duration_ms: 76.173214
   type: 'test'
   ...
 # Subtest: T6 family-grants EMITTED — SQL printed for family pages
 ok 160 - T6 family-grants EMITTED — SQL printed for family pages
   ---
-  duration_ms: 52.925311
+  duration_ms: 52.08366
   type: 'test'
   ...
 # Subtest: T7 tool-cfg PASS — every personal data (keyring) page is in TOOL_CFG
 ok 161 - T7 tool-cfg PASS — every personal data (keyring) page is in TOOL_CFG
   ---
-  duration_ms: 59.26629
+  duration_ms: 50.620504
   type: 'test'
   ...
 # Subtest: T7 tool-cfg FAIL — a personal data page is missing from TOOL_CFG
 ok 162 - T7 tool-cfg FAIL — a personal data page is missing from TOOL_CFG
   ---
-  duration_ms: 56.204524
+  duration_ms: 53.468793
   type: 'test'
   ...
 # Subtest: T7 tool-cfg — a personal NON-data page (no keyring entry) is exempt, not required in TOOL_CFG
 ok 163 - T7 tool-cfg — a personal NON-data page (no keyring entry) is exempt, not required in TOOL_CFG
   ---
-  duration_ms: 59.799397
+  duration_ms: 46.576495
   type: 'test'
   ...
 # Subtest: T7 tool-cfg SKIP — no vault.js / index.html to audit
 ok 164 - T7 tool-cfg SKIP — no vault.js / index.html to audit
   ---
-  duration_ms: 65.679683
+  duration_ms: 46.878284
   type: 'test'
   ...
 # Subtest: clean estate exits 0; a single FAIL flips the exit to 1
 ok 165 - clean estate exits 0; a single FAIL flips the exit to 1
   ---
-  duration_ms: 50.251166
+  duration_ms: 47.257311
   type: 'test'
   ...
 # Subtest: T8 registry-parity PASS — every tenant page has a snag-registry row with the same repo
 ok 166 - T8 registry-parity PASS — every tenant page has a snag-registry row with the same repo
   ---
-  duration_ms: 59.960195
+  duration_ms: 43.109297
   type: 'test'
   ...
 # Subtest: T8 registry-parity FAIL — a tenant page with no registry row
 ok 167 - T8 registry-parity FAIL — a tenant page with no registry row
   ---
-  duration_ms: 56.68062
+  duration_ms: 47.766768
   type: 'test'
   ...
 # Subtest: T8 registry-parity FAIL — registry repo differs from tenants.json
 ok 168 - T8 registry-parity FAIL — registry repo differs from tenants.json
   ---
-  duration_ms: 56.522356
+  duration_ms: 47.473348
   type: 'test'
   ...
 # Subtest: T8 registry-parity FAIL (not SKIP) — the council registry file is missing
 ok 169 - T8 registry-parity FAIL (not SKIP) — the council registry file is missing
   ---
-  duration_ms: 59.71361
+  duration_ms: 49.434156
   type: 'test'
   ...
 # Subtest: T9 labels PASS — every pages.json page has a LABELS entry with a known icon
 ok 170 - T9 labels PASS — every pages.json page has a LABELS entry with a known icon
   ---
-  duration_ms: 57.601094
+  duration_ms: 50.189885
   type: 'test'
   ...
 # Subtest: T9 labels FAIL — a pages.json page has no LABELS entry (published without coordinating naming)
 ok 171 - T9 labels FAIL — a pages.json page has no LABELS entry (published without coordinating naming)
   ---
-  duration_ms: 49.70921
+  duration_ms: 50.672677
   type: 'test'
   ...
 # Subtest: T9 labels FAIL — an entry missing a field, or naming an icon not in ICONS
 ok 172 - T9 labels FAIL — an entry missing a field, or naming an icon not in ICONS
   ---
-  duration_ms: 52.878647
+  duration_ms: 44.260764
   type: 'test'
   ...
 # Subtest: T9 labels FAIL — index.html without a LABELS block; SKIP with no index.html
 ok 173 - T9 labels FAIL — index.html without a LABELS block; SKIP with no index.html
   ---
-  duration_ms: 117.261455
+  duration_ms: 95.482898
   type: 'test'
   ...
 # Subtest: T7 tool-cfg — a RENAMED data page counts via KEYRING_ID (link file → enrolled keyring id)
 ok 174 - T7 tool-cfg — a RENAMED data page counts via KEYRING_ID (link file → enrolled keyring id)
   ---
-  duration_ms: 113.237207
+  duration_ms: 89.193322
   type: 'test'
   ...
 # Subtest: T8 registry-parity — a renamed tenant passes on its FORMER registry row (said out loud); a wrong former repo FAILs
 ok 175 - T8 registry-parity — a renamed tenant passes on its FORMER registry row (said out loud); a wrong former repo FAILs
   ---
-  duration_ms: 108.876046
+  duration_ms: 86.6034
   type: 'test'
   ...
 # Subtest: T10 redirects PASS — a conforming stub is a named exception (no card, no registry entry)
 ok 176 - T10 redirects PASS — a conforming stub is a named exception (no card, no registry entry)
   ---
-  duration_ms: 49.984036
+  duration_ms: 42.386063
   type: 'test'
   ...
 # Subtest: T10 redirects FAIL — stub also a page, index map disagrees, no hash-preserving replace, oversize
 ok 177 - T10 redirects FAIL — stub also a page, index map disagrees, no hash-preserving replace, oversize
   ---
-  duration_ms: 272.621791
+  duration_ms: 242.128898
   type: 'test'
   ...
 # Subtest: T7 tool-cfg FAIL — a keyring id with no personal page (a rename without KEYRING_ID)
 ok 178 - T7 tool-cfg FAIL — a keyring id with no personal page (a rename without KEYRING_ID)
   ---
-  duration_ms: 61.534843
+  duration_ms: 43.511533
   type: 'test'
   ...
 # Subtest: T10 root — in a git checkout every root .html is registered AND every page / redirect target is tracked
 ok 179 - T10 root — in a git checkout every root .html is registered AND every page / redirect target is tracked
   ---
-  duration_ms: 313.586123
+  duration_ms: 290.906742
   type: 'test'
   ...
 # Subtest: defaults (arc/unpin-the-mac): CODE_ROOT + COUNCIL_DIR are sibling clones of the press clone, never homedir()/Documents
 ok 180 - defaults (arc/unpin-the-mac): CODE_ROOT + COUNCIL_DIR are sibling clones of the press clone, never homedir()/Documents
   ---
-  duration_ms: 152.962362
+  duration_ms: 144.634471
   type: 'test'
   ...
 # Subtest: T1 parent PASS — family page parented under a family page
 ok 181 - T1 parent PASS — family page parented under a family page
   ---
-  duration_ms: 52.520883
+  duration_ms: 48.009763
   type: 'test'
   ...
 # Subtest: T1 parent FAIL — parent not in pages.json
 ok 182 - T1 parent FAIL — parent not in pages.json
   ---
-  duration_ms: 60.903993
+  duration_ms: 49.180018
   type: 'test'
   ...
 # Subtest: T1 parent FAIL — parent in a different space tier
 ok 183 - T1 parent FAIL — parent in a different space tier
   ---
-  duration_ms: 51.465032
+  duration_ms: 53.654427
   type: 'test'
   ...
 # Subtest: T1 parent FAIL — nested parent (the parent is itself parented)
 ok 184 - T1 parent FAIL — nested parent (the parent is itself parented)
   ---
-  duration_ms: 56.034603
+  duration_ms: 48.203266
   type: 'test'
   ...
 # Subtest: T11 own-origin PASS — stub to the exact origin, index OWN_ORIGIN agrees, still a personal page
 ok 185 - T11 own-origin PASS — stub to the exact origin, index OWN_ORIGIN agrees, still a personal page
   ---
-  duration_ms: 54.233532
+  duration_ms: 60.697603
   type: 'test'
   ...
 # Subtest: T11 own-origin FAIL — wrong target, gate/data code in the stub, index map missing, not a personal page, stray map entry
 ok 186 - T11 own-origin FAIL — wrong target, gate/data code in the stub, index map missing, not a personal page, stray map entry
   ---
-  duration_ms: 349.180983
+  duration_ms: 346.430422
   type: 'test'
   ...
 # Subtest: T11 own-origin FAIL — the retired moveComplete field
 ok 187 - T11 own-origin FAIL — the retired moveComplete field
   ---
-  duration_ms: 49.214732
+  duration_ms: 57.53386
   type: 'test'
   ...
 # Subtest: T11 own-origin — the REAL registries: cardsharp has an origin, no moveComplete, and the wing has no move marker
 ok 188 - T11 own-origin — the REAL registries: cardsharp has an origin, no moveComplete, and the wing has no move marker
   ---
-  duration_ms: 1.821478
+  duration_ms: 1.533794
   type: 'test'
   ...
 # Subtest: vaultIdFor is 64-hex and deterministic
 ok 189 - vaultIdFor is 64-hex and deterministic
   ---
-  duration_ms: 8.343324
+  duration_ms: 6.905101
   type: 'test'
   ...
 # Subtest: different raw credential ids give different vault ids
 ok 190 - different raw credential ids give different vault ids
   ---
-  duration_ms: 3.137045
+  duration_ms: 2.987423
   type: 'test'
   ...
 # Subtest: round-trip: seal then open with the same key returns the keyring
 ok 191 - round-trip: seal then open with the same key returns the keyring
   ---
-  duration_ms: 4.542927
+  duration_ms: 3.756503
   type: 'test'
   ...
 # Subtest: the SAME PRF output + salt derives the identical key (the property the design rests on)
 ok 192 - the SAME PRF output + salt derives the identical key (the property the design rests on)
   ---
-  duration_ms: 1.801312
+  duration_ms: 1.753809
   type: 'test'
   ...
 # Subtest: two different PRF outputs derive different keys (wrong PRF => null)
 ok 193 - two different PRF outputs derive different keys (wrong PRF => null)
   ---
-  duration_ms: 1.919066
+  duration_ms: 1.815278
   type: 'test'
   ...
 # Subtest: a different salt derives a different key (wrong salt => null)
 ok 194 - a different salt derives a different key (wrong salt => null)
   ---
-  duration_ms: 1.607051
+  duration_ms: 1.487531
   type: 'test'
   ...
 # Subtest: a flipped ciphertext byte fails closed (GCM auth) => null
 ok 195 - a flipped ciphertext byte fails closed (GCM auth) => null
   ---
-  duration_ms: 1.391315
+  duration_ms: 1.336341
   type: 'test'
   ...
 # Subtest: a truncated record (missing iv) => null
 ok 196 - a truncated record (missing iv) => null
   ---
-  duration_ms: 1.141795
+  duration_ms: 1.306449
   type: 'test'
   ...
 # Subtest: a malformed record (garbage ciphertext) => null
 ok 197 - a malformed record (garbage ciphertext) => null
   ---
-  duration_ms: 1.121409
+  duration_ms: 1.080602
   type: 'test'
   ...
 # Subtest: openKeyring(null) and openKeyring({}) => null (never throws)
 ok 198 - openKeyring(null) and openKeyring({}) => null (never throws)
   ---
-  duration_ms: 2.696741
+  duration_ms: 3.21207
   type: 'test'
   ...
 # Subtest: session: save then load returns keyring + vaultId within TTL
 ok 199 - session: save then load returns keyring + vaultId within TTL
   ---
-  duration_ms: 0.614873
+  duration_ms: 0.405585
   type: 'test'
   ...
 # Subtest: arc/wings-polish slice 1: the private-wing TTL is 7 days, fixed from unlock
 ok 200 - arc/wings-polish slice 1: the private-wing TTL is 7 days, fixed from unlock
   ---
-  duration_ms: 0.201712
+  duration_ms: 0.113482
   type: 'test'
   ...
 # Subtest: arc/wings-polish slice 1: loadSession does NOT slide the expiry on use (fixed from unlock)
 ok 201 - arc/wings-polish slice 1: loadSession does NOT slide the expiry on use (fixed from unlock)
   ---
-  duration_ms: 0.158767
+  duration_ms: 0.121115
   type: 'test'
   ...
 # Subtest: session: an expired session loads as null and is removed
 ok 202 - session: an expired session loads as null and is removed
   ---
-  duration_ms: 0.146186
+  duration_ms: 0.100773
   type: 'test'
   ...
 # Subtest: lock() clears the session
 ok 203 - lock() clears the session
   ---
-  duration_ms: 0.234705
+  duration_ms: 0.230351
   type: 'test'
   ...
 # Subtest: everEnrolled flag is set after a save and survives lock()
 ok 204 - everEnrolled flag is set after a save and survives lock()
   ---
-  duration_ms: 0.192445
+  duration_ms: 0.121576
   type: 'test'
   ...
 # Subtest: GUARD ON THE GUARD: the sealed record leaks ZERO keyring values; the plaintext has all
 ok 205 - GUARD ON THE GUARD: the sealed record leaks ZERO keyring values; the plaintext has all
   ---
-  duration_ms: 6.890444
+  duration_ms: 5.7303
   type: 'test'
   ...
 # [private-wing] prf shape [object Object] []
@@ -1370,247 +1370,247 @@ ok 205 - GUARD ON THE GUARD: the sealed record leaks ZERO keyring values; the pl
 # Subtest: a base64url STRING PRF output derives the SAME key as the equivalent Uint8Array
 ok 206 - a base64url STRING PRF output derives the SAME key as the equivalent Uint8Array
   ---
-  duration_ms: 3.539349
+  duration_ms: 3.354182
   type: 'test'
   ...
 # Subtest: prfResult normalises a base64url STRING to the SAME bytes as an ArrayBuffer
 ok 207 - prfResult normalises a base64url STRING to the SAME bytes as an ArrayBuffer
   ---
-  duration_ms: 0.619573
+  duration_ms: 0.384271
   type: 'test'
   ...
 # Subtest: prfResult: a zero-length or missing PRF result is treated as ABSENT (null), not success
 ok 208 - prfResult: a zero-length or missing PRF result is treated as ABSENT (null), not success
   ---
-  duration_ms: 0.146098
+  duration_ms: 0.144765
   type: 'test'
   ...
 # Subtest: prfResult: a wrong-length PRF output is REJECTED with the human message
 ok 209 - prfResult: a wrong-length PRF output is REJECTED with the human message
   ---
-  duration_ms: 0.737177
+  duration_ms: 0.485088
   type: 'test'
   ...
 # Subtest: asBytes: base64url string decodes to the exact bytes; arbitrary objects still throw
 ok 210 - asBytes: base64url string decodes to the exact bytes; arbitrary objects still throw
   ---
-  duration_ms: 0.292
+  duration_ms: 0.202204
   type: 'test'
   ...
 # Subtest: REGRESSION: prfResult returns null (never throws) for every unreadable shape
 ok 211 - REGRESSION: prfResult returns null (never throws) for every unreadable shape
   ---
-  duration_ms: 1.019105
+  duration_ms: 0.966687
   type: 'test'
   ...
 # Subtest: asBytes recovers a shim that wraps bytes in an object (.buffer view-like AND numeric-keyed)
 ok 212 - asBytes recovers a shim that wraps bytes in an object (.buffer view-like AND numeric-keyed)
   ---
-  duration_ms: 0.23279
+  duration_ms: 0.243608
   type: 'test'
   ...
 # Subtest: a REAL PRF container of the wrong length is still REJECTED (kept green)
 ok 213 - a REAL PRF container of the wrong length is still REJECTED (kept green)
   ---
-  duration_ms: 0.154111
+  duration_ms: 0.153415
   type: 'test'
   ...
 # Subtest: dealsVerdict: a 200 with >=1 row is VERIFIED
 ok 214 - dealsVerdict: a 200 with >=1 row is VERIFIED
   ---
-  duration_ms: 0.153759
+  duration_ms: 0.090792
   type: 'test'
   ...
 # Subtest: dealsVerdict: a 200 with ZERO rows is a WRONG key (the silent-failure trap), NOT success
 ok 215 - dealsVerdict: a 200 with ZERO rows is a WRONG key (the silent-failure trap), NOT success
   ---
-  duration_ms: 0.083063
+  duration_ms: 0.044476
   type: 'test'
   ...
 # Subtest: dealsVerdict: a non-200 / non-array body is UNREACHABLE or wrong, never verified
 ok 216 - dealsVerdict: a non-200 / non-array body is UNREACHABLE or wrong, never verified
   ---
-  duration_ms: 0.077043
+  duration_ms: 0.047182
   type: 'test'
   ...
 # Subtest: verifyCardScout: a correct key (200 + a row) => verified; the probe sends x-plan-id and hits press_deals
 ok 217 - verifyCardScout: a correct key (200 + a row) => verified; the probe sends x-plan-id and hits press_deals
   ---
-  duration_ms: 0.225178
+  duration_ms: 0.163128
   type: 'test'
   ...
 # Subtest: verifyCardScout: 200 with ZERO rows => WRONG (must NOT be read as success)
 ok 218 - verifyCardScout: 200 with ZERO rows => WRONG (must NOT be read as success)
   ---
-  duration_ms: 0.111816
+  duration_ms: 0.072265
   type: 'test'
   ...
 # Subtest: verifyCardScout: a non-200 response => unreachable (surfaced as a plain retry, never a status code)
 ok 219 - verifyCardScout: a non-200 response => unreachable (surfaced as a plain retry, never a status code)
   ---
-  duration_ms: 0.129612
+  duration_ms: 0.059727
   type: 'test'
   ...
 # Subtest: verifyCardScout: a thrown fetch or an empty sync id => unreachable, never a crash
 ok 220 - verifyCardScout: a thrown fetch or an empty sync id => unreachable, never a crash
   ---
-  duration_ms: 2.143571
+  duration_ms: 4.759039
   type: 'test'
   ...
 # Subtest: REGRESSION: enrol falls through to prfViaGet when CREATE yields an unusable value, then succeeds from the assertion
 ok 221 - REGRESSION: enrol falls through to prfViaGet when CREATE yields an unusable value, then succeeds from the assertion
   ---
-  duration_ms: 10.419953
+  duration_ms: 7.915527
   type: 'test'
   ...
 # Subtest: S1: saveSession persists cardsharp as a redacted stub; this tab keeps the full creds in memory only
 ok 222 - S1: saveSession persists cardsharp as a redacted stub; this tab keeps the full creds in memory only
   ---
-  duration_ms: 0.33627
+  duration_ms: 0.302981
   type: 'test'
   ...
 # Subtest: S1: a pre-redaction (plaintext) session is scrubbed in place on the next read
 ok 223 - S1: a pre-redaction (plaintext) session is scrubbed in place on the next read
   ---
-  duration_ms: 0.286513
+  duration_ms: 0.147923
   type: 'test'
   ...
 # Subtest: S1: lock() (or a vanished session) drops the in-memory creds
 ok 224 - S1: lock() (or a vanished session) drops the in-memory creds
   ---
-  duration_ms: 0.13679
+  duration_ms: 0.106782
   type: 'test'
   ...
 # Subtest: S1: restoreRedacted puts the real entry back from the decrypted row; a filled stub just loses its flag
 ok 225 - S1: restoreRedacted puts the real entry back from the decrypted row; a filled stub just loses its flag
   ---
-  duration_ms: 0.196614
+  duration_ms: 0.149606
   type: 'test'
   ...
 # Subtest: S1: sealing never writes a redacted stub over the vault row (updateKeyring restores before sealing)
 ok 226 - S1: sealing never writes a redacted stub over the vault row (updateKeyring restores before sealing)
   ---
-  duration_ms: 3.913002
+  duration_ms: 2.858727
   type: 'test'
   ...
 # Subtest: absent, malformed or unknown ticket → 401; a malformed one never reaches the database; the mailbox is never called
 ok 227 - absent, malformed or unknown ticket → 401; a malformed one never reaches the database; the mailbox is never called
   ---
-  duration_ms: 1.884658
+  duration_ms: 1.63657
   type: 'test'
   ...
 # Subtest: a ticket is spent: reuse refused after its uses; expiry refused; the wrong scope refused
 ok 228 - a ticket is spent: reuse refused after its uses; expiry refused; the wrong scope refused
   ---
-  duration_ms: 0.564231
+  duration_ms: 0.467311
   type: 'test'
   ...
 # Subtest: an unknown action is refused without spending a use
 ok 229 - an unknown action is refused without spending a use
   ---
-  duration_ms: 0.19829
+  duration_ms: 0.149513
   type: 'test'
   ...
 # Subtest: JSON paths unchanged: search/thread return the script JSON; the SQL secret path still works alongside
 ok 230 - JSON paths unchanged: search/thread return the script JSON; the SQL secret path still works alongside
   ---
-  duration_ms: 0.67822
+  duration_ms: 0.523918
   type: 'test'
   ...
 # Subtest: read.attachment over a ticket = the raw bytes, byte-identical to the fixture (sha256), with safe headers
 ok 231 - read.attachment over a ticket = the raw bytes, byte-identical to the fixture (sha256), with safe headers
   ---
-  duration_ms: 6.964586
+  duration_ms: 6.401977
   type: 'test'
   ...
 # Subtest: attachment errors stay JSON (never a half file): script refusal, size mismatch, bad encoding
 ok 232 - attachment errors stay JSON (never a half file): script refusal, size mismatch, bad encoding
   ---
-  duration_ms: 0.529986
+  duration_ms: 0.473236
   type: 'test'
   ...
 # Subtest: header helpers: no CRLF / quote injection; odd content types fall back to octet-stream
 ok 233 - header helpers: no CRLF / quote injection; odd content types fall back to octet-stream
   ---
-  duration_ms: 0.315344
+  duration_ms: 0.232468
   type: 'test'
   ...
 # Subtest: index.ts wires the ticket header and returns the file body; migration: hash-only, scoped, service_role only
 ok 234 - index.ts wires the ticket header and returns the file body; migration: hash-only, scoped, service_role only
   ---
-  duration_ms: 1.078439
+  duration_ms: 1.204942
   type: 'test'
   ...
 # Subtest: scopes never cross: a read ticket drafts nothing, a draft ticket never sends, a send ticket never drafts
 ok 235 - scopes never cross: a read ticket drafts nothing, a draft ticket never sends, a send ticket never drafts
   ---
-  duration_ms: 2.615389
+  duration_ms: 2.798447
   type: 'test'
   ...
 # Subtest: absent / malformed ticket → 401 before any fetch; unknown action → 400 without spending a use
 ok 236 - absent / malformed ticket → 401 before any fetch; unknown action → 400 without spending a use
   ---
-  duration_ms: 0.360165
+  duration_ms: 0.49417
   type: 'test'
   ...
 # Subtest: only whitelisted params travel, with the SEND key; draft.send forwards only the id
 ok 237 - only whitelisted params travel, with the SEND key; draft.send forwards only the id
   ---
-  duration_ms: 0.321395
+  duration_ms: 0.344193
   type: 'test'
   ...
 # Subtest: replies pass through (ok → 200, refusal → 502); errors leak no URL or key; missing config → 500
 ok 238 - replies pass through (ok → 200, refusal → 502); errors leak no URL or key; missing config → 500
   ---
-  duration_ms: 0.416976
+  duration_ms: 0.480234
   type: 'test'
   ...
 # Subtest: the draft function uses the send key, never the read key; the read function never names the send key
 ok 239 - the draft function uses the send key, never the read key; the read function never names the send key
   ---
-  duration_ms: 0.887332
+  duration_ms: 0.919378
   type: 'test'
   ...
 # Subtest: no or wrong header secret → 401, the mailer is never called
 ok 240 - no or wrong header secret → 401, the mailer is never called
   ---
-  duration_ms: 2.924961
+  duration_ms: 2.992382
   type: 'test'
   ...
 # Subtest: unknown action (incl. a send body) → 400, nothing forwarded
 ok 241 - unknown action (incl. a send body) → 400, nothing forwarded
   ---
-  duration_ms: 0.458473
+  duration_ms: 0.497593
   type: 'test'
   ...
 # Subtest: each action forwards ONLY its params, with the read key, following the redirect
 ok 242 - each action forwards ONLY its params, with the read key, following the redirect
   ---
-  duration_ms: 1.329373
+  duration_ms: 1.52368
   type: 'test'
   ...
 # Subtest: the script reply is returned as-is: ok → 200, not ok → 502
 ok 243 - the script reply is returned as-is: ok → 200, not ok → 502
   ---
-  duration_ms: 0.503703
+  duration_ms: 0.659658
   type: 'test'
   ...
 # Subtest: unreachable / non-JSON mailer / missing config → plain errors, no URL or key leaks
 ok 244 - unreachable / non-JSON mailer / missing config → plain errors, no URL or key leaks
   ---
-  duration_ms: 0.485368
+  duration_ms: 0.56061
   type: 'test'
   ...
 # Subtest: the send function and its secrets are untouched; the reader never names the send key
 ok 245 - the send function and its secrets are untouched; the reader never names the send key
   ---
-  duration_ms: 0.577596
+  duration_ms: 0.586113
   type: 'test'
   ...
 # Subtest: migration: grants in the same file, service_role only, result deletes the response row
 ok 246 - migration: grants in the same file, service_role only, result deletes the response row
   ---
-  duration_ms: 0.57985
+  duration_ms: 0.769932
   type: 'test'
   ...
 1..246
@@ -1621,7 +1621,7 @@ ok 246 - migration: grants in the same file, service_role only, result deletes t
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6051.495625
+# duration_ms 5385.947888
 == run_build
 inline-vault: index.html is in sync with src/vault.js
 inline-vault: src/gate.js is in sync with src/vault.js
@@ -1671,11 +1671,11 @@ Running 72 tests using 1 worker
 [38/72] [iphone-webkit] › test/rally.spec.mjs:101:1 › rally gate: one field + Start; wrong code refused; the code is remembered and Lock clears it
 [39/72] [iphone-webkit] › test/rally.spec.mjs:128:1 › rally team home: score, zones in cfg order with notes/parking/counts, by day, search, drafts + held-back hidden
 [40/72] [iphone-webkit] › test/rally.spec.mjs:163:1 › rally team: add photo (resized to 2560 + 480 thumb), text saves after idle, remove item, score follows
-[41/72] [iphone-webkit] › test/rally.spec.mjs:205:1 › rally team: video shows upload progress; over 50 MB is refused up front with the plain message
-[42/72] [iphone-webkit] › test/rally.spec.mjs:228:1 › rally team: an upload the server refuses (wrong type, too large, storage full) stops retrying and says what to do
-[43/72] [iphone-webkit] › test/rally.spec.mjs:248:1 › rally team: a pick through the file chooser across a poll still lands (the iOS detach itself is not reproducible here); a slow poll never brings back an older row
-[44/72] [iphone-webkit] › test/rally.spec.mjs:272:1 › rally team: offline → outbox → reload mid-queue → reconnect → uploaded, nothing lost
-[45/72] [iphone-webkit] › test/rally.spec.mjs:298:1 › rally judges: overview both teams + feed; override reaches the team total; release; joker; reveal
+[41/72] [iphone-webkit] › test/rally.spec.mjs:207:1 › rally team: video shows upload progress; over 50 MB is refused up front with the plain message
+[42/72] [iphone-webkit] › test/rally.spec.mjs:230:1 › rally team: an upload the server refuses (wrong type, too large, storage full) stops retrying and says what to do
+[43/72] [iphone-webkit] › test/rally.spec.mjs:250:1 › rally team: a pick through the file chooser across a poll still lands (the iOS detach itself is not reproducible here); a slow poll never brings back an older row
+[44/72] [iphone-webkit] › test/rally.spec.mjs:274:1 › rally team: offline → outbox → reload mid-queue → reconnect → uploaded, nothing lost
+[45/72] [iphone-webkit] › test/rally.spec.mjs:300:1 › rally judges: overview both teams + feed; override reaches the team total; release; joker; reveal
 [46/72] [iphone-webkit] › test/steward.spec.mjs:77:3 › mobile 390 › past the gate, Mark sees the headline and the Needs-you lines + a 12-week strip
 [47/72] [iphone-webkit] › test/steward.spec.mjs:100:3 › mobile 390 › no wing session: the passkey gate shows and NO request reaches the reports
 [48/72] [iphone-webkit] › test/steward.spec.mjs:111:3 › mobile 390 › an ungated request (no x-plan-id) gets 401 and no rows
@@ -1703,7 +1703,7 @@ Running 72 tests using 1 worker
 [70/72] [iphone-webkit] › test/wing-drag-iphone.spec.mjs:43:3 › iPhone 15 (webkit) private: touch long-press drag reorders and persists
 [71/72] [iphone-webkit] › test/wing-drag-iphone.spec.mjs:43:3 › iPhone 15 (webkit) family: touch long-press drag reorders and persists
 [72/72] [iphone-webkit] › test/wing-drag-iphone.spec.mjs:62:1 › iPhone 15 (webkit) private: a touch that moves before the hold scrolls — no reorder
-  72 passed (1.4m)
+  72 passed (1.3m)
 == npx playwright test --project=desktop
 
 Running 165 tests using 1 worker
@@ -1822,11 +1822,11 @@ Running 165 tests using 1 worker
 [112/165] [desktop] › test/rally.spec.mjs:101:1 › rally gate: one field + Start; wrong code refused; the code is remembered and Lock clears it
 [113/165] [desktop] › test/rally.spec.mjs:128:1 › rally team home: score, zones in cfg order with notes/parking/counts, by day, search, drafts + held-back hidden
 [114/165] [desktop] › test/rally.spec.mjs:163:1 › rally team: add photo (resized to 2560 + 480 thumb), text saves after idle, remove item, score follows
-[115/165] [desktop] › test/rally.spec.mjs:205:1 › rally team: video shows upload progress; over 50 MB is refused up front with the plain message
-[116/165] [desktop] › test/rally.spec.mjs:228:1 › rally team: an upload the server refuses (wrong type, too large, storage full) stops retrying and says what to do
-[117/165] [desktop] › test/rally.spec.mjs:248:1 › rally team: a pick through the file chooser across a poll still lands (the iOS detach itself is not reproducible here); a slow poll never brings back an older row
-[118/165] [desktop] › test/rally.spec.mjs:272:1 › rally team: offline → outbox → reload mid-queue → reconnect → uploaded, nothing lost
-[119/165] [desktop] › test/rally.spec.mjs:298:1 › rally judges: overview both teams + feed; override reaches the team total; release; joker; reveal
+[115/165] [desktop] › test/rally.spec.mjs:207:1 › rally team: video shows upload progress; over 50 MB is refused up front with the plain message
+[116/165] [desktop] › test/rally.spec.mjs:230:1 › rally team: an upload the server refuses (wrong type, too large, storage full) stops retrying and says what to do
+[117/165] [desktop] › test/rally.spec.mjs:250:1 › rally team: a pick through the file chooser across a poll still lands (the iOS detach itself is not reproducible here); a slow poll never brings back an older row
+[118/165] [desktop] › test/rally.spec.mjs:274:1 › rally team: offline → outbox → reload mid-queue → reconnect → uploaded, nothing lost
+[119/165] [desktop] › test/rally.spec.mjs:300:1 › rally judges: overview both teams + feed; override reaches the team total; release; joker; reveal
 [120/165] [desktop] › test/recovery-kit.spec.mjs:65:1 › unlocked wing renders the recovery kit — every keyring entry + restore steps, no sentinel
 [121/165] [desktop] › test/recovery-kit.spec.mjs:107:1 › locked wing shows NO recovery kit
 [122/165] [desktop] › test/remit-card.spec.mjs:27:1 › pages.json titles remit.html "Remit"
@@ -1873,7 +1873,7 @@ Running 165 tests using 1 worker
 [163/165] [desktop] › test/wings-fail-closed.spec.mjs:76:1 › good load, then spaces.json fails → the cached split still hides every wing page
 [164/165] [desktop] › test/wings-fail-closed.spec.mjs:92:1 › a poisoned v3 cache (empty wings) is never used; it is dropped
 [165/165] [desktop] › test/wings-fail-closed.spec.mjs:106:1 › archive view with spaces.json down → error, no wing page listed
-  165 passed (2.1m)
+  165 passed (2.0m)
 == run_ui_audit --views rally
 ui-audit press · webkit
 matrix: 5 states × 320/375/390/393/430 × dark+light = 50 surfaces · views: rally (Standard lane — changed views only)

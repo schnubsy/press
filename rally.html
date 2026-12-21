@@ -55,10 +55,10 @@ h3{margin:0}
 .pill b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .pill.warn{color:var(--red)} .pill.ok{color:var(--green)}
 .warnline{margin:8px 0 0;font-size:13px;color:var(--red)}
-.done{display:flex;align-items:baseline;gap:6px;margin-top:6px;font-variant-numeric:lining-nums tabular-nums}
-.done b{font-family:var(--display);font-size:30px;font-weight:500;line-height:1;color:var(--ink)}
-.done span{font-size:15px;color:var(--muted);font-weight:500}
-.done.all b{color:var(--green)}
+.donec{display:flex;align-items:baseline;gap:6px;margin-top:6px;font-variant-numeric:lining-nums tabular-nums}
+.donec b{font-family:var(--display);font-size:30px;font-weight:500;line-height:1;color:var(--ink)}
+.donec span{font-size:15px;color:var(--muted);font-weight:500}
+.donec.all b{color:var(--green)}
 .znav{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .znav::-webkit-scrollbar{display:none}
 .znav button{flex:0 0 auto;min-height:44px;border-radius:2px;border:1.5px solid var(--outline);background:transparent;padding:0 12px;font-size:14px;font-weight:500;color:var(--ink);white-space:nowrap}
@@ -718,8 +718,8 @@ function topHtml(){
   const sc=myScore(), dn=doneNow(sc);
   return '<header class="top" id="top"><div class="toprow"><div class="team">'+esc(S.meta.name||'Team')+'</div><button class="linkbtn" data-act="lock">Lock</button></div>'+
     '<div class="scoreline"><span class="score" id="score">'+sc.total+'<small>points</small></span><span class="pill" id="sync"></span></div>'+
-    '<div class="done'+(dn.of&&dn.done===dn.of?' all':'')+'" id="donec">'+doneHtml(sc)+'</div>'+znavHtml()+
-    (S.lockAsk?'<div class="banner">'+mine().length+' upload'+(mine().length===1?'':'s')+' still waiting. They finish when you open this code again. <button class="btn" data-act="lockyes">Lock anyway</button> <button class="btn" data-act="lockno">Stay</button></div>':'')+
+    '<div class="donec'+(dn.of&&dn.done===dn.of?' all':'')+'" id="donec">'+doneHtml(sc)+'</div>'+znavHtml()+
+    
     (OB.warn?'<p class="warnline">This phone can\'t keep uploads if the page closes — keep it open until they finish.</p>':'')+'</header>';
 }
 function paintTop(){
@@ -969,7 +969,7 @@ document.addEventListener('click',e=>{
   if(d.vw){ if(d.vw==='close') VW=null; else if(d.vw==='next') VW.i=(VW.i+1)%VW.items.length; else if(d.vw==='prev') VW.i=(VW.i-1+VW.items.length)%VW.items.length;
     else if(d.vw==='zoom'){ if(e.target.tagName==='IMG') b.classList.toggle('zoom'); return; }
     paintViewer(); return; }
-  if(d.act==='lock'){ if(S.mode==='team'&&mine().length){ S.lockAsk=true; render(); } else lock(); }
+  if(d.act==='lock'){ lock(); }
   else if(d.act==='lockyes') lock();
   else if(d.act==='lockno'){ S.lockAsk=false; render(); }
   else if(d.act==='home'){ if(history.state&&history.state.rz) history.back(); else { S.view='home'; try{ history.replaceState(null,'',location.pathname+location.search); }catch(x){} render(); window.scrollTo(0,0); } }
