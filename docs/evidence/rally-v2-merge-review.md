@@ -9,7 +9,7 @@ Lane: Standard
 
 Gates on the final code head 8cb1404: gauntlet GREEN (unit · inline check · iphone-webkit · desktop 158 passed, 0 flaky ·
 ui-audit rally + rally-plan 11 states × 5 widths × 2 schemes, 0 defects) — docs/evidence/rally-v2-close-gauntlet.txt.
-Run 1 (RED, on 963e1d9) kept as rally-v2-close-gauntlet-run1.txt. Sentry: secrets scan of the diff 0 hits; real-code /
+Run 1 (RED, on 963e1d9): desktop 1 flaky (card stuck on "Saving…") + ui-audit 22 wrap (zone card, feed row). Sentry: secrets scan of the diff 0 hits; real-code /
 real-sync-id scan 0 hits.
 Exemption inventory: ui-audit designed wraps 4 of 4 named (.row .line, .todo .ttext, .zcard .zname/.znote, .feed .fx).
 The picker-hold guard (round-1 🔴 fix) is verified by reading only — Playwright cannot reproduce the iOS detach.
