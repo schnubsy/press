@@ -4,7 +4,7 @@
 <meta name="page-title" content="Christmas Rally">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwRDEyMzAiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4IDgpIHNjYWxlKDIpIiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEQzQTIiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDE1czEtMSA0LTEgNSAyIDggMiA0LTEgNC0xVjNzLTEgMS00IDEtNS0yLTgtMi00IDEtNCAxeiIvPjxsaW5lIHgxPSI0IiB5MT0iMjIiIHgyPSI0IiB5Mj0iMTUiLz48L2c+PC9zdmc+">
 <meta name="theme-color" content="#0D1230">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Work+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Work+Sans:wght@400;500;600&family=Mountains+of+Christmas:wght@700&display=swap" media="print" onload="this.media='all'">
 <meta name="robots" content="noindex">
 <style>
 /* The Midnight Programme — velvet navy, ivory, champagne. Bodoni Moda only at >=18px; everything smaller is Work Sans.
@@ -155,8 +155,91 @@ h3{margin:0}
 .viewer video{max-width:100%;max-height:100%}
 .empty{color:var(--muted);font-style:italic;margin:24px 0}
 .vhint{margin:6px 0 0;font-size:14px;color:var(--muted)}
+/* ---- art: the Twelve Days landing + title band (arc/rally-landing — look only; data, ids and flows untouched).
+   Animations are transform/opacity only; paused under prefers-reduced-motion and while the tab is hidden (.art-off). ---- */
+:root{--fest:"Mountains of Christmas",Georgia,"Times New Roman",serif;--xred:#FF5A5F;--xgreen:#3DDC84;--xgold:#FFD166;--xice:#8FD3FF}
+.rgate{position:relative;justify-content:flex-start;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 0 24px;text-align:center}
+.rgate>*:not(.rbg){position:relative;z-index:1}
+.rbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(120% 60% at 50% 0%,#33206B 0%,#141A4C 46%,#070B22 100%)}
+.rbg .scene{position:absolute;inset:0;width:100%;height:100%;transition:opacity .9s}
+.rbg.has-art .scene{opacity:.45}
+.rbg .scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,34,.25),rgba(7,11,34,.05) 35%,rgba(7,11,34,.7) 85%)}
+.artimg{position:absolute;inset:0}
+.artimg img{display:block;width:100%;height:100%;object-fit:cover;opacity:.75}
+.artimg img.fade{opacity:0;animation:artin .9s ease-out forwards}
+@keyframes artin{to{opacity:.75}}
+.spk{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.spk i{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,rgba(0,0,0,0) 68%);opacity:.3;
+  animation:bok 7s ease-in-out infinite alternate}
+.spk b{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);background:#FFF6D8;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw 3.2s ease-in-out infinite}
+@keyframes bok{from{opacity:.12;transform:scale(.85)}to{opacity:.55;transform:scale(1.12)}}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.45) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+.crest{width:min(100%,430px);aspect-ratio:1/.9;margin:0 auto}
+.ring{position:absolute;inset:0}
+.gift{--g:clamp(36px,11vw,50px);position:absolute;width:var(--g);height:var(--g);margin:calc(var(--g) / -2) 0 0 calc(var(--g) / -2);
+  border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),rgba(20,26,76,.82) 70%);
+  border:1.5px solid rgba(255,209,102,.7);box-shadow:0 0 14px rgba(255,209,102,.35);animation:bob 4.2s ease-in-out infinite alternate}
+.gift svg{position:absolute;inset:12%;width:76%;height:76%}
+.gift em{position:absolute;right:-5px;bottom:-4px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:var(--xgold);color:#1A1440;
+  font:700 11px/18px var(--body);font-style:normal;text-align:center}
+@keyframes bob{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+.rtitle{position:absolute;left:50%;top:50%;width:64%;transform:translate(-50%,-50%);margin:0;text-align:center;font-weight:700;line-height:.98;letter-spacing:0}
+.rtitle span{display:block}
+.rtitle .yr{font:600 12px/1.3 var(--body);letter-spacing:2.6px;text-transform:uppercase;color:var(--xgold);margin-bottom:6px}
+.rtitle .xm{font-family:var(--fest);font-size:clamp(34px,10.6vw,56px);color:#FFF4D6;text-shadow:0 0 18px rgba(255,209,102,.55),0 2px 0 #7A1E2C}
+.rtitle .rl{font-family:var(--fest);font-size:clamp(42px,13.5vw,70px);color:var(--xgold);text-shadow:0 0 22px rgba(255,209,102,.7),0 3px 0 #7A1E2C}
+.rsub{font-size:15px;font-weight:600;letter-spacing:.4px;color:#FFE9B8}
+.rsub b{color:var(--xgreen);font-weight:600}
+.rpanel{width:min(100%,440px);margin:0 auto;padding:16px 18px 8px;border-radius:18px;text-align:left;display:flex;flex-direction:column;gap:14px;
+  background:rgba(20,26,76,.62);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);
+  border:1px solid rgba(255,209,102,.4);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.rpanel .lede{margin:0;color:#E6E3F5}
+.rpanel .btn.primary{background:linear-gradient(180deg,#FFE08A,#F2B93D);border-color:#F2B93D;color:#1A1440;border-radius:12px}
+.rmotifs{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:13px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#E6E3F5}
+.rmotifs span{display:inline-flex;align-items:center;gap:6px}
+.rmotifs svg{width:22px;height:22px}
+/* title band — team home + judge overview; zone pages and typing keep the slim bar */
+.tband{position:relative;overflow:hidden;margin:0 -16px;height:clamp(124px,34vw,156px);padding-top:env(safe-area-inset-top);
+  background:radial-gradient(120% 140% at 50% 0%,#33206B 0%,#141A4C 55%,#0D1230 100%);border-bottom:1px solid rgba(255,209,102,.35)}
+.tband .tscrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,34,.15),rgba(7,11,34,.65))}
+.tband .tin{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 12px;text-align:center}
+.tgifts{display:flex;justify-content:center;gap:clamp(2px,1.2vw,8px)}
+.tgifts svg{width:clamp(18px,5.6vw,26px);height:clamp(18px,5.6vw,26px)}
+.ttl{margin:0;line-height:1.05}
+.ttl small{display:block;font:600 11px/1.4 var(--body);letter-spacing:2.4px;text-transform:uppercase;color:var(--xgold)}
+.ttl span{font-family:var(--fest);font-weight:700;font-size:clamp(28px,8.6vw,40px);color:#FFF4D6;text-shadow:0 0 16px rgba(255,209,102,.6),0 2px 0 #7A1E2C}
+/* while typing the band is never hidden (a blur would shift every tap target 150 px mid-tap); it scrolls away and the sticky slim bar stays */
+.art-off .spk *,.art-off .gift,.art-off .artimg img{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  .spk i,.spk b,.gift,.artimg img.fade{animation:none}
+  .artimg img.fade{opacity:.75} .spk b{opacity:.75;transform:none} .spk i{opacity:.32}
+}
+@media (min-width:700px){.rgate{gap:18px}.rsub{font-size:17px}}
 </style></head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<!-- the Twelve Days + rally motifs (original drawings, arc/rally-landing) -->
+<symbol id="ra-g1" viewBox="0 0 40 40"><path d="M20 3c-.5 3 0 5 1 7" stroke="#8A5A2B" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M21 7c3-3 7-2 8 0-3 1.5-5 1.5-8 0z" fill="#3DDC84"/><path d="M20 10c-4 0-6 5-6 9-3 3-4 7-2 11 2 4 6 6 8 6s6-2 8-6c2-4 1-8-2-11 0-4-2-9-6-9z" fill="#B5E04F"/><ellipse cx="22" cy="26" rx="6" ry="4.6" fill="#A0612B"/><circle cx="26.5" cy="22.5" r="3.2" fill="#A0612B"/><circle cx="27.4" cy="22" r=".9" fill="#1A1440"/><path d="M29.4 22.4l2.6.8-2.6.8z" fill="#FFD166"/></symbol>
+<symbol id="ra-g2" viewBox="0 0 40 40"><path d="M20 10.5c-1.6-2.4-5-1.2-3.6 1.4L20 15l3.6-3.1c1.4-2.6-2-3.8-3.6-1.4z" fill="#FF5A5F"/><ellipse cx="13" cy="26" rx="8" ry="5.6" fill="#E3E8FF"/><circle cx="18" cy="19" r="4" fill="#E3E8FF"/><path d="M21.6 18.6l2.4.9-2.4.9z" fill="#FFD166"/><ellipse cx="27" cy="28" rx="8" ry="5.6" fill="#B9C6F5"/><circle cx="23" cy="21" r="4" fill="#B9C6F5"/><path d="M19.6 20.6l-2.4.9 2.4.9z" fill="#FFD166"/><path d="M8 25c3 2 6 2 9 0M23 27c3 2 6 2 9 0" stroke="#8A95C9" stroke-width="1.4" fill="none"/></symbol>
+<symbol id="ra-g3" viewBox="0 0 40 40"><path d="M7 20c-2-5 1-9 4-8 0 3 1 5 3 6z" fill="#3DDC84"/><ellipse cx="18" cy="25" rx="10" ry="8" fill="#E8453C"/><circle cx="27" cy="15" r="5" fill="#E8453C"/><path d="M24 10.5c0-3 2-3.5 2.5-1.5.5-2 2.5-2 2.5 0 1-1 2.5 0 1.5 2z" fill="#FFD166"/><circle cx="28.4" cy="14.4" r="1" fill="#1A1440"/><path d="M31.6 15l3 1.2-3 1z" fill="#FFD166"/><path d="M15 33v4M21 33v4" stroke="#FFD166" stroke-width="2" stroke-linecap="round"/><path d="M12 24c3 3 7 3 10 0" stroke="#7A1E2C" stroke-width="1.6" fill="none"/></symbol>
+<symbol id="ra-g4" viewBox="0 0 40 40"><ellipse cx="16" cy="25" rx="9" ry="6.5" fill="#3AA0E8"/><circle cx="22" cy="17" r="5" fill="#3AA0E8"/><circle cx="23.4" cy="16.2" r="1" fill="#fff"/><path d="M26.6 16.4l4 .2-3.4 2.6z" fill="#FFD166"/><path d="M7 23l-4-3 1 6z" fill="#1F6FB2"/><path d="M11 24c3 2.4 7 2.4 9 0" stroke="#1F6FB2" stroke-width="1.6" fill="none"/><path d="M33 6v9" stroke="#FFF4D6" stroke-width="1.8"/><path d="M33 6l4 1.6v2.6L33 8.6z" fill="#FFF4D6"/><circle cx="31.6" cy="15.4" r="2" fill="#FFF4D6"/></symbol>
+<symbol id="ra-g5" viewBox="0 0 40 40"><circle cx="15" cy="24" r="9" fill="none" stroke="#FFD166" stroke-width="3.6"/><circle cx="25" cy="24" r="9" fill="none" stroke="#F2B93D" stroke-width="3.6"/><path d="M20 6l3 4-3 4-3-4z" fill="#8FD3FF"/><path d="M17 10h6" stroke="#fff" stroke-width=".8"/></symbol>
+<symbol id="ra-g6" viewBox="0 0 40 40"><path d="M11 30c-6 0-7-8-1-10 4-1 7 0 9 2 1-5 0-9 3-12 2-2 6-1 6 2l3 1-3 1c-1 3-3 5-3 9 0 5-5 7-14 7z" fill="#F4F1E8"/><circle cx="25.5" cy="11.5" r=".9" fill="#1A1440"/><path d="M28 12l3.4.6-3.4.8z" fill="#FF8C42"/><path d="M11 25c3 1 6 1 8-1" stroke="#B8B2A0" stroke-width="1.4" fill="none"/><ellipse cx="31" cy="31" rx="4.4" ry="5.4" fill="#FFE9B8"/><path d="M8 35h28" stroke="#3DDC84" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ra-g7" viewBox="0 0 40 40"><path d="M3 33c4-3 8 3 12 0s8 3 12 0 8 3 10 1" stroke="#8FD3FF" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9 29c0-5 5-8 11-7 1-6-1-10-4-12-2-2 0-6 4-5 4 1 4 6 2 10-2 4-1 7 3 8 4 1 7 3 7 6z" fill="#FFFFFF"/><circle cx="18.6" cy="7.6" r=".9" fill="#1A1440"/><path d="M15.6 7.4l-3.2 1 3.2 1.2z" fill="#FF8C42"/><path d="M14 26c3 2 8 2 12 1" stroke="#C9D3F5" stroke-width="1.4" fill="none"/></symbol>
+<symbol id="ra-g8" viewBox="0 0 40 40"><path d="M10 6c0 10 20 10 20 0" stroke="#C9D3F5" stroke-width="2.2" fill="none"/><path d="M8 15h24l-3 20H11z" fill="#B9C6F5"/><path d="M8 15h24l-.6 4H8.6z" fill="#8A95C9"/><ellipse cx="20" cy="15" rx="12" ry="3" fill="#FFFFFF"/><path d="M10 25h20M10.6 30h18.8" stroke="#8A95C9" stroke-width="1.4"/><circle cx="34" cy="31" r="1.6" fill="#fff"/><circle cx="35.6" cy="35" r="1.1" fill="#fff"/></symbol>
+<symbol id="ra-g9" viewBox="0 0 40 40"><circle cx="20" cy="8" r="4" fill="#FFD9B8"/><path d="M17 5c1-3 6-3 7 0" fill="#7A3B1E"/><path d="M20 12v8M20 14l-9-6M20 14l9-6" stroke="#FFD9B8" stroke-width="2.2" stroke-linecap="round"/><path d="M20 18l-11 14c7 3 15 3 22 0z" fill="#FF5A9E"/><path d="M11 30c6 2 12 2 18 0" stroke="#FFD166" stroke-width="1.6" fill="none"/><path d="M17 33l-2 5M23 33l3 4" stroke="#FFD9B8" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ra-g10" viewBox="0 0 40 40"><path d="M21 4l2 2.4 2-2.4 2 2.4 2-2.4v5h-8z" fill="#FFD166"/><circle cx="25" cy="12" r="3.6" fill="#FFD9B8"/><path d="M24 15l-5 9" stroke="#2FA866" stroke-width="5" stroke-linecap="round"/><path d="M22 18l9-3M21 18l-9 1" stroke="#FFD9B8" stroke-width="2.2" stroke-linecap="round"/><path d="M19 24l-8 6M19 24l9 4 2 6" stroke="#2FA866" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M5 36h8M28 37h8" stroke="#8FD3FF" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="ra-g11" viewBox="0 0 40 40"><path d="M6 32L30 8" stroke="#E8C07A" stroke-width="5" stroke-linecap="round"/><circle cx="12" cy="26" r="1.2" fill="#7A3B1E"/><circle cx="16" cy="22" r="1.2" fill="#7A3B1E"/><circle cx="20" cy="18" r="1.2" fill="#7A3B1E"/><circle cx="24" cy="14" r="1.2" fill="#7A3B1E"/><path d="M31 18v9" stroke="#8FD3FF" stroke-width="1.8"/><circle cx="29.4" cy="27.4" r="2" fill="#8FD3FF"/><path d="M35 24v8" stroke="#3DDC84" stroke-width="1.8"/><circle cx="33.4" cy="32.4" r="2" fill="#3DDC84"/><path d="M31 18l4 6" stroke="#8FD3FF" stroke-width="1.8"/></symbol>
+<symbol id="ra-g12" viewBox="0 0 40 40"><path d="M8 18v12c0 3 5 5 12 5s12-2 12-5V18z" fill="#E8453C"/><path d="M8 20l4 12M14 22l4 12M20 22l4 13M26 22l4 11M32 20" stroke="#FFD166" stroke-width="1.6" fill="none"/><ellipse cx="20" cy="18" rx="12" ry="5" fill="#FFF4D6" stroke="#FFD166" stroke-width="1.6"/><path d="M10 4l9 12M30 4l-9 12" stroke="#E8C07A" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="4" r="2.2" fill="#FFF4D6"/><circle cx="30" cy="4" r="2.2" fill="#FFF4D6"/></symbol>
+<symbol id="ra-pin" viewBox="0 0 40 40"><path d="M20 37s-11-12-11-20a11 11 0 0 1 22 0c0 8-11 20-11 20z" fill="#FF5A5F"/><circle cx="20" cy="17" r="4.4" fill="#FFF4D6"/></symbol>
+<symbol id="ra-cam" viewBox="0 0 40 40"><rect x="10" y="3" width="20" height="34" rx="4" fill="#2A2F6B" stroke="#8FD3FF" stroke-width="2"/><rect x="13" y="8" width="14" height="22" rx="1.5" fill="#8FD3FF" opacity=".35"/><circle cx="20" cy="19" r="5" fill="none" stroke="#FFF4D6" stroke-width="2"/><circle cx="20" cy="19" r="1.8" fill="#FFF4D6"/><circle cx="20" cy="33.4" r="1.4" fill="#8FD3FF"/></symbol>
+<symbol id="ra-watch" viewBox="0 0 40 40"><circle cx="20" cy="23" r="13" fill="#FFF4D6" stroke="#FFD166" stroke-width="3"/><rect x="17" y="3" width="6" height="5" rx="1.4" fill="#FFD166"/><path d="M20 23V14M20 23l6 4" stroke="#E8453C" stroke-width="2.4" stroke-linecap="round"/><path d="M30 10l3-3" stroke="#FFD166" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="ra-car" viewBox="0 0 40 40"><path d="M4 26v-5c0-2 1-3 3-3l5-6c1-1 2-2 4-2h9c2 0 3 1 4 2l4 6c2 0 3 1 3 3v5z" fill="#E8453C"/><path d="M13 18l3.4-5h4.6v5zM24 18v-5h3.6l3 5z" fill="#8FD3FF"/><circle cx="12" cy="27" r="4" fill="#1A1440" stroke="#C9D3F5" stroke-width="2"/><circle cx="28" cy="27" r="4" fill="#1A1440" stroke="#C9D3F5" stroke-width="2"/><path d="M14 9c3-3 9-3 12 0" stroke="#3DDC84" stroke-width="2.4" fill="none"/><circle cx="20" cy="7" r="1.8" fill="#FF5A5F"/></symbol>
+<symbol id="ra-feet" viewBox="0 0 40 40"><ellipse cx="13" cy="25" rx="4.4" ry="7.6" fill="#FFF4D6"/><circle cx="10.4" cy="14.6" r="1.4" fill="#FFF4D6"/><circle cx="13.4" cy="13.6" r="1.4" fill="#FFF4D6"/><circle cx="16.2" cy="14.6" r="1.3" fill="#FFF4D6"/><ellipse cx="27" cy="17" rx="4.4" ry="7.6" fill="#FFF4D6"/><circle cx="24.4" cy="6.6" r="1.4" fill="#FFF4D6"/><circle cx="27.4" cy="5.6" r="1.4" fill="#FFF4D6"/><circle cx="30.2" cy="6.6" r="1.3" fill="#FFF4D6"/></symbol>
+<symbol id="ra-trophy" viewBox="0 0 40 40"><path d="M11 5h18v9a9 9 0 0 1-18 0z" fill="#FFD166"/><path d="M11 8H5c0 6 3 9 7 9M29 8h6c0 6-3 9-7 9" stroke="#F2B93D" stroke-width="2.4" fill="none"/><path d="M17 22h6v6h-6z" fill="#F2B93D"/><rect x="12" y="28" width="16" height="6" rx="1.4" fill="#E8453C"/><path d="M20 8l1.4 2.8 3 .4-2.2 2 .6 3-2.8-1.6-2.8 1.6.6-3-2.2-2 3-.4z" fill="#FFF4D6"/></symbol>
+</defs></svg>
 <div id="app" class="wrap"></div>
 <div id="viewer"></div>
 <script>
@@ -654,7 +737,7 @@ function renderTeam(){
       '<div id="list">'+listHtml()+'</div>'+
       (arr(S.cfg.rules).length?'<h2>The rules</h2><ol>'+arr(S.cfg.rules).map(r=>'<li>'+esc(r)+'</li>').join('')+'</ol>':'');
   }
-  $('#app').innerHTML=topHtml()+'<main id="main">'+body+'</main>';
+  $('#app').innerHTML=(S.view==='home'?titleBand():'')+topHtml()+'<main id="main">'+body+'</main>';
   paintStatus();
 }
 
@@ -742,7 +825,7 @@ function jAwards(){
 const JTABS=[['overview','Overview'],['review','Review'],['calls','Calls'],['extras','Extras'],['awards','Awards']];
 function renderJudge(){
   const T=S.J.tab, V={overview:jOverview,review:jReview,calls:jCalls,extras:jExtras,awards:jAwards};
-  $('#app').innerHTML='<header class="top" id="top"><div class="toprow"><div class="team">The Judges\' <em>Table</em></div><button class="linkbtn" data-act="lock">Lock</button></div>'+
+  $('#app').innerHTML=(T==='overview'?titleBand():'')+'<header class="top" id="top"><div class="toprow"><div class="team">The Judges\' <em>Table</em></div><button class="linkbtn" data-act="lock">Lock</button></div>'+
     '<div class="scoreline"><span class="pill">'+esc(S.cfg.title||'Rally')+'</span><span class="pill" id="sync"></span></div>'+
     '<div class="tabs" role="group" aria-label="Judges">'+JTABS.map(t=>'<button class="chip" data-jt="'+t[0]+'" aria-pressed="'+(T===t[0])+'">'+t[1]+'</button>').join('')+'</div></header>'+
     '<main id="main" data-tab="'+T+'">'+V[T]()+'</main>';
@@ -768,13 +851,68 @@ function itemsForTeam(key,id){
   return {list,i:Math.max(0,list.findIndex(x=>x.id===id))};
 }
 
+/* ---- art (arc/rally-landing): the Twelve Days landing + title band — look only, never data. Image slots
+   assets/rally/{hero,title}.webp are probed once; an <img> is drawn only after it decodes, so a missing or broken file
+   never shows — the drawn art carries the page alone. ---- */
+const ART={};
+function artProbe(k){
+  if(ART[k]!==undefined) return; ART[k]=0;
+  const im=new Image();
+  im.onload=()=>{ ART[k]=1; document.querySelectorAll('.artimg[data-art="'+k+'"]').forEach(el=>{ el.innerHTML='<img alt="" class="fade" src="'+im.src+'">'; el.parentNode.classList.add('has-art'); }); };
+  im.onerror=()=>{ ART[k]=-1; };
+  im.src='assets/rally/'+k+'.webp';
+}
+const artOn=k=>ART[k]===1?' has-art':'';
+function artImg(k){ artProbe(k); return '<div class="artimg" data-art="'+k+'">'+(ART[k]===1?'<img alt="" src="assets/rally/'+k+'.webp">':'')+'</div>'; }
+const SPK={};
+function sparkles(n,seed,big){                     // deterministic bokeh (<i>) + twinkling 4-point stars (<b>)
+  const key=n+':'+seed; if(SPK[key]) return SPK[key];
+  let s=seed; const r=()=>(s=(s*9301+49297)%233280)/233280, C=['#FF5A5F','#3DDC84','#FFD166','#8FD3FF','#FF9DE2'];
+  let h='';
+  for(let i=0;i<n;i++){
+    const x=(r()*100).toFixed(1), y=(r()*100).toFixed(1), d=(r()*7).toFixed(2);
+    if(i%3===0){ const z=Math.round((big?70:34)+r()*(big?120:50)); h+='<i style="left:'+x+'%;top:'+y+'%;width:'+z+'px;height:'+z+'px;margin:-'+(z/2)+'px 0 0 -'+(z/2)+'px;--c:'+C[i%5]+';animation-delay:-'+d+'s"></i>'; }
+    else h+='<b style="left:'+x+'%;top:'+y+'%;--s:'+Math.round(6+r()*(big?14:8))+'px;animation-delay:-'+d+'s;animation-duration:'+(2.4+r()*2.8).toFixed(2)+'s"></b>';
+  }
+  return (SPK[key]='<div class="spk" aria-hidden="true">'+h+'</div>');
+}
+const use=(id,cls)=>'<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 40 40" aria-hidden="true"><use href="#ra-'+id+'"/></svg>';
+function giftRing(){
+  let h='';
+  for(let i=0;i<12;i++){ const a=(-90+i*30)*Math.PI/180;
+    h+='<span class="gift" style="left:'+(50+44*Math.cos(a)).toFixed(1)+'%;top:'+(50+44*Math.sin(a)).toFixed(1)+'%;animation-delay:-'+(i*.35).toFixed(2)+'s">'+use('g'+(i+1))+'<em>'+(i+1)+'</em></span>'; }
+  return '<div class="ring" aria-hidden="true">'+h+'</div>';
+}
+// the drawn night scene: snowy hills, a dashed rally route with pins, the car, footprints, camera, stopwatch, trophy, confetti
+const SCENE='<svg class="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+  '<path d="M0 640c80-40 150-30 220 0s130 30 180 10V800H0z" fill="#1B5E4A" opacity=".55"/><path d="M0 700c90-30 170-20 240 10s110 20 160 0V800H0z" fill="#E8EEFF" opacity=".16"/>'+
+  '<path d="M40 650l14-34 14 34zM54 630l10-24 10 24z" fill="#2FA866" opacity=".6"/><path d="M330 660l16-40 16 40zM346 636l11-28 11 28z" fill="#2FA866" opacity=".6"/>'+
+  '<path d="M30 770C90 700 40 610 120 560S330 520 300 420 80 330 150 230 360 170 350 60" fill="none" stroke="#FFD166" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".55"/>'+
+  '<use href="#ra-pin" x="102" y="528" width="34" height="34"/><use href="#ra-pin" x="284" y="392" width="34" height="34"/><use href="#ra-pin" x="134" y="200" width="34" height="34"/>'+
+  '<use href="#ra-car" x="196" y="520" width="52" height="52"/><use href="#ra-feet" x="60" y="650" width="34" height="34" transform="rotate(-20 77 667)"/>'+
+  '<use href="#ra-feet" x="300" y="300" width="28" height="28" transform="rotate(30 314 314)"/><use href="#ra-cam" x="18" y="420" width="38" height="38" transform="rotate(-14 37 439)"/>'+
+  '<use href="#ra-watch" x="346" y="470" width="38" height="38"/><use href="#ra-trophy" x="330" y="34" width="46" height="46"/>'+
+  [[40,90,'#FF5A5F',20],[90,140,'#3DDC84',-30],[220,40,'#8FD3FF',45],[370,180,'#FFD166',15],[20,300,'#FF9DE2',-10],[380,360,'#3DDC84',60],[250,620,'#FFD166',-40],[150,700,'#FF5A5F',30],[360,740,'#8FD3FF',10],[200,300,'#FF9DE2',70]]
+    .map(c=>'<rect x="'+c[0]+'" y="'+c[1]+'" width="8" height="4" rx="1" fill="'+c[2]+'" opacity=".8" transform="rotate('+c[3]+' '+c[0]+' '+c[1]+')"/>').join('')+'</svg>';
+const ART_TITLE='2026 Gubb Family Christmas Rally';
+function titleBand(){                               // team home + judge overview only; not sticky — scrolls away under the slim bar
+  artProbe('title');
+  return '<div class="tband'+artOn('title')+'">'+artImg('title')+'<div class="tscrim"></div>'+sparkles(16,7)+
+    '<div class="tin"><div class="tgifts" aria-hidden="true">'+Array.from({length:12},(_,i)=>use('g'+(i+1))).join('')+'</div>'+
+    '<p class="ttl"><small>2026 · Gubb Family</small> <span>Christmas Rally</span></p></div></div>';
+}
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('art-off',document.hidden));
+
 /* ---- gate ---- */
 function renderGate(){
-  $('#app').innerHTML='<div class="gate"><div><p class="kick">Family game</p><h1>Christmas <em>Rally</em></h1><span class="ribbon-rule" aria-hidden="true"></span>'+
-    '<p class="lede">Type the code from your envelope.</p></div>'+
+  $('#app').innerHTML='<div class="gate rgate"><div class="rbg'+artOn('hero')+'" aria-hidden="true">'+artImg('hero')+SCENE+'<div class="scrim"></div>'+sparkles(40,11,1)+'</div>'+
+    '<div class="crest">'+giftRing()+'<h1 class="rtitle" aria-label="'+ART_TITLE+'"><span class="yr">2026 · Gubb Family</span> <span class="xm">Christmas</span> <span class="rl">Rally</span></h1></div>'+
+    '<p class="rsub">The Twelve Days Rally <b>·</b> 5 to 8 pm</p>'+
+    '<div class="rpanel"><p class="lede">Type the code from your envelope.</p>'+
     '<input class="field" id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="your code" aria-label="Rally code" enterkeyhint="go">'+
     '<button class="btn primary block" id="go"'+(S.busy?' disabled':'')+'>'+(S.busy?'Checking…':(S.net?'Retry':'Start'))+'</button>'+
-    '<div class="err" id="err" role="alert">'+esc(S.err)+'</div></div>';
+    '<div class="err" id="err" role="alert">'+esc(S.err)+'</div></div>'+
+    '<p class="rmotifs"><span>'+use('pin')+'Find</span><span>'+use('cam')+'Snap</span><span>'+use('watch')+'Race</span><span>'+use('trophy')+'Win</span></p></div>';
   const inp=$('#code'); if(S.tried&&S.net) inp.value=S.tried;
   const go=()=>signIn(inp.value);
   $('#go').onclick=go; inp.onkeydown=e=>{ if(e.key==='Enter') go(); };
