@@ -148,6 +148,7 @@ Status: done 1f3d5da
 - Done-criteria: print preview screenshot (fixture) of the team sheet in evidence; tabs/ticks still work.
 
 === SLICE 4 — Clean-up ===
+Status: done 3c6ed19
 Remove all sandbox/demo paths and the old GAME-PIN code parsing from both pages, the countdown/closed states, and
 dead CSS/JS. Update docs (spec Tenants line for rally pages, history file), ui-audit states for: gate, home, zone
 page, judge overview, judge review, plan zones, plan print.
