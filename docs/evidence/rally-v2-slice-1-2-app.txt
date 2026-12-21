@@ -25,3 +25,9 @@ D1 round 1 fixes (reviewer 🔴 + 🟡s, rally.html):
 - 🟡 401/403 writes stay queued (only 400/404/409/413/422 are dropped). 🟡 judge poll while typing no longer swallows the update.
 $ node --test test/rally.test.mjs → # pass 10 # fail 0
 $ npx playwright test test/rally.spec.mjs --project=iphone-webkit → 7 passed (14.2s)
+
+Close gauntlet run 1 RED (docs/evidence/rally-v2-close-gauntlet.txt, run 1): desktop flaky "add photo" (card status stayed
+"Saving…" after the row landed — the card status line was only repainted by uploads, not by the write queue) + ui-audit
+wrap on whole-card buttons (.zcard name/note, .feed row). Fix: flushQ repaints every card status; the two designed wraps
+named in test/ui-audit.config.mjs. Specs: desktop `-g "add photo" --repeat-each=3 --retries=0` → 3 passed;
+iphone-webkit rally.spec → 7 passed.

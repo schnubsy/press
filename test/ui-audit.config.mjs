@@ -271,7 +271,7 @@ export default {
     main: 'body',
     // press's pill links + text links are single-line controls too (the default set covers button / [role=button])
     oneLine: '.tw-back, .fg-back, .pg-back, a.back, .lnk',
-    wrapOk: '.row .line, .todo .ttext',
+    wrapOk: '.row .line, .todo .ttext, .zcard .zname, .zcard .znote, .feed .fx',
     hscrollOk: '.tabbar',   // rally-plan.html's section tab bar scrolls sideways by design
   },
   exceptions: [
@@ -281,5 +281,9 @@ export default {
     '.todo .ttext (rally-plan.html) — a to-do row is one checkbox <button> (the whole row is the 52px tap target), so the probe '
       + 'reads its item text as a button label; it is plan copy of variable length that must wrap at phone width — truncating '
       + 'it would hide the job. The tab chips, filter chips and Lock stay gated.',
+    '.zcard .zname / .znote, .feed .fx (rally.html) — a zone card and an upload-feed row are each ONE <button> (the whole card is '
+      + 'the tap target), so the probe reads their content as a button label; zone names, notes and "team · mission title" are game '
+      + 'copy of variable length that must wrap at phone width — truncating would hide where to go or what was sent. The Start, '
+      + 'Add photo / Add video, tab and zone-chip buttons stay gated.',
   ],
 };

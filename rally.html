@@ -277,6 +277,7 @@ async function flushQ(){
     qBusy=false; saveQ();
     if(Object.keys(Q).length) qT=setTimeout(flushQ,Math.min(60000,3000*Math.pow(2,Math.min(qFails,5))));
     paintStatus();
+    if(S.mode==='team') document.querySelectorAll('[data-status]').forEach(el=>{ el.innerHTML=statusHtml(el.dataset.status); });   // "Saving…" → "Saved ✓" on the card too
   }
 }
 const qPending=id=>!!Q[id];
