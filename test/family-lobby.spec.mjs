@@ -173,7 +173,7 @@ test('family wing: every accent is the door teal, card titles stay white; the lo
   await page.goto(base + '/?view=family');
   await expect(page.locator('.tw-card')).toHaveCount(1);
   expect(await color('.k')).toBe('rgb(126, 199, 192)');
-  expect(await color('.ticon')).toBe('rgb(126, 199, 192)');
+  expect(await color('.ticon')).toBe('rgb(155, 232, 196)');   // mint — the wing palette's icon shade
   expect(await color('h3')).toBe('rgb(237, 231, 242)');
   for (const sel of ['.tw-back', '#famLogout']) {
     const c = await page.locator(sel).evaluate(e => [getComputedStyle(e).color, getComputedStyle(e, '::before').borderTopColor]);
