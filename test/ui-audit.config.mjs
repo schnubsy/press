@@ -152,46 +152,6 @@ async function open(page, path, opts, ready) {
   await page.waitForTimeout(150);
 }
 
-// rally.html + rally-plan.html (arc/rally-v2): an in-memory press_tasks answer keyed by the x-plan-id header — PLACEHOLDER
-// rows only (lorem text, fake codes teamtest11 / teamtest12 / judgetest99), never the real game. Storage GETs answer a tiny PNG.
-const RALLY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN8+/btfwAJXgPfWS5WrwAAAABJRU5ErkJggg==', 'base64');
-function rallyDb() {
-  const G = 'TST', GAME = 'rally:g:test', t1 = 'rally:t:teamtest11', t2 = 'rally:t:teamtest12', j = 'rally:j:judgetest99';
-  const item = (team, id) => ({ id, kind: 'photo', path: `test/${team}/1_1/${id}.jpg`, thumb: `test/${team}/1_1/${id}-t.jpg`, bytes: 9, at: iso(5) });
-  const plan = { title: 'Placeholder plan with a longer title', date: 'Monday placeholder', story: 'Lorem ipsum story line that runs on a little.',
-    glance: ['Lorem glance one'], tonight: [{ t: '4:30 pm', what: 'Lorem arrive', us: true }, { t: '7:00 pm', what: 'Lorem end' }],
-    route: { parking: 'Lorem parking', bounds: 'Lorem bounds' }, stations: [{ name: 'Station One', day: '1', where: 'Lorem where' }],
-    scoring: ['Lorem score line'], rules: ['Lorem rule'], roles: 'Lorem roles.', todo: [{ id: 'a1', when: 'Saturday', text: 'Lorem todo one with a longer line of placeholder text' }], done: {} };
-  return [
-    [GAME, G + '.cfg', { extras: { title: 'Placeholder game', fullCarol: 50, latePerMin: 2, flairCap: 30, rules: ['Lorem rule one'], days: { '1': 'Lorem gift', '2': 'Ipsum gift' },
-      media: { bucket: 'rallytest', prefix: 'test' },
-      zones: [{ code: 'ZA', name: 'Zone Alpha with a longer name', note: 'Lorem note that runs on for a while', parking: 'Lorem lot A' }, { code: 'ZB', name: 'Zone Beta', note: 'Lorem', parking: 'Lorem lot B' }] } }],
-    [GAME, G + '.m.1_1', { title: 'Lorem single mission with a longer title', category: '1', week: 'ZA', position: 1, extras: { num: '1.1', text: 'Lorem photo of a thing.', proof: 'Photo', pts: 10 } }],
-    [GAME, G + '.m.1_2', { title: 'Lorem counter', category: '1', week: 'ZA', position: 2, extras: { num: '1.2', text: 'Count lorem.', answer: 'photo', each: 2, max: 3, bonus: 5, window: '5:30–6:00' } }],
-    [GAME, G + '.m.2_1', { title: 'Lorem judged', category: '2', week: 'ZA', position: 3, extras: { num: '2.1', text: 'Lorem judged text.', judged: 20, base: 5 } }],
-    [GAME, G + '.m.2_2', { title: 'Lorem held', category: '2', week: 'ZB', position: 4, extras: { num: '2.2', locked: true, hidden: 15 } }],
-    [t1, G + '.t.teamtest11.meta', { title: 'Team Alpha', extras: { role: 'team', game: GAME, G, name: 'Team Alpha' } }],
-    [t1, G + '.t.teamtest11.a.1_1', { status: 'done', extras: { text: 'Lorem typed answer', items: [item('teamtest11', 'a1'), item('teamtest11', 'a2')], updated: iso(5) } }],
-    [t1, G + '.t.teamtest11.s.1_1', { extras: { pts: 8, ok: true, note: 'Lorem note from the judges' } }],
-    [t2, G + '.t.teamtest12.meta', { title: 'Team Beta', extras: { role: 'team', game: GAME, G, name: 'Team Beta' } }],
-    [t2, G + '.t.teamtest12.a.2_1', { status: 'done', extras: { text: 'Lorem beta answer', items: [item('teamtest12', 'b1')], updated: iso(3) } }],
-    [j, G + '.j.meta', { extras: { role: 'judge', game: GAME, G, name: 'Judges', teams: [{ code: 'teamtest11', name: 'Team Alpha', sync: t1 }, { code: 'teamtest12', name: 'Team Beta', sync: t2 }] } }],
-    [j, G + '.j.calls', { extras: { '2_2': 'Lorem held-back text.' } }], [j, G + '.j.plan', { extras: plan }], [j, G + '.j.todo.a1', { status: 'done', extras: {} }],
-  ].map(([sync_id, item_id, r]) => ({ item_id, sync_id, status: null, category: null, week: null, position: null, updated_at: iso(0), ...r }));
-}
-async function rallyRows(page, code) {
-  const rows = rallyDb();
-  await page.route('**/rest/v1/press_tasks**', (r) => {
-    if (r.request().method() !== 'GET') return r.fulfill({ status: 201, body: '' });
-    const sid = r.request().headers()['x-plan-id'];
-    const like = decodeURIComponent(new URL(r.request().url()).searchParams.get('item_id').replace(/^like\./, ''));
-    const re = new RegExp('^' + like.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$');
-    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows.filter((x) => x.sync_id === sid && re.test(x.item_id))) });
-  });
-  await page.route('**/storage/v1/object/**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: RALLY_PNG }));
-  if (code) await page.addInitScript(([k, c]) => { try { localStorage.setItem(k, JSON.stringify(c)); } catch (e) {} }, code);
-}
-
 export default {
   name: 'press',
   url: BASE + '/',                         // (initial) = the public lobby
@@ -248,44 +208,20 @@ export default {
       await p.fill('#an', 'Barbara'); await p.fill('#ae', 'barbara.with.a.long.address@family.test'); await p.click('#addBtn');
       await p.waitForSelector('#addMsg.err:not(:empty)');
     } },
-    // ── rally.html v2 (public; arc/rally-v2) — PLACEHOLDER rows only ──
-    { name: 'rally-gate', view: 'rally', run: (p) => open(p, '/rally.html', {}, '#code') },
-    { name: 'rally-home', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'teamtest11']); await open(p, '/rally.html', {}, '.zcard'); } },
-    { name: 'rally-zone', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'teamtest11']); await open(p, '/rally.html', {}, '.zcard'); await p.click('.zcard[data-zone="ZA"]'); await p.waitForSelector('#m-1_1 .tile img'); } },
-    { name: 'rally-judge-overview', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'judgetest99']); await open(p, '/rally.html', {}, '.cols .panel'); } },
-    { name: 'rally-judge-review', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'judgetest99']); await open(p, '/rally.html', {}, '.cols .panel'); await p.click('button[data-jt="review"]'); await p.waitForSelector('#j-1_1'); } },
     { name: 'rally-album', view: 'rally-album', run: (p) => open(p, '/rally-album.html', {}, '.ms') },
     { name: 'rally-album-gallery', view: 'rally-album', run: async (p) => { await open(p, '/rally-album.html', {}, '.ms'); await p.click('[data-v="g"]'); } },
-    // ── rally-plan.html (public; arc/rally-plan, v2 codes) — PLACEHOLDER rows only ──
-    { name: 'rally-plan-gate', view: 'rally-plan', run: (p) => open(p, '/rally-plan.html', {}, '#code') },
-    { name: 'rally-plan-tonight', view: 'rally-plan', run: async (p) => { await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#tonight', {}, '.timeline'); } },
-    { name: 'rally-plan-missions', view: 'rally-plan', run: async (p) => { await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#missions', {}, '.mrow'); } },
-    { name: 'rally-plan-zones', view: 'rally-plan', run: async (p) => { await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#zones', {}, '#view[data-tab="zones"] .panel'); } },
-    { name: 'rally-plan-todo', view: 'rally-plan', run: async (p) => { await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#todo', {}, '.todo'); } },
-    { name: 'rally-plan-print', view: 'rally-plan', run: async (p) => {   // the team sheet as paper: window.print stubbed, print media emulated
-      await p.addInitScript(() => { window.print = () => {}; });
-      await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#missions', {}, '[data-print="team"]');
-      await p.click('button[data-print="team"]'); await p.emulateMedia({ media: 'print' }); await p.waitForSelector('.sheet[data-sheet="team"]', { state: 'visible' });
-    } },
   ],
   probe: {
     surfaces: '#family-gate, #recoveryKit:not([hidden]), dialog[open], [aria-modal="true"]:not([hidden])',
     main: 'body',
     // press's pill links + text links are single-line controls too (the default set covers button / [role=button])
     oneLine: '.tw-back, .fg-back, .pg-back, a.back, .lnk',
-    wrapOk: '.row .line, .todo .ttext, .zcard .zname, .zcard .znote, .feed .fx',
-    hscrollOk: '.tabbar, .znav, .tabs, .zs',   // rally-plan.html's section tab bar and rally.html's zone-button strip scroll sideways by design
+    wrapOk: '.row .line',
+    hscrollOk: '.zs',   // rally-album.html's zone strip scrolls sideways by design
   },
   exceptions: [
     '.row .line (agent-health.html) — an agent row is one <button> (tap to expand), so the probe reads its status line as a '
       + 'button label; it is server copy of variable length ("Missed the run due Wed Oct 7, 12:00 PM CT · last real work 9 days ago") '
       + 'that must wrap at phone width — truncating it would hide the reason the agent needs attention. The row title (.name) stays gated.',
-    '.todo .ttext (rally-plan.html) — a to-do row is one checkbox <button> (the whole row is the 52px tap target), so the probe '
-      + 'reads its item text as a button label; it is plan copy of variable length that must wrap at phone width — truncating '
-      + 'it would hide the job. The tab chips, filter chips and Lock stay gated.',
-    '.zcard .zname / .znote, .feed .fx (rally.html) — a zone card and an upload-feed row are each ONE <button> (the whole card is '
-      + 'the tap target), so the probe reads their content as a button label; zone names, notes and "team · mission title" are game '
-      + 'copy of variable length that must wrap at phone width — truncating would hide where to go or what was sent. The Start, '
-      + 'Add photo / Add video, tab and zone-chip buttons stay gated.',
   ],
 };

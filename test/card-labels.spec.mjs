@@ -39,8 +39,6 @@ const WANT = {
   'steward.html':       ['Environment Reports', 'Steward'],   // arc/steward-report (2026-10-12)
   'thrift-shop-redesign.html': ['Design review', 'Thrift Shop Redesign'],   // arc/thrift-shop-redesign-card-label (2026-10-22)
   'pnw-loop.html':      ['Family Trip · Nov 2026', 'Pacific Northwest Loop'],
-  'rally.html':         ['Family Game · Dec 2026', 'Christmas Rally'],   // published 2026-12-19 (5740509) with no row here — red on main; added in arc/rally-midnight   // the served page had no row here (red on press main a9dcc88; fixed in the cardsharp own-origin patch)
-  'rally-plan.html':    ['Family Game · Dec 2026', 'Rally Plan'],   // arc/rally-plan (2026-12-19)
   'rally-album.html':   ['Family Game · Dec 2026', 'Rally Album'],   // arc/rally-album (2026-12-22)
 };
 const personal = SPACES.personal || [], family = SPACES.family || [];

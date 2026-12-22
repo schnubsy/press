@@ -1736,10 +1736,6 @@ const ICONS={
   // pnw-loop — Feather "compass": a family road trip itinerary.
   'compass':        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
   'tag':            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
-  // rally — Feather "flag": the family Christmas rally game (a start/finish flag).
-  'flag':           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
-  // rally-plan — Feather "clipboard": the judges' plan for the Christmas rally (distinct from rally's flag).
-  'clipboard':      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>',
   // rally-album — Feather "image": the archived Christmas rally (photos, answers, scores).
   'image':          '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
 };
@@ -1773,8 +1769,6 @@ const LABELS = {
   'rebate-radar.html':  { kicker:'cashback',                        title:'Rebate Radar',                             icon:'tag' },
   'thrift-shop-redesign.html': { kicker:'Design review',            title:'Thrift Shop Redesign',                     icon:'layers' },
   'pnw-loop.html':      { kicker:'Family Trip · Nov 2026',          title:'Pacific Northwest Loop',                   icon:'compass' },
-  'rally.html':         { kicker:'Family Game · Dec 2026',          title:'Christmas Rally',                          icon:'flag' },
-  'rally-plan.html':    { kicker:'Family Game · Dec 2026',          title:'Rally Plan',                               icon:'clipboard' },
   'rally-album.html':   { kicker:'Family Game · Dec 2026',          title:'Rally Album',                              icon:'image' },
 };
 // The card wording for a page: its LABELS entry, else a neutral fallback (pages.json title, generic glyph).
@@ -1792,7 +1786,7 @@ async function ghJson(url){const r=await fetch(url,{headers:{'Accept':'applicati
 /* REDIRECT STUBS — an old page file kept ONLY so bookmarks / home-screen icons still land (rename arc, 2026-10-14).
    A stub is never a page: never a card, never in pages.json / spaces.json / LABELS. Mirrors tenants.json `redirects`
    (tools/tenants-check.mjs T10 asserts the two agree and that each stub is a tiny hash-preserving redirect). */
-const REDIRECT_STUBS = { 'card-scout.html': 'thrift-shop.html' };
+const REDIRECT_STUBS = { 'card-scout.html': 'thrift-shop.html', 'rally.html': 'rally-album.html', 'rally-plan.html': 'rally-album.html' };
 async function listPages(dir){ // dir '' = root, 'archive' = archive/
   const url = dir?`${API}/${dir}?ref=main`:`${API}?ref=main`;
   const items = await ghJson(url);
