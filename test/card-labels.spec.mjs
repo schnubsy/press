@@ -41,6 +41,7 @@ const WANT = {
   'pnw-loop.html':      ['Family Trip · Nov 2026', 'Pacific Northwest Loop'],
   'rally.html':         ['Family Game · Dec 2026', 'Christmas Rally'],   // published 2026-12-19 (5740509) with no row here — red on main; added in arc/rally-midnight   // the served page had no row here (red on press main a9dcc88; fixed in the cardsharp own-origin patch)
   'rally-plan.html':    ['Family Game · Dec 2026', 'Rally Plan'],   // arc/rally-plan (2026-12-19)
+  'rally-album.html':   ['Family Game · Dec 2026', 'Rally Album'],   // arc/rally-album (2026-12-22)
 };
 const personal = SPACES.personal || [], family = SPACES.family || [];
 // a pages.json entry with `parent` (e.g. a prototype → app-lab.html) gets NO card on any surface (optimo had one,
