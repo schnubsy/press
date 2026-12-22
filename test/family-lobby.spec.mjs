@@ -156,10 +156,10 @@ test('inside the family wing the title keeps the door\'s teal; the private wing 
   const grad = () => page.locator('h2.tw-title').evaluate(e => getComputedStyle(e).backgroundImage);
   await page.goto(base + '/?view=family');
   await expect(page.locator('h2.tw-title')).toHaveText('The Family Wing');
-  expect(await grad()).toContain('rgb(126, 199, 192)');   // #7ec7c0 — the .tw-family door accent
+  await expect.poll(grad).toContain('rgb(126, 199, 192)');   // #7ec7c0 — the .tw-family door accent
   await page.goto(base + '/?view=personal');
   await expect(page.locator('h2.tw-title')).toHaveText('The Private Wing');
-  expect(await grad()).toContain('rgb(183, 168, 255)');
+  await expect.poll(grad).toContain('rgb(183, 168, 255)');
 });
 
 test('family wing: every accent is the door teal, card titles stay white; the lobby keeps rose + violet', async ({ page, context }) => {
