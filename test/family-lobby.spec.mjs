@@ -150,3 +150,14 @@ test('a v1 spaces file (no family key) renders no family door — nothing breaks
   expect(fns).toContain('remit.html');
   expect(state.authCalls).toBe(0);
 });
+
+test('inside the family wing the title keeps the door\'s teal; the private wing keeps violet → rose', async ({ page, context }) => {
+  await harness(page, context);
+  const grad = () => page.locator('h2.tw-title').evaluate(e => getComputedStyle(e).backgroundImage);
+  await page.goto(base + '/?view=family');
+  await expect(page.locator('h2.tw-title')).toHaveText('The Family Wing');
+  expect(await grad()).toContain('rgb(126, 199, 192)');   // #7ec7c0 — the .tw-family door accent
+  await page.goto(base + '/?view=personal');
+  await expect(page.locator('h2.tw-title')).toHaveText('The Private Wing');
+  expect(await grad()).toContain('rgb(183, 168, 255)');
+});
