@@ -328,12 +328,15 @@ function scoreTeam(ms,cfg,ans,scores,ex){
   const per={}, days={}; let sum=0, auto=0, joker=0, anyDay=false, done=0, of=0;
   arr(ms).forEach(m=>{
     const x=m.x||{}, a=ans[m.key], sc=scores[m.key];
-    if(!x.info){ of++; if(isDone(a)) done++; }
+    // done (Mark, 22 Dec): once judged, it counts only if accepted (✓, or points entered and not ✕); until judged, a submitted answer counts
+    const jm=!!(sc&&(sc.ok===true||sc.ok===false||hasPts(sc)));
+    const acc=jm?(sc.ok!==false&&(sc.ok===true||Number(sc.pts)>0)):isDone(a);
+    if(!x.info){ of++; if(acc) done++; }
     if(isDay(m.day)) anyDay=true;
     const au=autoPts(x,a); let v=hasPts(sc)?Number(sc.pts):au;
     if(sc&&sc.ok===false) v=0;   // ✕ = no points (Mark, 21 Dec 21:22), never minus
     let jv=v; if(ex.joker&&ex.joker===m.key&&v>0){ joker=v; jv=v*2; }
-    per[m.key]={auto:au,v:jv,judged:hasPts(sc)||!!(sc&&sc.ok===false)};
+    per[m.key]={auto:au,v:jv,acc,judged:hasPts(sc)||!!(sc&&sc.ok===false)};
     auto+=au; sum+=v;
     if(jv>0&&isDay(m.day)) days[m.day]=1;
   });
@@ -700,7 +703,7 @@ function paintProgress(r){
 }
 function zoneStats(code,sc){
   const ms=S.missions.filter(m=>m.zone===code&&!m.x.info);
-  return {done:ms.filter(m=>isDone(S.ans[m.key])).length,of:ms.length,pts:ms.reduce((s,m)=>s+((sc.per[m.key]||{}).v||0),0)};
+  return {done:ms.filter(m=>(sc.per[m.key]||{}).acc).length,of:ms.length,pts:ms.reduce((s,m)=>s+((sc.per[m.key]||{}).v||0),0)};
 }
 const ZSHORT={MALL:'Mall',HL:'Hughes Landing',SS:'Southshore',RIVA:'Riva Row',WALK:'Waterway walk',WSQ:'Waterway Sq',GOOSE:'The finish',ANY:'Anywhere'};
 function doneNow(sc){
@@ -756,7 +759,7 @@ function listHtml(){
   const known=zones().map(z=>String(z.code)), other=S.missions.some(m=>known.indexOf(m.zone)<0);
   const list=zones().concat(other?[{code:'',name:'Other'}]:[]);
   const cards=list.map(z=>{ const code=String(z.code), st=code?zoneStats(code,sc):(()=>{ const ms=S.missions.filter(m=>known.indexOf(m.zone)<0&&!m.x.info);
-      return {done:ms.filter(m=>isDone(S.ans[m.key])).length,of:ms.length,pts:ms.reduce((s,m)=>s+((sc.per[m.key]||{}).v||0),0)}; })();
+      return {done:ms.filter(m=>(sc.per[m.key]||{}).acc).length,of:ms.length,pts:ms.reduce((s,m)=>s+((sc.per[m.key]||{}).v||0),0)}; })();
     if(!st.of&&!S.missions.some(m=>m.zone===code)) return '';
     return '<button class="zcard'+(st.of&&st.done===st.of?' alldone':'')+'" data-zone="'+esc(code||'_other')+'"><span class="zname">'+esc(z.name||code)+'</span>'+
       (z.parking?'<span class="znote">Parking: '+esc(z.parking)+'</span>':'')+(z.note?'<span class="znote">'+(/^Important/.test(z.note)?'<b>'+esc(z.note)+'</b>':esc(z.note))+'</span>':'')+
@@ -807,7 +810,7 @@ function jOverview(){
   const cols=S.J.teams.map(t=>{ const sc=tScore(t), la=lastAct(t);
     return '<div class="panel"><div class="tn"><b>'+esc(t.name)+'</b></div><div class="big">'+sc.total+'</div><div class="small muted">'+sc.done+' of '+sc.of+' done</div>'+
       '<ul class="zl">'+zones().map(z=>{ const ms=S.missions.filter(m=>m.zone===String(z.code)&&!m.x.info); if(!ms.length) return '';
-        return '<li><span>'+esc(z.name||z.code)+'</span><span>'+ms.filter(m=>isDone(t.ans[m.key])).length+'/'+ms.length+'</span></li>'; }).join('')+'</ul>'+
+        return '<li><span>'+esc(z.name||z.code)+'</span><span>'+ms.filter(m=>(sc.per[m.key]||{}).acc).length+'/'+ms.length+'</span></li>'; }).join('')+'</ul>'+
       '<div class="small muted" style="margin-top:6px">Last activity '+(la?esc(fmtTime(la)):'—')+'</div></div>'; }).join('');
   const feed=[]; S.J.teams.forEach(t=>Object.keys(t.ans).forEach(k=>arr(t.ans[k].items).forEach(it=>feed.push({t,k,it}))));
   feed.sort((a,b)=>String(b.it.at).localeCompare(String(a.it.at)));
