@@ -331,7 +331,7 @@ function scoreTeam(ms,cfg,ans,scores,ex){
     if(!x.info){ of++; if(isDone(a)) done++; }
     if(isDay(m.day)) anyDay=true;
     const au=autoPts(x,a); let v=hasPts(sc)?Number(sc.pts):au;
-    if(sc&&sc.ok===false) v=-Math.abs(v);
+    if(sc&&sc.ok===false) v=0;   // ✕ = no points (Mark, 21 Dec 21:22), never minus
     let jv=v; if(ex.joker&&ex.joker===m.key&&v>0){ joker=v; jv=v*2; }
     per[m.key]={auto:au,v:jv,judged:hasPts(sc)||!!(sc&&sc.ok===false)};
     auto+=au; sum+=v;
