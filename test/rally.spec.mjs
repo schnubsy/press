@@ -317,6 +317,13 @@ test('rally judges: overview both teams + feed; override reaches the team total;
   await noHScroll(jp); expect(await smallTargets(jp)).toEqual([]);
   // review: the judged mission needs a score; override 17 for Team Alpha
   await jp.click('button[data-jt="review"]');
+  // quick filters: 'Not judged yet' lists only submitted-but-unmarked missions; a team chip narrows to one team
+  await jp.click('button[data-jf="todo"]');
+  await expect(jp.locator('#jlist .mcard')).not.toHaveCount(0);
+  await jp.click('button[data-jteam="' + T2 + '"]');
+  await expect(jp.locator('#jlist .tn').filter({ hasText: 'Team Alpha' })).toHaveCount(0);
+  await jp.click('button[data-jteam=""]');
+  await jp.click('button[data-jf="todo"]');
   await jp.click('button[data-jz="ZB"]');
   await expect(jp.locator('#j-2_1 .need')).toHaveText('Needs your score');
   await expect(jp.locator('#j-2_1 .tblock').first()).toContainText('Lorem judged answer');
@@ -326,10 +333,17 @@ test('rally judges: overview both teams + feed; override reaches the team total;
   await expect.poll(() => (st.db.get(G + '.t.' + T1 + '.s.2_1') || {}).extras).toMatchObject({ pts: 17 });
   expect(st.posts.find(p => p.row.item_id === G + '.t.' + T1 + '.s.2_1').sid).toBe('rally:t:' + T1);
   await noHScroll(jp); expect(await smallTargets(jp)).toEqual([]);
-  // reject Team Beta's 1.1 photo → −10
+  // reject Team Beta's 1.1 photo → 0
   await jp.click('button[data-jz="ZA"]');
   await jp.click('#j-1_1 button[data-ok="0"][data-t="' + T2 + '"]');
   await expect.poll(() => (st.db.get(G + '.t.' + T2 + '.s.1_1') || {}).extras).toMatchObject({ ok: false });
+  // ✕ shows 0 in the score box; ✓ brings the score back; ✕ again for the rest of the test
+  const box = jp.locator('#j-1_1 input[data-pts="1_1"][data-t="' + T2 + '"]');
+  await expect(box).toHaveValue('0');
+  await jp.click('#j-1_1 button[data-ok="1"][data-t="' + T2 + '"]');
+  await expect(box).not.toHaveValue('0');
+  await jp.click('#j-1_1 button[data-ok="0"][data-t="' + T2 + '"]');
+  await expect(box).toHaveValue('0');
   // team sees the override after a poll
   await poll(tp);
   await expect(tp.locator('#score')).toContainText('17');

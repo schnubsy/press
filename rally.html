@@ -810,7 +810,7 @@ function jOverview(){
   const cols=S.J.teams.map(t=>{ const sc=tScore(t), la=lastAct(t);
     return '<div class="panel"><div class="tn"><b>'+esc(t.name)+'</b></div><div class="big">'+sc.total+'</div><div class="small muted">'+sc.done+' of '+sc.of+' done</div>'+
       '<ul class="zl">'+zones().map(z=>{ const ms=S.missions.filter(m=>m.zone===String(z.code)&&!m.x.info); if(!ms.length) return '';
-        return '<li><span>'+esc(z.name||z.code)+'</span><span>'+ms.filter(m=>(sc.per[m.key]||{}).acc).length+'/'+ms.length+'</span></li>'; }).join('')+'</ul>'+
+        return '<li><span>'+esc(z.name||z.code)+'</span><span><b>'+ms.reduce((a,m)=>a+((sc.per[m.key]||{}).v||0),0)+' pts</b> · '+ms.filter(m=>(sc.per[m.key]||{}).acc).length+'/'+ms.length+'</span></li>'; }).join('')+'</ul>'+
       '<div class="small muted" style="margin-top:6px">Last activity '+(la?esc(fmtTime(la)):'—')+'</div></div>'; }).join('');
   const feed=[]; S.J.teams.forEach(t=>Object.keys(t.ans).forEach(k=>arr(t.ans[k].items).forEach(it=>feed.push({t,k,it}))));
   feed.sort((a,b)=>String(b.it.at).localeCompare(String(a.it.at)));
@@ -824,13 +824,13 @@ function jStrip(t,key){ const a=t.ans[key]||{};
 function jCard(m){
   const x=m.x, sh=shapeOf(x);
   const need=(sh==='judged'||sh==='hidden')&&S.J.teams.some(t=>isDone(t.ans[m.key])&&!hasPts(t.sc[m.key]));
-  const blocks=x.info?'':S.J.teams.map(t=>{ const a=t.ans[m.key]||{}, s=t.sc[m.key]||{}, au=autoPts(x,a), C=esc(t.code), K=esc(m.key);
+  const blocks=x.info?'':jTeams().filter(t=>!S.J.todo||jNeeds(t,m)).map(t=>{ const a=t.ans[m.key]||{}, s=t.sc[m.key]||{}, au=autoPts(x,a), C=esc(t.code), K=esc(m.key);
     return '<div class="tblock"><div class="tn">'+esc(t.name)+' <span class="muted small">· auto '+au+'</span></div>'+
       (a.text?'<p class="mtext">'+esc(a.text)+'</p>':'')+(a.n&&!arr(a.items).length?'<div class="small muted">Count: '+num(a.n)+'</div>':'')+
       '<div class="strip">'+jStrip(t,m.key)+'</div>'+(!isDone(a)?'<div class="small muted">No answer yet</div>':'')+
       '<div class="jrow"><button class="yn" data-ok="1" data-t="'+C+'" data-k="'+K+'" aria-pressed="'+(s.ok===true)+'" aria-label="Accept">✓</button>'+
       '<button class="yn no" data-ok="0" data-t="'+C+'" data-k="'+K+'" aria-pressed="'+(s.ok===false)+'" aria-label="Reject">✕</button>'+
-      '<input class="num-in" type="number" inputmode="numeric" data-pts="'+K+'" data-t="'+C+'" value="'+(hasPts(s)?esc(s.pts):au)+'" aria-label="Points for '+esc(t.name)+'">'+
+      '<input class="num-in" type="number" inputmode="numeric" data-pts="'+K+'" data-t="'+C+'" value="'+(s.ok===false?0:hasPts(s)?esc(s.pts):au)+'" aria-label="Points for '+esc(t.name)+'">'+
       '<input class="note-in" type="text" data-note="'+K+'" data-t="'+C+'" value="'+esc(s.note||'')+'" placeholder="Note" aria-label="Note for '+esc(t.name)+'"></div></div>'; }).join('');
   const text=x.locked?(S.J.calls[m.key]||x.text||''):(x.text||'');
   return '<article class="mcard'+(x.locked?' locked':'')+'" id="j-'+esc(m.key)+'"><div class="mhead"><span class="num">No. '+esc(m.num)+'</span></div>'+
@@ -838,12 +838,23 @@ function jCard(m){
     '<div class="meta">'+(x.locked?'<span class="tag">Held back</span>':'')+(ptsRule(x)?'<span>'+esc(ptsRule(x))+'</span>':'')+'</div>'+
     (text?'<p class="mtext">'+esc(text)+'</p>':'')+(x.proof?'<div class="meta"><span>Proof: '+esc(x.proof)+'</span></div>':'')+blocks+'</article>';
 }
+function jTeams(){ return S.J.team?S.J.teams.filter(t=>t.code===S.J.team):S.J.teams; }
+function jNeeds(t,m){ const s=t.sc[m.key]||{}; return !m.x.info&&isDone(t.ans[m.key])&&!(s.ok===true||s.ok===false||hasPts(s)); }
+function jList(){
+  const z=S.J.zone||(zones()[0]?String(zones()[0].code):''), q=S.J.q.trim().toLowerCase();
+  let ms=q?S.missions.filter(m=>matches(m,q)):S.J.todo?S.missions:S.missions.filter(m=>m.zone===z||(!z));
+  if(S.J.todo) ms=ms.filter(m=>jTeams().some(t=>jNeeds(t,m)));
+  return ms.map(jCard).join('')||'<p class="empty">'+(S.J.todo?'Nothing waiting to be judged.':'No missions here.')+'</p>';
+}
 function jReview(){
   const z=S.J.zone||(zones()[0]?String(zones()[0].code):''), q=S.J.q.trim().toLowerCase();
-  const ms=q?S.missions.filter(m=>matches(m,q)):S.missions.filter(m=>m.zone===z||(!z));
-  return '<div class="chips" role="group" aria-label="Zone">'+zones().map(x=>'<button class="chip" data-jz="'+esc(x.code)+'" aria-pressed="'+(!q&&String(x.code)===z)+'">'+esc(x.name||x.code)+'</button>').join('')+'</div>'+
+  const waiting=S.missions.reduce((n,m)=>n+jTeams().filter(t=>jNeeds(t,m)).length,0);
+  return '<div class="chips" role="group" aria-label="Show"><button class="chip" data-jf="todo" aria-pressed="'+(!!S.J.todo)+'">Not judged yet ('+waiting+')</button></div>'+
+    '<div class="chips" role="group" aria-label="Team"><button class="chip" data-jteam="" aria-pressed="'+(!S.J.team)+'">All teams</button>'+
+      S.J.teams.map(t=>'<button class="chip" data-jteam="'+esc(t.code)+'" aria-pressed="'+(S.J.team===t.code)+'">'+esc(t.name)+'</button>').join('')+'</div>'+
+    (S.J.todo?'':'<div class="chips" role="group" aria-label="Zone">'+zones().map(x=>'<button class="chip" data-jz="'+esc(x.code)+'" aria-pressed="'+(!q&&String(x.code)===z)+'">'+esc(x.name||x.code)+'</button>').join('')+'</div>')+
     '<input class="search" id="jq" type="search" placeholder="Search missions" aria-label="Search missions" value="'+esc(S.J.q)+'" autocomplete="off">'+
-    '<div id="jlist">'+(ms.map(jCard).join('')||'<p class="empty">No missions here.</p>')+'</div>';
+    '<div id="jlist">'+jList()+'</div>';
 }
 function jCalls(){
   const held=S.missions.filter(m=>m.x.locked), done=S.missions.filter(m=>m.x.released&&!m.x.locked);
@@ -988,9 +999,12 @@ document.addEventListener('click',e=>{
     const list=arr(a.items).map(i=>({id:i.id,kind:i.kind,url:pubUrl(bk,i.path)})); openViewer(list,Math.max(0,list.findIndex(x=>x.id===d.id))); }
   else if(d.jt){ S.J.tab=d.jt; renderJudge(); window.scrollTo(0,0); }
   else if(d.jz){ S.J.zone=d.jz; S.J.q=''; renderJudge(); }
+  else if(d.jf==='todo'){ S.J.todo=!S.J.todo; S.J.q=''; renderJudge(); }
+  else if(d.jteam!=null){ S.J.team=d.jteam||''; renderJudge(); }
   else if(d.goto){ const m=mByKey(d.goto); S.J.tab='review'; S.J.q=''; if(m) S.J.zone=m.zone; S.J.focus=d.goto; renderJudge(); }
   else if(d.ok){ const t=teamBy(d.t); if(!t) return; const s=t.sc[d.k]||(t.sc[d.k]={}); const v=d.ok==='1'; s.ok=(s.ok===v)?null:v; writeScore(t,d.k);
-    b.parentNode.querySelectorAll('.yn').forEach(y=>y.setAttribute('aria-pressed',String(y.dataset.ok==='1'?s.ok===true:s.ok===false))); }
+    b.parentNode.querySelectorAll('.yn').forEach(y=>y.setAttribute('aria-pressed',String(y.dataset.ok==='1'?s.ok===true:s.ok===false)));
+    const inp=b.parentNode.querySelector('.num-in'), mm=mByKey(d.k); if(inp&&mm) inp.value=s.ok===false?0:hasPts(s)?s.pts:autoPts(mm.x,t.ans[d.k]||{}); }
   else if(d.rel){ release(d.rel); }
   else if(d.act==='reveal'){ const on=!S.cfg.reveal; writeCfg({reveal:on,results:on?results():null}); renderJudge(); }
 });
@@ -1009,7 +1023,7 @@ document.addEventListener('input',e=>{
   const el=e.target, d=el.dataset;
   if(d.txt){ clearTimeout(typingT[d.txt]); typingT[d.txt]=setTimeout(()=>saveText(d.txt,el.value),800); }
   else if(el.id==='q'){ S.q=el.value; const l=$('#list'); if(l) l.innerHTML=listHtml(); }
-  else if(el.id==='jq'){ S.J.q=el.value; const l=$('#jlist'); if(l){ const q=S.J.q.trim().toLowerCase(); l.innerHTML=(q?S.missions.filter(m=>matches(m,q)):S.missions.filter(m=>m.zone===(S.J.zone||(zones()[0]?String(zones()[0].code):'')))).map(jCard).join('')||'<p class="empty">No missions here.</p>'; } }
+  else if(el.id==='jq'){ S.J.q=el.value; const l=$('#jlist'); if(l) l.innerHTML=jList(); }
 });
 document.addEventListener('focusout',e=>{ const d=e.target.dataset||{}; if(d.txt) saveText(d.txt,e.target.value); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&VW){ VW=null; paintViewer(); } });
