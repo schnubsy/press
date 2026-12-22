@@ -155,6 +155,9 @@ referenced by their paired page and committed together.
 
 ## Tenants
 
+**Rally album (press-native, public, static; arc/rally-album 2026-12-22).** `rally-album.html` + `rally-album/` = the finished
+game's archive: data inlined, relative paths only, so the same two items open offline from a folder. No DB, no codes, `noindex`.
+
 **Rally pages (press-native, public; arc/rally-v2 2026-12-20).** `rally.html` = the team app + the judges' control room;
 `rally-plan.html` = the judges' plan + printable team / judge sheets. Both are shells: one lowercase code field resolves
 by trying the headers `rally:t:<code>` and `rally:j:<code>` (`*.meta`); every game, team and judge row is `press_tasks`

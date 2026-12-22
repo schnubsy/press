@@ -54,6 +54,7 @@ has no page-title meta). No external asset — the single-file rule holds.
 | `pnw-loop.html` | Pacific Northwest Loop | `#11181B` | `#7CC2AD → #E7A26F` (the page's moss → cedar day colours) | compass (Feather "compass") | inline |
 | `rally.html` | Christmas Rally | `#0D1230` | `#E8D3A2` (champagne, flat — the Midnight Programme accent; arc/rally-midnight) | flag (Feather "flag") | inline |
 | `rally-plan.html` | Rally plan | `#0D1230` | `#E8D3A2` (champagne, flat — the Midnight Programme accent; arc/rally-plan) | clipboard (Feather "clipboard") | inline |
+| `rally-album.html` | Rally Album | `#0D1230` | `#E8D3A2` (champagne, flat; arc/rally-album) | image (Feather "image") | inline |
 | `rebate-radar.html` | Rebate Radar | `#100C1E` | `#FF7A5C → #E7A6C7` (the extension's coral → marquee rose) | price tag (Feather "tag") | inline (source `rebate-radar:web/favicon.svg`) |
 
 ## Glyph paths (24x24 box)
@@ -74,6 +75,7 @@ has no page-title meta). No external asset — the single-file rule holds.
 | `pnw-loop.html` | `<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>` | 2.6 |
 | `rally.html` | `<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>` | 2.8 |
 | `rally-plan.html` | `<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>` | 2.8 |
+| `rally-album.html` | `<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>` | 2.8 |
 | `rebate-radar.html` | `<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>` | 3.0 |
 
 ## Verify before publish

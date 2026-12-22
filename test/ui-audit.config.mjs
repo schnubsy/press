@@ -254,6 +254,8 @@ export default {
     { name: 'rally-zone', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'teamtest11']); await open(p, '/rally.html', {}, '.zcard'); await p.click('.zcard[data-zone="ZA"]'); await p.waitForSelector('#m-1_1 .tile img'); } },
     { name: 'rally-judge-overview', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'judgetest99']); await open(p, '/rally.html', {}, '.cols .panel'); } },
     { name: 'rally-judge-review', view: 'rally', run: async (p) => { await rallyRows(p, ['press:rally:code', 'judgetest99']); await open(p, '/rally.html', {}, '.cols .panel'); await p.click('button[data-jt="review"]'); await p.waitForSelector('#j-1_1'); } },
+    { name: 'rally-album', view: 'rally-album', run: (p) => open(p, '/rally-album.html', {}, '.ms') },
+    { name: 'rally-album-gallery', view: 'rally-album', run: async (p) => { await open(p, '/rally-album.html', {}, '.ms'); await p.click('[data-v="g"]'); } },
     // ── rally-plan.html (public; arc/rally-plan, v2 codes) — PLACEHOLDER rows only ──
     { name: 'rally-plan-gate', view: 'rally-plan', run: (p) => open(p, '/rally-plan.html', {}, '#code') },
     { name: 'rally-plan-tonight', view: 'rally-plan', run: async (p) => { await rallyRows(p, ['press:rally-plan:code', 'judgetest99']); await open(p, '/rally-plan.html#tonight', {}, '.timeline'); } },
@@ -272,7 +274,7 @@ export default {
     // press's pill links + text links are single-line controls too (the default set covers button / [role=button])
     oneLine: '.tw-back, .fg-back, .pg-back, a.back, .lnk',
     wrapOk: '.row .line, .todo .ttext, .zcard .zname, .zcard .znote, .feed .fx',
-    hscrollOk: '.tabbar, .znav, .tabs',   // rally-plan.html's section tab bar and rally.html's zone-button strip scroll sideways by design
+    hscrollOk: '.tabbar, .znav, .tabs, .zs',   // rally-plan.html's section tab bar and rally.html's zone-button strip scroll sideways by design
   },
   exceptions: [
     '.row .line (agent-health.html) — an agent row is one <button> (tap to expand), so the probe reads its status line as a '

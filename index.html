@@ -1740,6 +1740,8 @@ const ICONS={
   'flag':           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
   // rally-plan — Feather "clipboard": the judges' plan for the Christmas rally (distinct from rally's flag).
   'clipboard':      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>',
+  // rally-album — Feather "image": the archived Christmas rally (photos, answers, scores).
+  'image':          '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
 };
 const iconFor=k=>ICONS[k]||ICONS['Page'];
 
@@ -1773,6 +1775,7 @@ const LABELS = {
   'pnw-loop.html':      { kicker:'Family Trip · Nov 2026',          title:'Pacific Northwest Loop',                   icon:'compass' },
   'rally.html':         { kicker:'Family Game · Dec 2026',          title:'Christmas Rally',                          icon:'flag' },
   'rally-plan.html':    { kicker:'Family Game · Dec 2026',          title:'Rally Plan',                               icon:'clipboard' },
+  'rally-album.html':   { kicker:'Family Game · Dec 2026',          title:'Rally Album',                              icon:'image' },
 };
 // The card wording for a page: its LABELS entry, else a neutral fallback (pages.json title, generic glyph).
 function labelFor(f, man){ return LABELS[f] || { kicker:'Page', title:titleOf(f, man), icon:'Page' }; }
