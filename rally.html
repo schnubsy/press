@@ -122,7 +122,18 @@ h3{margin:0}
 .status .ok{color:var(--green)} .status .warn{color:var(--red)} .status .jn{display:block;color:var(--ink);margin-top:2px}
 /* judges */
 .tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 2px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin-top:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:14px}
+.ovh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ovh .big{margin:0}
+.ovg{display:grid;grid-template-columns:1fr auto auto;column-gap:16px;margin:12px 0 0;font-size:15px;font-variant-numeric:tabular-nums lining-nums}
+.ovg>span{padding:7px 0;border-top:1px solid var(--outline)}
+.ovg .hd{border-top:0;padding-top:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ovg .n{text-align:right;color:var(--muted)}
+.ovg .p{text-align:right;font-weight:600;color:var(--gold)}
+.ovg .zero{color:var(--muted);font-weight:400}
+.jf{display:flex;gap:8px;margin-top:12px}
+.jf select{flex:1;min-width:0;min-height:44px;border-radius:2px;border:1.5px solid var(--outline);background:var(--surface);color:var(--ink);padding:0 10px;font-size:16px}
+.jf .chip{white-space:nowrap}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:12px 14px;margin:10px 0;min-width:0}
 .cols .panel{margin:0}
 .big{font-family:var(--display);font-size:38px;font-weight:500;line-height:1.1;color:var(--gold);font-variant-numeric:lining-nums tabular-nums}
@@ -808,9 +819,10 @@ function lastAct(t){ let l=''; Object.values(t.ans).forEach(a=>{ if(a.updated&&a
 function thumbFor(it){ const b=obj(S.cfg.media).bucket; return it.kind==='video'?'▶':'<img alt="" loading="lazy" src="'+esc(pubUrl(b,it.thumb||it.path))+'">'; }
 function jOverview(){
   const cols=S.J.teams.map(t=>{ const sc=tScore(t), la=lastAct(t);
-    return '<div class="panel"><div class="tn"><b>'+esc(t.name)+'</b></div><div class="big">'+sc.total+'</div><div class="small muted">'+sc.done+' of '+sc.of+' done</div>'+
-      '<ul class="zl">'+zones().map(z=>{ const ms=S.missions.filter(m=>m.zone===String(z.code)&&!m.x.info); if(!ms.length) return '';
-        return '<li><span>'+esc(z.name||z.code)+'</span><span><b>'+ms.reduce((a,m)=>a+((sc.per[m.key]||{}).v||0),0)+' pts</b> · '+ms.filter(m=>(sc.per[m.key]||{}).acc).length+'/'+ms.length+'</span></li>'; }).join('')+'</ul>'+
+    return '<div class="panel"><div class="ovh"><b class="tn">'+esc(t.name)+'</b><span class="big">'+sc.total+'</span></div><div class="small muted">'+sc.done+' of '+sc.of+' missions done</div>'+
+      '<div class="ovg"><span class="hd">Zone</span><span class="hd n">Done</span><span class="hd p">Pts</span>'+zones().map(z=>{ const ms=S.missions.filter(m=>m.zone===String(z.code)&&!m.x.info); if(!ms.length) return '';
+        const pts=ms.reduce((a,m)=>a+((sc.per[m.key]||{}).v||0),0), dn=ms.filter(m=>(sc.per[m.key]||{}).acc).length;
+        return '<span>'+esc(ZSHORT[String(z.code)]||z.name||z.code)+'</span><span class="n">'+dn+'/'+ms.length+'</span><span class="p'+(pts?'':' zero')+'">'+pts+'</span>'; }).join('')+'</div>'+
       '<div class="small muted" style="margin-top:6px">Last activity '+(la?esc(fmtTime(la)):'—')+'</div></div>'; }).join('');
   const feed=[]; S.J.teams.forEach(t=>Object.keys(t.ans).forEach(k=>arr(t.ans[k].items).forEach(it=>feed.push({t,k,it}))));
   feed.sort((a,b)=>String(b.it.at).localeCompare(String(a.it.at)));
@@ -849,10 +861,9 @@ function jList(){
 function jReview(){
   const z=S.J.zone||(zones()[0]?String(zones()[0].code):''), q=S.J.q.trim().toLowerCase();
   const waiting=S.missions.reduce((n,m)=>n+jTeams().filter(t=>jNeeds(t,m)).length,0);
-  return '<div class="chips" role="group" aria-label="Show"><button class="chip" data-jf="todo" aria-pressed="'+(!!S.J.todo)+'">Not judged yet ('+waiting+')</button></div>'+
-    '<div class="chips" role="group" aria-label="Team"><button class="chip" data-jteam="" aria-pressed="'+(!S.J.team)+'">All teams</button>'+
-      S.J.teams.map(t=>'<button class="chip" data-jteam="'+esc(t.code)+'" aria-pressed="'+(S.J.team===t.code)+'">'+esc(t.name)+'</button>').join('')+'</div>'+
-    (S.J.todo?'':'<div class="chips" role="group" aria-label="Zone">'+zones().map(x=>'<button class="chip" data-jz="'+esc(x.code)+'" aria-pressed="'+(!q&&String(x.code)===z)+'">'+esc(x.name||x.code)+'</button>').join('')+'</div>')+
+  return '<div class="jf"><select id="jteam" aria-label="Team"><option value="">All teams</option>'+S.J.teams.map(t=>'<option value="'+esc(t.code)+'"'+(S.J.team===t.code?' selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select>'+
+      '<button class="chip" data-jf="todo" aria-pressed="'+(!!S.J.todo)+'">To judge · '+waiting+'</button></div>'+
+    (S.J.todo?'':'<nav class="znav" aria-label="Zone">'+zones().map(x=>'<button data-jz="'+esc(x.code)+'" aria-pressed="'+(!q&&String(x.code)===z)+'">'+esc(ZSHORT[String(x.code)]||x.name||x.code)+'</button>').join('')+'</nav>')+
     '<input class="search" id="jq" type="search" placeholder="Search missions" aria-label="Search missions" value="'+esc(S.J.q)+'" autocomplete="off">'+
     '<div id="jlist">'+jList()+'</div>';
 }
@@ -886,6 +897,7 @@ function renderJudge(){
     '<div class="tabs" role="group" aria-label="Judges">'+JTABS.map(t=>'<button class="chip" data-jt="'+t[0]+'" aria-pressed="'+(T===t[0])+'">'+t[1]+'</button>').join('')+'</div></header>'+
     '<main id="main" data-tab="'+T+'">'+V[T]()+'</main>';
   paintStatus();
+  const zn=$('#main .znav'), on=zn&&zn.querySelector('[aria-pressed="true"]'); if(zn&&on) zn.scrollLeft=Math.max(0,on.offsetLeft-zn.offsetLeft-(zn.clientWidth-on.offsetWidth)/2);
   if(S.J.focus){ const el=document.getElementById('j-'+S.J.focus); S.J.focus=''; if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'}); }
 }
 
@@ -1023,6 +1035,7 @@ document.addEventListener('input',e=>{
   const el=e.target, d=el.dataset;
   if(d.txt){ clearTimeout(typingT[d.txt]); typingT[d.txt]=setTimeout(()=>saveText(d.txt,el.value),800); }
   else if(el.id==='q'){ S.q=el.value; const l=$('#list'); if(l) l.innerHTML=listHtml(); }
+  else if(el.id==='jteam'){ S.J.team=el.value; renderJudge(); }
   else if(el.id==='jq'){ S.J.q=el.value; const l=$('#jlist'); if(l) l.innerHTML=jList(); }
 });
 document.addEventListener('focusout',e=>{ const d=e.target.dataset||{}; if(d.txt) saveText(d.txt,e.target.value); });
