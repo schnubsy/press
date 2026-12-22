@@ -162,14 +162,15 @@ test('inside the family wing the title keeps the door\'s teal; the private wing 
   expect(await grad()).toContain('rgb(183, 168, 255)');
 });
 
-test('family wing card titles are teal; lobby card titles are not', async ({ page, context }) => {
+test('family wing: the small text above each card title is teal, titles stay white; the lobby keeps rose', async ({ page, context }) => {
   await harness(page, context);
-  const color = () => page.locator('.tw-card h3').first().evaluate(e => getComputedStyle(e).color);
+  const color = (sel) => page.locator('.tw-card ' + sel).first().evaluate(e => getComputedStyle(e).color);
   await page.goto(base + '/');
   await expect(page.locator('.tw-card').first()).toBeVisible();
-  expect(await color()).toBe('rgb(237, 231, 242)');
+  expect(await color('.k')).toBe('rgb(231, 166, 199)');
   await page.addInitScript(() => localStorage.setItem('press:family:v1', JSON.stringify({ access_token: 'a.b.c', refresh_token: 'r', expires_at: Date.now() + 3600e3, email: 'mark@fam.test', name: 'Mark' })));
   await page.goto(base + '/?view=family');
   await expect(page.locator('.tw-card')).toHaveCount(1);
-  expect(await color()).toBe('rgb(161, 218, 206)');
+  expect(await color('.k')).toBe('rgb(126, 199, 192)');
+  expect(await color('h3')).toBe('rgb(237, 231, 242)');
 });
