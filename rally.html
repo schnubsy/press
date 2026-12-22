@@ -121,7 +121,9 @@ h3{margin:0}
 .status{margin-top:10px;font-size:14px;color:var(--muted);min-height:20px}
 .status .ok{color:var(--green)} .status .warn{color:var(--red)} .status .jn{display:block;color:var(--ink);margin-top:2px}
 /* judges */
-.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 2px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:12px 16px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .chip{white-space:nowrap}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:14px}
 .ovh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .ovh .big{margin:0}
@@ -897,7 +899,7 @@ function renderJudge(){
     '<div class="tabs" role="group" aria-label="Judges">'+JTABS.map(t=>'<button class="chip" data-jt="'+t[0]+'" aria-pressed="'+(T===t[0])+'">'+t[1]+'</button>').join('')+'</div></header>'+
     '<main id="main" data-tab="'+T+'">'+V[T]()+'</main>';
   paintStatus();
-  const zn=$('#main .znav'), on=zn&&zn.querySelector('[aria-pressed="true"]'); if(zn&&on) zn.scrollLeft=Math.max(0,on.offsetLeft-zn.offsetLeft-(zn.clientWidth-on.offsetWidth)/2);
+  ['.tabs','#main .znav'].forEach(q=>{ const zn=$(q), on=zn&&zn.querySelector('[aria-pressed="true"]'); if(on) zn.scrollLeft=Math.max(0,on.offsetLeft-zn.offsetLeft-(zn.clientWidth-on.offsetWidth)/2); });
   if(S.J.focus){ const el=document.getElementById('j-'+S.J.focus); S.J.focus=''; if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'}); }
 }
 
