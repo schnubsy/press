@@ -320,9 +320,9 @@ test('rally judges: overview both teams + feed; override reaches the team total;
   // quick filters: 'Not judged yet' lists only submitted-but-unmarked missions; a team chip narrows to one team
   await jp.click('button[data-jf="todo"]');
   await expect(jp.locator('#jlist .mcard')).not.toHaveCount(0);
-  await jp.click('button[data-jteam="' + T2 + '"]');
+  await jp.selectOption('#jteam', T2);
   await expect(jp.locator('#jlist .tn').filter({ hasText: 'Team Alpha' })).toHaveCount(0);
-  await jp.click('button[data-jteam=""]');
+  await jp.selectOption('#jteam', '');
   await jp.click('button[data-jf="todo"]');
   await jp.click('button[data-jz="ZB"]');
   await expect(jp.locator('#j-2_1 .need')).toHaveText('Needs your score');
