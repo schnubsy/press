@@ -39,11 +39,11 @@ test('scoring: judged — base on upload (default 5), the judges then set the fi
   assert.equal(F.scoreTeam(ms, cfg, {}, {}, {}).of, 3);                              // info never counts toward "done"
   assert.equal(F.maxOf({ judged: true, max: 40 }), 40);
 });
-test('scoring: a judges score REPLACES the automatic value; ok=false scores minus it; clearing goes back to automatic', () => {
+test('scoring: a judges score REPLACES the automatic value; ok=false scores 0; clearing goes back to automatic', () => {
   const ms = [M('a', { pts: 10 })], ans = { a: { text: 'x' } };
   assert.equal(F.scoreTeam(ms, cfg, ans, { a: { pts: 4 } }, {}).total, 4);
   assert.equal(F.scoreTeam(ms, cfg, ans, { a: { pts: 0 } }, {}).total, 0);
-  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { ok: false } }, {}).total, -10);
+  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { ok: false } }, {}).total, 0);   // ✕ = no points, never minus
   assert.equal(F.scoreTeam(ms, cfg, ans, { a: { ok: true } }, {}).total, 10);
   assert.equal(F.scoreTeam(ms, cfg, ans, { a: { pts: null, note: 'n' } }, {}).total, 10);
   assert.equal(F.scoreTeam(ms, cfg, ans, { a: { pts: '' } }, {}).total, 10);
@@ -52,7 +52,7 @@ test('scoring: joker doubles one mission (positive only), flair capped, late × 
   const ms = [M('a', { pts: 10 }), M('b', { pts: 7 })], ans = { a: { text: 'x' }, b: { text: 'y' } };
   const s = F.scoreTeam(ms, cfg, ans, {}, { joker: 'a', flair: 45, late: 3 });
   assert.deepEqual([s.total, s.auto, s.joker, s.flair, s.late], [10 * 2 + 7 + 30 - 6, 17, 10, 30, 6]);
-  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { ok: false } }, { joker: 'a' }).total, -10 + 7);
+  assert.equal(F.scoreTeam(ms, cfg, ans, { a: { ok: false } }, { joker: 'a' }).total, 0 + 7);   // a ✕ mission is 0, so the joker adds nothing
   assert.equal(F.scoreTeam(ms, { flairCap: 5 }, ans, {}, { flair: 9 }).flair, 5);
   assert.equal(F.scoreTeam(ms, {}, ans, {}, { flair: 9 }).flair, 9);                 // default cap 30
 });

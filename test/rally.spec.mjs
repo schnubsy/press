@@ -356,7 +356,7 @@ test('rally judges: overview both teams + feed; override reaches the team total;
   await poll(tp);
   await tp.click('button[data-act="home"]');
   await expect(tp.locator('.banner .win')).toHaveText('Team Alpha win!');
-  await expect(tp.locator('.banner')).toContainText('Team Beta: -10');
+  await expect(tp.locator('.banner')).toContainText('Team Beta: 0');
   await jp.click('button[data-act="reveal"]');
   await expect.poll(() => st.db.get(G + '.cfg').extras.reveal).toBe(false);
   await poll(tp);
