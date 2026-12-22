@@ -218,28 +218,6 @@
       "deterministic": false,
       "note": "press-native page (static family trip itinerary, Nov 2026; redacted public copy of a private Claude artifact); no source repo."
     },
-    "rally.html": {
-      "repo": null,
-      "tier": "public",
-      "gate": null,
-      "vendored": null,
-      "release": null,
-      "build": null,
-      "output": null,
-      "deterministic": false,
-      "note": "press-native page (family Christmas rally game, Dec 2026). DB-backed on the shared press_tasks shape (page='rally'); every row is scoped by the x-plan-id header (game / team / judge codes), so the page shows nothing without a code. No codes or mission text live in this repo; no source repo."
-    },
-    "rally-plan.html": {
-      "repo": null,
-      "tier": "public",
-      "gate": null,
-      "vendored": null,
-      "release": null,
-      "build": null,
-      "output": null,
-      "deterministic": false,
-      "note": "press-native page (the judges' plan for the Christmas rally, Dec 2026; arc/rally-plan). A shell: the plan loads at runtime from press_tasks (page='rally') behind a judge code, scoped by the x-plan-id header; its only writes are per-item to-do tick rows. No plan text, codes or rows live in this repo; no source repo."
-    },
     "rally-album.html": {
       "repo": null,
       "tier": "public",
@@ -257,6 +235,16 @@
       "to": "thrift-shop.html",
       "source": "thrift-shop: redirect/card-scout.html",
       "why": "Card Scout → Thrift Shop rename (2026-10-14): old bookmarks + the iPhone home-screen icon. Not a page: no card, no pages.json/spaces.json/LABELS entry."
+    },
+    "rally.html": {
+      "to": "rally-album.html",
+      "source": "press-native stub",
+      "why": "The 2026 Christmas rally ended 2026-12-21 (arc/rally-retire): players' old links open the album. Not a page: no card, no pages.json/LABELS entry."
+    },
+    "rally-plan.html": {
+      "to": "rally-album.html",
+      "source": "press-native stub",
+      "why": "The judges' plan for the ended 2026 rally (arc/rally-retire). Same exception as rally.html."
     }
   }
 }

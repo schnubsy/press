@@ -158,13 +158,9 @@ referenced by their paired page and committed together.
 **Rally album (press-native, public, static; arc/rally-album 2026-12-22).** `rally-album.html` + `rally-album/` = the finished
 game's archive: data inlined, relative paths only, so the same two items open offline from a folder. No DB, no codes, `noindex`.
 
-**Rally pages (press-native, public; arc/rally-v2 2026-12-20).** `rally.html` = the team app + the judges' control room;
-`rally-plan.html` = the judges' plan + printable team / judge sheets. Both are shells: one lowercase code field resolves
-by trying the headers `rally:t:<code>` and `rally:j:<code>` (`*.meta`); every game, team and judge row is `press_tasks`
-page=`rally` behind its `x-plan-id`; answer photos/videos go to Supabase Storage (public bucket + prefix from `<G>.cfg`
-extras.media) through an on-device IndexedDB outbox. Scoring is ONE pure function (`scoreTeam`, `test/rally.test.mjs`).
-Reveal = judges write `cfg.reveal` + `cfg.results` [{name,total}] (teams cannot read each other's rows). No codes,
-mission or plan text in this repo.
+**Rally game (retired 2026-12-22, arc/rally-retire).** `rally.html` + `rally-plan.html` are redirect stubs to the album. The app,
+its tests and art are in git before this arc; its `press_tasks` rows (page=`rally`) and uploads were deleted. Mark keeps the private
+next-year kit (data, tools, rebuild guide).
 
 **Redirect stubs (named exception, 2026-10-14).** A root `.html` that is NOT a page: an old file name kept only so
 bookmarks / home-screen icons still land after a rename. Listed in `tenants.json` → `redirects` (`{old: {to, source,
