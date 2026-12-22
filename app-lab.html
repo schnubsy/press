@@ -18,33 +18,38 @@
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
 body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-main { max-width: 640px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom)); }
-header { margin-bottom: 20px; }
+main { max-width: 640px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom)); }
+.back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px 0 0; color: var(--chip-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.back:focus-visible { outline: none; border-radius: 8px; box-shadow: var(--focus); }
+header { margin-bottom: 14px; }
 h1 { margin: 0 0 4px; font-size: 28px; font-weight: 800; letter-spacing: -0.01em; }
 header p { margin: 0; color: var(--ink-2); }
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-li { background: var(--surface); border-radius: 18px; padding: 18px 18px 16px; box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 10px; }
-.top { display: flex; align-items: center; gap: 12px; }
-.mark { width: 44px; height: 44px; border-radius: 12px; flex: none; }
-h2 { margin: 0; font-size: 18px; font-weight: 700; }
-.line { margin: 0; color: var(--ink-2); }
-.status { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; background: var(--chip); color: var(--chip-ink); font-size: 13px; font-weight: 600; justify-self: start; }
-.open { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; justify-self: start; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+li { background: var(--surface); border-radius: 14px; padding: 8px 12px 10px; box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 4px; }
+.top { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.mark { width: 32px; height: 32px; border-radius: 9px; flex: none; }
+h2 { margin: 0; flex: 1; min-width: 0; font-size: 16px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.line { margin: 0; font-size: 14px; line-height: 1.4; }
+.meta { margin: 0; font-size: 12px; line-height: 1.4; color: var(--ink-2); }
+.status { font-weight: 600; color: var(--chip-ink); }
+.open { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700; text-decoration: none; }
 .open:focus-visible, .retry:focus-visible { outline: none; box-shadow: var(--focus); }
 .open.alt { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .open.alt:focus-visible { box-shadow: inset 0 0 0 1.5px var(--accent), var(--focus); }
+@media (max-width: 360px) { .open { padding: 0 9px; font-size: 13px; } .top { gap: 8px; } }
 .primary { display: contents; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions { display: flex; flex: none; gap: 6px; }
 .msg { background: var(--surface); border-radius: 18px; padding: 18px; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); display: grid; gap: 12px; justify-items: start; }
 .msg p { margin: 0; }
 .retry { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--chip); color: var(--chip-ink); font: inherit; font-weight: 700; cursor: pointer; }
-.note { font-size: 13px; color: var(--ink-2); }
 .foot { margin-top: 20px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
 [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <main id="app-lab" hidden data-testid="app-lab">
+  <a class="back" href="index.html?view=family" data-testid="app-lab.back">← Family Wing</a>
   <header>
     <h1>App Lab</h1>
     <p>Apple apps in development, as web prototypes. Try them, break them, tell Mark.</p>
@@ -692,15 +697,23 @@ h2 { margin: 0; font-size: 18px; font-weight: 700; }
       top.appendChild(img);
     }
     var h2 = document.createElement('h2'); h2.textContent = p.name; top.appendChild(h2);
-    li.appendChild(top);
+    li.appendChild(top);   // the buttons join this row below, so a card is one row + its text
     if (p.line) { var line = document.createElement('p'); line.className = 'line'; line.textContent = p.line; li.appendChild(line); }
-    if (p.status) { var st = document.createElement('span'); st.className = 'status'; st.textContent = p.status; li.appendChild(st); }
+    if (p.status || p.note) {
+      var meta = document.createElement('p'); meta.className = 'meta';
+      if (p.status) { var st = document.createElement('span'); st.className = 'status'; st.textContent = p.status; meta.appendChild(st); }
+      if (p.status && p.note) meta.appendChild(document.createTextNode(' — '));
+      if (p.note) { var note = document.createElement('span'); note.className = 'note'; note.textContent = p.note; meta.appendChild(note); }
+      li.appendChild(meta);
+    }
     var actions = document.createElement('div'); actions.className = 'actions';
     var links = [];
+    // short visible labels keep every button on the title row; the aria-label carries the full "Open <view> · <app>"
+    var both = p.views.indexOf('iphone') !== -1 && p.views.indexOf('desktop') !== -1;
     if (p.views.indexOf('iphone') !== -1)
-      links.push(link('Open iPhone', 'app-lab/frame.html?app=' + encodeURIComponent(p.id), 'Open iPhone · ' + p.name, 'app-lab.open-iphone'));
+      links.push(link(both ? 'iPhone' : 'Open', 'app-lab/frame.html?app=' + encodeURIComponent(p.id), 'Open iPhone · ' + p.name, 'app-lab.open-iphone'));
     if (p.views.indexOf('desktop') !== -1)
-      links.push(link('Open desktop', p.href, 'Open desktop · ' + p.name, 'app-lab.open-desktop'));
+      links.push(link(both ? 'Desktop' : 'Open', p.href, 'Open desktop · ' + p.name, 'app-lab.open-desktop'));
     // One element holds one data-testid: the PRIMARY (first) link sits in a display:contents wrapper that keeps the
     // pre-list `app-lab.open` id (back-compat); the link itself carries its view id.
     links.forEach(function (a, i) {
@@ -708,8 +721,7 @@ h2 { margin: 0; font-size: 18px; font-weight: 700; }
       else { a.className = 'open alt'; actions.appendChild(a); }
     });
     if (!links.length) return null;
-    li.appendChild(actions);
-    if (p.note) { var note = document.createElement('span'); note.className = 'note'; note.textContent = p.note; li.appendChild(note); }
+    top.appendChild(actions);
     return li;
   }
   var list = document.getElementById('prototypes');
