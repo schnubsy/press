@@ -450,6 +450,31 @@
   .herovalue{font-size:28px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   .tlabel{font-size:13px;color:var(--ink-2)}
   .bykind{font-size:13px;color:var(--ink-2);padding:0 0 var(--s3)}
+  /* purchases-report S2: the entry row + the Purchases page (Settings › Savings › See all purchases) */
+  .navrow{width:100%;border:0;background:transparent;text-align:left;cursor:pointer}
+  .navrow .rc{gap:var(--s2);color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .navrow svg{width:12px;height:12px;transform:rotate(-90deg);color:var(--accent-text)}
+  .pback{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--tap);min-width:var(--tap);padding:0 var(--s2) 0 0;border:0;background:transparent;color:var(--accent-text);font-size:15px;font-weight:600;cursor:pointer}
+  .pback svg{width:14px;height:14px;transform:rotate(90deg)}
+  #purch-title:focus{outline:none}
+  #purch-view{display:flex;margin:0 0 var(--s3)}
+  #purch-view .segbtn{flex:1 1 0;font-size:14px}
+  .ptotal{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);padding:var(--s2) var(--s2) 0}
+  .ptotal .herovalue{font-size:22px}
+  .pmiss{margin:0;padding:0 var(--s2);font-size:13px;color:var(--ink-2)}
+  .pmonth{display:flex;align-items:baseline;gap:var(--s2);margin:var(--s4) 0 var(--s2);padding:0 var(--s2);font-size:15px;font-weight:650}
+  .pmonth .pcount{font-weight:500;color:var(--ink-3)}
+  .pmonth .psub{margin-left:auto;font-variant-numeric:tabular-nums}
+  .plist{list-style:none;margin:0}
+  .plist li+li{border-top:1px solid var(--line)}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s3);align-content:center;width:100%;min-height:var(--tap);padding:var(--s2) 0;border:0;background:transparent;text-align:left;color:var(--ink)}
+  button.prow{cursor:pointer}
+  .prow .pname{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+  .prow .pdate{font-size:13px;font-weight:400;color:var(--ink-2)}
+  .prow .pamt{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .prow .pamt.none{font-size:13px;font-weight:500;color:var(--ink-2)}
+  .prow .pline{grid-column:1/-1;font-size:13px;line-height:1.35;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .pmore{display:flex;justify-content:center;margin-top:var(--s3)}
   .glance{list-style:none;margin:0;padding:0}
   .glance li{display:flex;gap:var(--s3);justify-content:space-between;padding:var(--s2) 0;font-size:14px;border-top:1px solid var(--line)}
   .glance li:first-child{border-top:0}
@@ -492,6 +517,7 @@
   .sheet label,.sheet .field>.sub{font-size:13px;font-weight:700;color:var(--ink-2)}
   .sheet select,.sheet textarea,.sheet input{width:100%}
   .sheet .price{margin-top:2px;font-weight:700;font-variant-numeric:tabular-nums}
+  .sheet #saved-err:empty{display:none}
   .sheet .actions{display:flex;gap:var(--s3);justify-content:flex-end;margin-top:var(--s5);flex-wrap:wrap}
   .sheet .actions .unflag{margin-right:auto;color:var(--danger);background:var(--surface-2)}
   .sheet .btn:not(.primary){background:var(--surface-2);color:var(--ink)}
@@ -533,7 +559,7 @@
     <div class="subpanel" id="panel-sales" role="tabpanel" aria-labelledby="tab-sales" hidden><div id="sales"></div></div>
   </section>
   <section id="panel-sources" role="tabpanel" aria-labelledby="tab-sources" hidden><h2 class="ltitle">Sources</h2><div id="sources"></div></section>
-  <section id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden><h2 class="ltitle">Settings</h2><div id="alerts"></div></section>
+  <section id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden><h2 class="ltitle" id="settings-title">Settings</h2><div id="alerts"></div><div id="purchases" hidden></div></section>
 </main>
 <footer>
   <span id="footcadence">Thrift Shop alerts only on deals that beat your rules.</span>
@@ -3162,7 +3188,7 @@
   function ctMonthKey(iso){
     try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit"}).format(new Date(iso)); }catch(e){ return String(iso||"").slice(0,7); }
   }
-  function money(n){ var v=Number(n)||0; return "$"+(Math.abs(v)>=10000?(v/1000).toFixed(1)+"K":v.toFixed(v%1?2:0)); }
+  function money(n){ var v=round2(Number(n)||0); return "$"+(Math.abs(v)>=10000?(v/1000).toFixed(1)+"K":v.toFixed(v%1?2:0)); }
   function metrics(nowMs){
     var sv=state.savings||[], deals=state.deals||[];
     var bought=sv.filter(function(r){ return r.status==="bought"; }), skipped=sv.filter(function(r){ return r.status==="skip"; });
@@ -3200,6 +3226,108 @@
       // polish Slice 5 (Eye P2 "backlog shown twice"): the judge backlog lives ONLY in the Agent health section.
       +'</div></div>';
   }
+  // ---------- Purchases (purchases-report S2, Mark 2026-12-22) ----------
+  // A full-screen page inside Settings (#purchases), opened from Settings › Savings. It renders from the savings rows ALONE —
+  // the deal behind a purchase is pruned after 30 days. paid / face are ONE unit while saved may be Mark's total for several,
+  // so nothing here adds up spending or derives a saving.
+  var PURCH_STEP=50, purchOpen=false, purchView="bought", purchLimit=PURCH_STEP;
+  function numOrNull(x){ if(x==null||String(x).trim()==="") return null; var n=Number(x); return isFinite(n)?n:null; } // the oldest rows store "40.00"
+  function purchAt(r){ return (r.extras&&r.extras.at)||r.updated_at||""; }
+  function purchMonth(r){ var t=Date.parse(purchAt(r)); return isNaN(t)?"":ctMonthKey(new Date(t).toISOString()); }
+  function ctFmt(iso,o){ return new Date(iso).toLocaleDateString("en-US",Object.assign({timeZone:"America/Chicago"},o)); } // the same clock as the month groups
+  function purchRows(status){
+    return (state.savings||[]).filter(function(r){ return r.status===status; })
+      .sort(function(a,b){ return (Date.parse(purchAt(b))||0)-(Date.parse(purchAt(a))||0)||String(a.item_id).localeCompare(String(b.item_id)); });
+  }
+  // "Costco · the deal's wording"; no wording ⇒ "$50 for $40", else the % off, else just the store — never "null" or a lone "·"
+  function purchLine(r){
+    var e=r.extras||{}, face=numOrNull(e.face), paid=numOrNull(e.paid), p=numOrNull(e.pct);
+    var what=String(e.headline||"").trim()||(face!=null&&paid!=null?money(face)+" for "+money(paid):(p!=null?Math.round(p)+"% off":""));
+    return [String(e.retailer||"").trim(),what].filter(Boolean).join(" · ");
+  }
+  function purchRow(r){
+    var e=r.extras||{}, bought=r.status==="bought", saved=numOrNull(e.saved), line=purchLine(r);
+    var day=isNaN(Date.parse(purchAt(r)))?"":ctFmt(purchAt(r),{month:"short",day:"numeric"});
+    var date=(bought&&e.kind==="offer"?"Used ":"")+day;
+    var body='<span class="pname">'+esc(r.title||"Unknown")+(date.trim()?' <span class="pdate">· '+esc(date.trim())+'</span>':'')+'</span>'
+      +(bought?(saved==null?'<span class="pamt none">Add amount</span>':'<span class="pamt"><span class="vh">saved </span>'+esc(money(saved))+'</span>'):'')
+      +(line?'<span class="pline">'+esc(line)+'</span>':'');
+    return '<li>'+(bought?'<button class="prow" type="button" data-purch="'+esc(r.item_id)+'">'+body+(saved==null?'':'<span class="vh">Change the saved amount</span>')+'</button>'
+      :'<div class="prow">'+body+'</div>')+'</li>';
+  }
+  function purchMonths(rows,all,bought){
+    var html="", cur=null, months={}, keys=all.map(purchMonth); // count + subtotal of the WHOLE month, also while "Show more" hides part of it
+    all.forEach(function(x,i){ var m=months[keys[i]]||(months[keys[i]]={n:0,saved:0}); m.n++; m.saved+=numOrNull(x.extras&&x.extras.saved)||0; });
+    rows.forEach(function(r,i){ // rows = the first rows of all
+      var k=keys[i];
+      if(k!==cur){
+        if(cur!==null) html+='</ul>'; cur=k;
+        html+='<h3 class="pmonth"><span>'+esc(k?ctFmt(k+"-15T12:00:00Z",{month:"long",year:"numeric"}):"No date")+'</span><span class="pcount">'+months[k].n+'</span>'
+          +(bought?'<span class="psub"><span class="vh">saved </span>'+esc(money(months[k].saved))+'</span>':'')+'</h3><ul class="group plist">';
+      }
+      html+=purchRow(r);
+    });
+    return html+(cur!==null?'</ul>':'');
+  }
+  function purchasesEntry(){
+    return '<div class="group"><button class="lrow navrow" type="button" id="see-purchases"><span class="rl"><span class="lab">See all purchases</span></span>'
+      +'<span class="rc"><span id="see-purchases-n">'+purchRows("bought").length+'</span>'+CHEV+'</span></button></div>';
+  }
+  function renderPurchases(){
+    var host=el("purchases"); if(!host) return;
+    if(!purchOpen){ host.innerHTML=""; return; }
+    var act=document.activeElement, keep=act&&host.contains(act)?(act.id?"#"+act.id:act.getAttribute("data-purch")):null; // a re-render never drops focus
+    var html='<button class="pback" type="button" id="purch-back">'+CHEV+'<span>Settings</span></button><h2 class="ltitle" id="purch-title" tabindex="-1">Purchases</h2>';
+    if(state.locked||!planId()){ host.innerHTML=html+lockedPanel(); return; }
+    var bought=purchRows("bought"), skipped=purchRows("skip"), isB=purchView==="bought", all=isB?bought:skipped, rows=isB?all:all.slice(0,purchLimit);
+    html+='<div class="seg" role="group" aria-label="Show" id="purch-view">'+[["bought","Bought",bought.length],["skip","Skipped",skipped.length]].map(function(o){ var on=o[0]===purchView;
+      return '<button type="button" class="segbtn'+(on?" on":"")+'" id="purch-'+o[0]+'" data-purchview="'+o[0]+'" aria-pressed="'+on+'">'+o[1]+' '+o[2]+'</button>'; }).join("")+'</div>';
+    if(!all.length) html+='<div class="group"><div class="empty">'+(isB?"Nothing bought yet":"Nothing skipped yet")+'</div></div>';
+    else {
+      if(isB){
+        var miss=bought.filter(function(r){ return numOrNull(r.extras&&r.extras.saved)==null; }).length;
+        html+='<div class="ptotal"><span class="tlabel">Total saved</span><span class="herovalue" id="purch-total">'+esc(money(metrics(Date.now()).total))+'</span></div>'
+          +(miss?'<p class="pmiss" id="purch-missing">'+(miss===1?"1 purchase has":miss+" purchases have")+' no amount yet</p>':'');
+      }
+      html+=purchMonths(rows,all,isB);
+      if(rows.length<all.length) html+='<div class="pmore"><button class="btn" type="button" id="purch-more">Show more</button></div>';
+    }
+    host.innerHTML=html;
+    if(keep){ var k=keep.charAt(0)==="#"?el(keep.slice(1)):purchEl(keep); if(k) k.focus({preventScroll:true}); }
+  }
+  function purchEl(id){ return [].slice.call(document.querySelectorAll("#purchases [data-purch]")).filter(function(b){ return b.getAttribute("data-purch")===id; })[0]||null; }
+  function showMorePurchases(){
+    var from=purchLimit; purchLimit+=PURCH_STEP; renderPurchases();
+    var first=document.querySelectorAll("#purchases .prow")[from]; if(first){ first.tabIndex=-1; first.focus({preventScroll:true}); } // reading goes on where it stopped
+  }
+  // Shows / hides the page inside the Settings panel. selectTab() calls it, so leaving for any tab closes the page.
+  function setPurchases(on){
+    var was=purchOpen; purchOpen=on; purchLeaving=false;
+    if(on&&!was){ purchView="bought"; purchLimit=PURCH_STEP; }
+    el("settings-title").hidden=on; el("alerts").hidden=on; el("purchases").hidden=!on;
+    if(was&&!on&&savedSheetRow) hideSavedSheet(); // the back gesture closes the amount sheet with the page
+    if(on||was) renderPurchases();
+    if(on&&!was) window.scrollTo(0,0);
+  }
+  // The entry row adds ONE history entry, so the iPhone back gesture returns to Settings › Savings.
+  function openPurchases(){
+    try{ history.pushState({purchases:true},"","#purchases"); }catch(e){}
+    selectTab("tab-alerts",{purchases:true}); el("purch-title").focus({preventScroll:true});
+  }
+  var purchLeaving=false;
+  function leavePurchases(){
+    if(purchLeaving) return; // a double tap must not go back twice
+    if(history.state&&history.state.purchases){ purchLeaving=true; history.back(); return; } // routeHash finishes the return
+    selectTab("tab-alerts"); backToSavings(); // the history API was refused (no entry of ours to go back to)
+  }
+  function backToSavings(){
+    toggleSection("alerts:savings",true);
+    var b=el("see-purchases"); if(b){ b.focus({preventScroll:true}); b.scrollIntoView({block:"center"}); }
+  }
+  document.addEventListener("keydown", function(ev){
+    if(ev.key!=="Escape"||ev.defaultPrevented||!purchOpen||el("panel-alerts").hidden||document.querySelector(".sheet-backdrop:not([hidden])")) return;
+    ev.preventDefault(); leavePurchases();
+  });
   // Slice 1: iPhone push health + a one-tap "Send test push". The health line reads the push-health
   // row the tick/test stamps; the button POSTs {action:'test_push'} to the Edge Function, gated on the
   // page's x-plan-id sync_id (no shared secret on the page). The real Pushover outcome shows inline.
@@ -3386,7 +3514,7 @@
       // Enhancements Slice 5: the full plumbing test's step-by-step result (source fetch · judge · push · email).
       +'<ul class="steps" id="full-test-result" role="status" aria-live="polite" aria-label="Full test result"></ul>'
       +'</div>'+secEnd();
-    html+=groupHead("alerts","savings","Savings",money(metrics(Date.now()).total))+metricsCard()+secEnd();
+    html+=groupHead("alerts","savings","Savings",money(metrics(Date.now()).total))+purchasesEntry()+metricsCard()+secEnd();
     html+=groupHead("alerts","bad","Bad backlog",unprocessedBad().length);
     html+=badBacklogCard()+secEnd();
     html+=groupHead("alerts","learned","What I’ve learned",LEARNED.length);
@@ -3443,7 +3571,7 @@
     var fc=(state.settings&&state.settings.feed_cadence)||"3x-day";
     f.textContent="Thrift Shop alerts only on deals that beat your rules — feeds checked "+cadencePhrase(fc)+".";
   }
-  function renderAll(){ renderFeed(); renderFeedBadge(); renderSales(); renderSources(); renderRules(); renderAlerts(); renderFooter(); renderSrcBadge(); }
+  function renderAll(){ renderFeed(); renderFeedBadge(); renderSales(); renderSources(); renderRules(); renderAlerts(); renderPurchases(); renderFooter(); renderSrcBadge(); }
 
   // ---------- interactions ----------
   // polish Slice 5: a role="switch" carries aria-checked only (aria-pressed is not allowed on it — axe aria-allowed-attr).
@@ -3504,6 +3632,12 @@
     // then the keypad). Tapping the pressed button again is still a plain undo.
     if(buy){ var bd=find(state.deals,buy); if(bd&&bd.status!=="bought"){ boughtNow(buy,b); return; } markDeal(buy,"bought"); return; }
     if(skip){ markDeal(skip,"skip"); return; }
+    // purchases-report S2: the Purchases page
+    if(b.id==="see-purchases"){ openPurchases(); return; }
+    if(b.id==="purch-back"){ leavePurchases(); return; }
+    if(b.id==="purch-more"){ showMorePurchases(); return; }
+    var pr=b.getAttribute("data-purch"); if(pr){ openPurchaseSheet(pr); return; }
+    var pv=b.getAttribute("data-purchview"); if(pv){ purchView=pv; purchLimit=PURCH_STEP; renderPurchases(); return; }
     if(b.id==="saved-cancel"){ closeSavedSheet(); return; }
     if(b.id==="saved-save"){ saveSavedSheet(); return; }
     // Inbox arc Slice 6: Bad opens the in-page sheet. polish Slice 4: tapping a FLAGGED Bad never undoes
@@ -3774,10 +3908,16 @@
     var paid=k==="card"?netForFace(d):null; paid=paid!=null?Number(paid):null;
     // Thrift Shop Slice 5: Mark's own answer in the saved sheet wins; a Skip saves nothing; else the prefill rule.
     var saved=(opts&&opts.savedSet)?opts.saved:(status==="bought"?savedPrefill(d):((face!=null&&paid!=null)?round2(face-paid):null));
-    return {page:PAGE,item_id:"sv-"+d.item_id,title:String(d.brand||KIND_LABEL[k]).slice(0,200),status:status,category:"savings",position:999,
+    var row={page:PAGE,item_id:"sv-"+d.item_id,title:String(d.brand||KIND_LABEL[k]).slice(0,200),status:status,category:"savings",position:999,
       extras:{kind:k,face:face,paid:paid,saved:saved,pct:pct(d),retailer:(d.extras&&d.extras.retailer)||null,source:d.source||null,
-        verdict:d.verdict||null,deal_item_id:d.item_id,at:new Date().toISOString()},updated_at:new Date().toISOString()};
+        verdict:d.verdict||null,deal_item_id:d.item_id,at:(opts&&opts.at)||new Date().toISOString()},updated_at:new Date().toISOString()};
+    // purchases-report S1 (Mark 2026-12-22): a purchase keeps the deal's wording for good — the deal row is pruned after 30 days.
+    if(status==="bought"){ var prev=find(state.savings||[],row.item_id);
+      row.extras.headline=dealHeadline(d)||(opts&&opts.headline)||(prev&&prev.extras&&prev.extras.headline)||null; }
+    return row;
   }
+  // The deal's title, trimmed, max 300 characters — cut by code point (as SQL left()), so an emoji is never split in half.
+  function dealHeadline(d){ return Array.from(String(d.title==null?"":d.title).trim()).slice(0,300).join("")||null; }
   function writeSavings(d,status,opts){
     if(status==="bought"||status==="skip"){
       var row=savingsRow(d,status,opts);
@@ -3841,6 +3981,7 @@
   function rerenderDeals(){
     renderFeedList(); syncFilterUI(); renderFeedBadge();
     if(typeof renderAlerts==="function"&&el("alerts")) renderAlerts();
+    renderPurchases();
   }
   // Undo for markDeal / unflag: put the deal back exactly as the snapshot had it (status, Mark's bad reason +
   // note, and the agent's auto flag + its backlog row).
@@ -3852,7 +3993,7 @@
       // review fix (slice 7): restoring Bought restores Mark's own saved amount (the savings log is kept forever)
       var sv=snap.savedRow&&snap.savedRow.extras;
       if(d.status!==snap.status) p=markDeal(id,snap.status,snap.status==="bad"?{reason:br.reason||"other",note:br.note||""}:null,
-        (snap.status==="bought"&&sv)?{quiet:true,savedSet:true,saved:sv.saved!=null?sv.saved:null}:{quiet:true});
+        (snap.status==="bought"&&sv)?{quiet:true,savedSet:true,saved:sv.saved!=null?sv.saved:null,headline:sv.headline||null,at:sv.at}:{quiet:true,at:sv&&sv.at}); // an Undo keeps the original date (= its month on Purchases)
     } else if(isDecided(d)) p=markDeal(id,d.status,null,{quiet:true});
     // the auto flag is restored only AFTER markDeal's writes settle — its DELETE of bad-<id> and its deal PATCH
     // must never race the re-POST / auto_bad PATCH below.
@@ -3923,12 +4064,14 @@
     return (face!=null&&paid!=null)?round2(face-paid):null;
   }
   var savedSheetFor=null, savedSheetOpener=null, savedSheetEdit=false;
+  var savedSheetRow=null; // purchases-report S3: the savings row (sv- id) being corrected from the Purchases page
   function ensureSavedSheet(){
     var sh=el("saved-sheet"); if(sh) return sh;
     sh=document.createElement("div"); sh.className="sheet-backdrop"; sh.id="saved-sheet"; sh.hidden=true;
     sh.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="saved-title" aria-describedby="saved-desc">'
       +'<h3 id="saved-title">How much did you save?</h3><div class="sub" id="saved-desc">Optional — it adds to your savings totals. Leave it empty if you’re not sure.</div>'
       +'<div class="field"><label for="saved-amt">Saved ($)</label><input id="saved-amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 10"></div>'
+      +'<div class="sub warntext" id="saved-err" role="alert"></div>'
       +'<div class="actions"><button class="btn" type="button" id="saved-cancel">Cancel</button><button class="btn primary" type="button" id="saved-save">Save</button></div></div>';
     document.body.appendChild(sh);
     sh.addEventListener("click", function(ev){ if(ev.target===sh) closeSavedSheet(); });
@@ -3945,7 +4088,7 @@
   // rewrites the ONE savings row (same sv- id) with Mark's amount; it never toggles the status.
   function openSavedSheet(id,opener,sopts){
     var d=find(state.deals,id); if(!d) return;
-    var sh=ensureSavedSheet(); savedSheetFor=id; savedSheetOpener=opener||null; savedSheetEdit=!!(sopts&&sopts.edit);
+    var sh=ensureSavedSheet(); savedSheetRow=null; savedErr(""); savedSheetFor=id; savedSheetOpener=opener||null; savedSheetEdit=!!(sopts&&sopts.edit);
     var used=dealKind(d)==="offer";
     el("saved-title").textContent=(used?"Used — ":"Bought — ")+(d.brand||KIND_LABEL[dealKind(d)])+": how much did you save?";
     var sv=find(state.savings||[],"sv-"+id), cur=sv&&sv.extras?sv.extras.saved:null;
@@ -3953,9 +4096,56 @@
     el("saved-save").textContent=savedSheetEdit?"Save":(used?"Mark used":"Mark bought");
     sh.hidden=false; el("saved-amt").focus(); try{ el("saved-amt").select(); }catch(e){}
   }
-  function closeSavedSheet(){ var sh=el("saved-sheet"); if(sh) sh.hidden=true; var id=savedSheetFor; savedSheetFor=null;
+  // purchases-report S3 (Mark 2026-12-22): tap a purchase to fix its saved amount — from the savings row alone, so it still
+  // works after the deal itself was pruned.
+  function openPurchaseSheet(rowId){
+    var r=find(state.savings||[],rowId); if(!r||r.status!=="bought") return;
+    var sh=ensureSavedSheet(), v=numOrNull(r.extras&&r.extras.saved); savedSheetRow=rowId; savedSheetFor=null; savedSheetEdit=false; savedErr("");
+    el("saved-title").textContent=((r.extras&&r.extras.kind)==="offer"?"Used — ":"Bought — ")+(r.title||"Unknown")+": how much did you save?";
+    el("saved-amt").value=v!=null?String(v):""; el("saved-save").textContent="Save";
+    sh.hidden=false; el("saved-amt").focus(); try{ el("saved-amt").select(); }catch(e){}
+  }
+  function savedErr(msg){ el("saved-err").textContent=msg; if(msg) el("saved-amt").setAttribute("aria-invalid","true"); else el("saved-amt").removeAttribute("aria-invalid"); }
+  function hideSavedSheet(){ var sh=el("saved-sheet"); if(sh) sh.hidden=true; savedSheetRow=null; }
+  function closePurchaseSheet(){ var id=savedSheetRow; hideSavedSheet(); var b=purchEl(id); if(b) b.focus({preventScroll:true}); }
+  function savePurchaseSheet(){
+    var inp=el("saved-amt"), raw=String(inp.value||"").trim(), n=raw===""?null:Number(raw);
+    // a number field reports typed letters as "" — badInput tells them apart from a deliberately empty field
+    if((inp.validity&&inp.validity.badInput)||(n!=null&&!(isFinite(n)&&n>=0))){ savedErr("Enter a dollar amount, or leave it empty."); inp.focus(); return; }
+    var id=savedSheetRow, r=find(state.savings||[],id), amt=n!=null?round2(n):null;
+    closePurchaseSheet();
+    if(r&&numOrNull(r.extras&&r.extras.saved)!==amt) savePurchaseAmount(id,amt);
+  }
+  // Writes ONLY extras.saved: the stored extras are read first and sent back with that one field changed, so a stale copy on
+  // this device can never undo another field (headline, at …). Shown at once; a failed write puts back the last SAVED amount.
+  var purchPending={};
+  function setPurchSaved(id,v){
+    state.savings=(state.savings||[]).map(function(x){ return x.item_id===id?Object.assign({},x,{extras:Object.assign({},x.extras,{saved:v})}):x; });
+    rerenderDeals();
+  }
+  function savePurchaseAmount(id,amt){
+    var r=find(state.savings||[],id), e=r.extras||{}, key=e.deal_item_id||id.replace(/^sv-/,"");
+    var p=purchPending[id]||(purchPending[id]={n:0,base:e.saved!=null?e.saved:null}), turn=++p.n, ok=false;
+    setPurchSaved(id,amt);
+    var q="press_tasks?page=eq."+PAGE+"&item_id=eq."+encodeURIComponent(id);
+    return track(key,after(key).then(function(){
+      return withSave(api(q+"&category=eq.savings&status=eq.bought&select=extras").then(function(g){ if(!g.ok) throw 0; return g.json(); })
+        .then(function(rows){ if(!rows[0]) throw 0; 
+          // the same filters on the write, and the row back as proof: a purchase undone elsewhere meanwhile is a failed save
+          return api(q+"&category=eq.savings&status=eq.bought&select=item_id",{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({extras:Object.assign({},rows[0].extras,{saved:amt})})}); })
+        .then(function(w){ if(!w.ok) throw 0; return w.json(); })
+        .then(function(done){ ok=done.length===1; return {ok:ok}; }));
+    }).then(function(){
+      if(ok) p.base=amt;
+      if(p.n!==turn) return; // a newer edit of the same row is on its way
+      delete purchPending[id]; setPurchSaved(id,p.base); saveLS(); // also when a refresh landed mid-write
+      if(ok) showToast(amt==null?"Saved amount cleared":"Saved amount is now "+money(amt));
+    }));
+  }
+  function closeSavedSheet(){ if(savedSheetRow) return closePurchaseSheet(); var sh=el("saved-sheet"); if(sh) sh.hidden=true; var id=savedSheetFor; savedSheetFor=null;
     var back=id&&document.querySelector('[data-buy="'+id+'"]'); if(back&&back.offsetParent) back.focus(); else if(savedSheetOpener&&savedSheetOpener.isConnected) savedSheetOpener.focus(); }
   function saveSavedSheet(){
+    if(savedSheetRow) return savePurchaseSheet();
     var id=savedSheetFor; if(!id) return closeSavedSheet();
     var raw=String(el("saved-amt").value||"").trim(); var n=raw===""?null:Number(raw);
     var sh=el("saved-sheet"); if(sh) sh.hidden=true; savedSheetFor=null;
@@ -4462,13 +4652,21 @@
       var tab=el("tab-"+name), panel=el("panel-"+name), on=name===dest;
       tab.setAttribute("aria-selected",String(on)); tab.setAttribute("tabindex",on?"0":"-1"); panel.hidden=!on;
     });
-    var h={feed:"#feed",rules:(segPref()==="sales"?"#sales":"#giftcards"),sources:"#sources",alerts:"#settings"}[dest];
+    setPurchases(dest==="alerts"&&!!(opts&&opts.purchases));
+    var h=purchOpen?"#purchases":{feed:"#feed",rules:(segPref()==="sales"?"#sales":"#giftcards"),sources:"#sources",alerts:"#settings"}[dest];
     try{ if(location.hash!==h) history.replaceState(null,"",h); }catch(e){}
     if(dest==="feed"&&opts&&opts.look) markFeedSeen();
   }
-  // deep links: #feed #rules #giftcards #sales #sources #settings (#alerts too)
+  // deep links: #feed #rules #giftcards #sales #sources #settings (#alerts too) #purchases
   var HASH_TAB={feed:"tab-feed",rules:"tab-rules",giftcards:"tab-giftcards","gift-cards":"tab-giftcards",sales:"tab-sales",sources:"tab-sources",settings:"tab-alerts",alerts:"tab-alerts"};
-  function routeHash(){ var k=String(location.hash||"").replace(/^#/,"").toLowerCase(); if(HASH_TAB[k]) selectTab(HASH_TAB[k]); }
+  function routeHash(){ var k=String(location.hash||"").replace(/^#/,"").toLowerCase();
+    if(k==="purchases"){
+      // a bookmark or a typed link: put Settings underneath, so the back gesture returns there instead of leaving the app
+      if(!(history.state&&history.state.purchases)){ try{ history.replaceState(null,"","#settings"); history.pushState({purchases:true},"","#purchases"); }catch(e){} }
+      selectTab("tab-alerts",{purchases:true}); return; }
+    var leaving=purchOpen, t=HASH_TAB[k]||(leaving?"tab-alerts":null); if(!t) return;
+    selectTab(t); if(leaving&&t==="tab-alerts") backToSavings(); // back (button, gesture) from Purchases
+  }
   window.addEventListener("hashchange", routeHash);
   // keyboard: arrows move between the tabs of the nav (and of the segmented control)
   function tabKeys(order){ return function(ev){
@@ -4501,6 +4699,7 @@
     var lost=Object.keys(pendingSaves).length; Object.keys(pendingSaves).forEach(function(id){ clearTimeout(pendingSaves[id].t); delete pendingSaves[id]; });
     // Session lost (Lock now / TTL expiry): drop sensitive data from memory and the screen; the gate
     // re-mounts over the top. Deals are cleared; the page is back behind the passkey.
+    if(savedSheetRow) hideSavedSheet();
     state.deals = []; state.locked = true; stopOutlookPoll(); outlookFlow = null;
     renderAll();
     if(lost) sync("err","Not saved — locked");
