@@ -156,20 +156,27 @@ test('inside the family wing the title keeps the door\'s teal; the private wing 
   const grad = () => page.locator('h2.tw-title').evaluate(e => getComputedStyle(e).backgroundImage);
   await page.goto(base + '/?view=family');
   await expect(page.locator('h2.tw-title')).toHaveText('The Family Wing');
-  expect(await grad()).toContain('rgb(126, 199, 192)');   // #7ec7c0 — the .tw-family door accent
+  await expect.poll(grad).toContain('rgb(126, 199, 192)');   // #7ec7c0 — the .tw-family door accent
   await page.goto(base + '/?view=personal');
   await expect(page.locator('h2.tw-title')).toHaveText('The Private Wing');
-  expect(await grad()).toContain('rgb(183, 168, 255)');
+  await expect.poll(grad).toContain('rgb(183, 168, 255)');
 });
 
-test('family wing card titles are teal; lobby card titles are not', async ({ page, context }) => {
+test('family wing: every accent is the door teal, card titles stay white; the lobby keeps rose + violet', async ({ page, context }) => {
   await harness(page, context);
-  const color = () => page.locator('.tw-card h3').first().evaluate(e => getComputedStyle(e).color);
+  const color = (sel) => page.locator('.tw-card ' + sel).first().evaluate(e => getComputedStyle(e).color);
   await page.goto(base + '/');
   await expect(page.locator('.tw-card').first()).toBeVisible();
-  expect(await color()).toBe('rgb(237, 231, 242)');
+  expect(await color('.k')).toBe('rgb(231, 166, 199)');
+  expect(await color('.ticon')).toBe('rgb(183, 168, 255)');
   await page.addInitScript(() => localStorage.setItem('press:family:v1', JSON.stringify({ access_token: 'a.b.c', refresh_token: 'r', expires_at: Date.now() + 3600e3, email: 'mark@fam.test', name: 'Mark' })));
   await page.goto(base + '/?view=family');
   await expect(page.locator('.tw-card')).toHaveCount(1);
-  expect(await color()).toBe('rgb(161, 218, 206)');
+  expect(await color('.k')).toBe('rgb(126, 199, 192)');
+  expect(await color('.ticon')).toBe('rgb(81, 208, 173)');   // jade — the wing palette's icon shade
+  expect(await color('h3')).toBe('rgb(237, 231, 242)');
+  for (const sel of ['.tw-back', '#famLogout']) {
+    const c = await page.locator(sel).evaluate(e => [getComputedStyle(e).color, getComputedStyle(e, '::before').borderTopColor]);
+    expect(c, sel).toEqual(['rgb(126, 199, 192)', 'rgba(126, 199, 192, 0.4)']);
+  }
 });

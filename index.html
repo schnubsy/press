@@ -144,8 +144,6 @@ body.tw-page{background:var(--tw-stage-gradient);color:var(--tw-ink);font-family
 h2.tw-title{font-family:var(--tw-font-display);font-weight:500;font-size:var(--tw-h1);line-height:1.22;
   letter-spacing:.005em;margin:18px 0 8px;
   background:var(--tw-grad-title);-webkit-background-clip:text;background-clip:text;color:transparent}
-/* the Family Wing keeps its door's teal inside, so the wing you are in is obvious (the private wing stays violet → rose) */
-h2.tw-title.fam{background-image:linear-gradient(92deg,#7ec7c0,#c4ecdf)}
 /* R3.2 — "lit." breaks out of the gradient: white, glowing */
 h2.tw-title .lit{background:none;-webkit-background-clip:initial;background-clip:initial;
   color:#fff;-webkit-text-fill-color:#fff;text-shadow:var(--tw-glow-lit)}
@@ -165,8 +163,6 @@ h2.tw-title .lit{background:none;-webkit-background-clip:initial;background-clip
 .tw-card .k{font-size:var(--tw-eyebrow);letter-spacing:var(--tw-track-eyebrow);text-transform:uppercase;
   color:var(--tw-rose);margin-bottom:6px;display:flex;align-items:center;gap:6px}
 .tw-card h3{font-family:var(--tw-font-display);font-weight:400;font-size:var(--tw-card-title);margin-bottom:3px;line-height:1.3}
-/* inside the Family Wing the card titles carry the wing's teal too (body class, so the drag ghost keeps it) */
-body.tw-fam .tw-card h3{color:#a1dace}
 /* R3.1/R3.4 — labeled "new" pill, flush right, sunrise = early/new */
 .tw-card .newpill{color:var(--tw-violet);flex:none;font-family:var(--tw-font-meta);font-size:8.5px;
   letter-spacing:.1em;text-transform:uppercase;
@@ -306,6 +302,25 @@ body.tw-sorting .tw-card{transition:none}
   /* snag-train 2026-11 (#29): breathing room between the multi-line hero and the meta line on phones — the grid
      stretches both cards to the taller one, so margin-top:auto alone left the taller card's lockline flush under it. */
   .tw-wings .lockline{padding-top:14px}}
+/* ══ the Family Wing theme — inside ?view=family every violet / rose ACCENT becomes the .tw-family door's teal, so the
+   door and the room read as one place. Same dusk stage, glass, type and white titles as the rest of the marquee. Mostly
+   token overrides (body.tw-fam, set by renderFamily); the rules below re-tint the few hard-coded rgba() accents. */
+/* palette: teal #7ec7c0 (the door — small text, buttons, edges) · jade #51d0ad (icons — the same OKLCH lightness + chroma as the violet icons' #B7A8FF) · pale mint #c4ecdf (title's far end) */
+body.tw-fam{
+  --tw-violet:#7ec7c0; --tw-rose:#7ec7c0; --tw-icon:#51d0ad;
+  --tw-grad-title:linear-gradient(92deg,#7ec7c0,#c4ecdf);
+  --tw-border-card:rgba(126,199,192,.18);
+  --tw-shadow-card-hover:0 12px 40px rgba(126,199,192,.2), inset 0 1px 0 rgba(255,255,255,.16);
+  --tw-aurora-field:radial-gradient(520px 340px at 30% -8%, rgba(142,123,232,.3), transparent 62%),
+                    radial-gradient(440px 320px at 92% 20%, rgba(126,199,192,.2), transparent 60%),
+                    radial-gradient(380px 300px at 12% 68%, rgba(142,123,232,.12), transparent 65%),
+                    radial-gradient(420px 340px at 78% 84%, rgba(126,199,192,.12), transparent 65%)}
+body.tw-fam .tw-back::before,body.tw-fam .tw-mini::before{border-color:rgba(126,199,192,.4)}
+body.tw-fam .tw-mini:hover::before{border-color:var(--tw-violet);background:rgba(126,199,192,.12)}
+body.tw-fam .tw-card:hover,body.tw-fam .tw-card.pressing{border-color:rgba(126,199,192,.45)}
+body.tw-fam .tw-card .ticon{filter:drop-shadow(0 0 6px rgba(81,208,173,.45))}
+body.tw-fam .tw-card.dragging{border-color:rgba(126,199,192,.5);background:rgba(126,199,192,.05)}
+body.tw-fam .tw-drag-ghost{box-shadow:0 18px 50px rgba(10,7,22,.7), 0 0 0 1px rgba(126,199,192,.45)}
 /* private-wing view */
 .tw-unlock{padding:32px 24px;border-radius:var(--tw-radius-card);background:var(--tw-glass-card);
   border:1px solid var(--tw-border-card);text-align:center;box-shadow:var(--tw-shadow-card)}
@@ -2669,7 +2684,7 @@ async function renderFamily(root){
   document.body.classList.add('tw-fam');
   const back=`<a class="tw-back" href="index.html">← the marquee</a>`;
   const top=`<div class="tw-top"><span>a safe <b>space</b></span><span>for the four of us</span></div>`;
-  root.innerHTML = back+top+`<h2 class="tw-title fam">The Family Wing</h2><div class="tw-skel"></div>`;
+  root.innerHTML = back+top+`<h2 class="tw-title">The Family Wing</h2><div class="tw-skel"></div>`;
   let man=null;
   try{ const res=await Promise.all([loadManifest(''), loadSpaces()]); man=res[0]; SPACES=normSpaces(res[1]); }
   catch(e){ SPACES=normSpaces(null); }
@@ -2690,7 +2705,7 @@ async function renderFamily(root){
   const body = cards
     ? dek+secbar+cards+hint
     : `<div class="tw-dek">Signed in as ${esc(who.email)}.</div>`+secbar+`<div class="tw-empty"><h3>No family tools yet</h3><p>Pages added to the family wing appear here.</p></div>`;
-  root.innerHTML = back+top+`<h2 class="tw-title fam">The Family Wing</h2>`+body;
+  root.innerHTML = back+top+`<h2 class="tw-title">The Family Wing</h2>`+body;
   const lo=document.getElementById('famLogout');
   if(lo) lo.addEventListener('click', async ()=>{ try{ await window.FamilyGate.signOut(); }catch(e){} renderFamily(root); });
   if(cards) wireDrag(root, {scope:'family', archive:false});
