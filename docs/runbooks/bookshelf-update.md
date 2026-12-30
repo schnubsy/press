@@ -60,7 +60,7 @@ looks different from the list: skip that book, carry on, report it.
 
 ## 5. Read back
 Open the holds and loans again and note for every book on them, not only the ones just changed: place in line, expected
-wait, library, due date. Skip 2025 books: they get no library row for now. Wording for `wait` (the page lights up the near ones): `Any day` · `About 1 week` · `About 4 weeks` · `Several months`.
+wait, library, due date. A book that neither library has as a Kindle ebook gets state `none`, no library, and `wait` exactly `Not at your libraries` (the page prints it on the cover, any year); look at those again each run and clear the row's `wait` when one turns up. Other 2025 books get no library row for now. Wording for `wait` (the page lights up the near ones): `Any day` · `About 1 week` · `About 4 weeks` · `Several months`.
 
 ## 6. Save the library picture
 One row per book looked at. `state`: `available` (ready to borrow) · `loan` · `hold` · `none` (looked, no hold). Every book

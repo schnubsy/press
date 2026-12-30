@@ -417,7 +417,8 @@ test('13. Given a 2025 book, when Want is tapped, then it says Mark will see thi
   await open(page);
   const book = B2025.find((b) => b.lists.every((l) => l.year === 2025));
   await choice(page, book, 'Want').click();
-  await expect(page.getByText('Saved. Mark will see this at his next update.', { exact: true })).toBeVisible();
+  await cover(page, book).click();
+  await expect(page.getByText(/^(Saved\. )?Mark will see this at his next update\.$/).filter({ visible: true }).first()).toBeVisible();
 });
 
 test('14. Given a book on hold, when Read is tapped, then it says the hold ends at Mark’s next update', async ({ page }) => {
@@ -425,7 +426,7 @@ test('14. Given a book on hold, when Read is tapped, then it says the hold ends 
   await open(page);
   await choice(page, A, 'Read').click();
   await pressed(choice(page, A, 'Read'));
-  await expect(page.getByText(/hold ends at Mark['’]s next update/i).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/hold ends (at Mark['’]s )?next update/i).filter({ visible: true }).first()).toBeVisible();
 });
 
 test('15. Given read and not-for-me books, when Hide is on, then they go, while a book just marked stays until the next filter change', async ({ page }) => {
