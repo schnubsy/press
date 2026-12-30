@@ -10,7 +10,7 @@
 // character-for-character identical across src/vault.js, index.html and src/gate.js.
 //
 // SECOND SOURCE (arc/marquee-wings-monitor slice 2): src/family-gate.js is inlined VERBATIM into the
-// two press-native pages that boot it without a <script src> — index.html (the Family-Wing door) and
+// three press-native pages that boot it without a <script src> — index.html (the Family-Wing door), bookshelf.html and
 // perth.html (a family tenant with no source repo). Those blocks have no markers (they predate this
 // guard); each is located by its own header line ` * press family-gate.js` through the module's closing
 // `})(typeof globalThis !== 'undefined' ? globalThis : this);`. Same write / --check contract.
@@ -66,7 +66,7 @@ for (const c of carriers) {
 // ── family-gate carriers ─────────────────────────────────────────────────────
 const fgate = readFileSync(join(ROOT, 'src', 'family-gate.js'), 'utf8').replace(/\s+$/, '');
 const FG_BLOCK_RE = /\/\* =+\n \* press family-gate\.js[\s\S]*?\}\)\(typeof globalThis !== 'undefined' \? globalThis : this\);/;
-for (const label of ['index.html', 'perth.html']) {
+for (const label of ['index.html', 'perth.html', 'bookshelf.html']) {
   const path = join(ROOT, label);
   const src = readFileSync(path, 'utf8');
   if (!FG_BLOCK_RE.test(src)) { console.error(`inline-family-gate: no inlined family-gate block in ${label}`); process.exit(2); }

@@ -229,16 +229,16 @@ test('requestView — maps every verdict to the blocked-screen state', () => {
   assert.equal(G.requestView(null).err, true, 'garbage in -> a graceful error, never a throw');
 });
 
-// The two press-native carriers inline src/family-gate.js verbatim (tools/inline-vault.mjs guards the
+// The three press-native carriers inline src/family-gate.js verbatim (tools/inline-vault.mjs guards the
 // same in the gauntlet's inline stage; this is the unit-level belt so `npm test` alone catches drift).
-test('index.html + perth.html inline src/family-gate.js byte-for-byte', async () => {
+test('index.html + perth.html + bookshelf.html inline src/family-gate.js byte-for-byte', async () => {
   const { readFileSync } = await import('node:fs');
   const { fileURLToPath } = await import('node:url');
   const { dirname, join } = await import('node:path');
   const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
   const src = readFileSync(join(ROOT, 'src', 'family-gate.js'), 'utf8').replace(/\s+$/, '');
   const RE = /\/\* =+\n \* press family-gate\.js[\s\S]*?\}\)\(typeof globalThis !== 'undefined' \? globalThis : this\);/;
-  for (const page of ['index.html', 'perth.html']) {
+  for (const page of ['index.html', 'perth.html', 'bookshelf.html']) {
     const m = readFileSync(join(ROOT, page), 'utf8').match(RE);
     assert.ok(m, `${page} carries an inlined family-gate block`);
     assert.equal(m[0], src, `${page}'s inlined family-gate drifted — run: node tools/inline-vault.mjs`);

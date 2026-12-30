@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Barb’s Bookshelf</title>
+<meta name="page-title" content="Barb’s Bookshelf">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSI2NCIgeTI9IjY0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjNDNzc2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTlFQ0VGIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxQjIwMjciLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4IDgpIHNjYWxlKDIpIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yIDNoNmE0IDQgMCAwIDEgNCA0djE0YTMgMyAwIDAgMC0zLTNIMnoiLz48cGF0aCBkPSJNMjIgM2gtNmE0IDQgMCAwIDAtNCA0djE0YTMgMyAwIDAgMSAzLTNoN3oiLz48L2c+PC9zdmc+">
+<meta name="theme-color" content="#1b2027">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<meta name="description" content="The year’s best-book lists, what to read next, and where each book stands at the library.">
+<!--
+  bookshelf.html — The Press · Family Wing · Barb's Bookshelf (arc bookshelf, 2026-12-30)
+  Design: docs/specs/bookshelf/design.dc.html ("Lamplight") — a port, not a redesign.
+  Books: bookshelf-assets/books.json (public list facts). Covers: the book site's image host, no referrer.
+  Marks + library status: public.press_bookshelf_marks / press_bookshelf_library (db/20261230_bookshelf.sql), read only
+  after FamilyGate.require('bookshelf.html') resolves. RLS decides who reads and who marks; this page only asks.
+  The page never talks to the library: Mark's update run does (docs/runbooks/bookshelf-update.md).
+  Single file, no build step. The family gate is inlined by tools/inline-vault.mjs — edit src/family-gate.js, not here.
+-->
+<style>
+@font-face{font-family:'Lora';font-style:normal;font-weight:400;font-display:swap;src:url(bookshelf-assets/fonts/lora-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-style:normal;font-weight:500;font-display:swap;src:url(bookshelf-assets/fonts/lora-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-style:italic;font-weight:400;font-display:swap;src:url(bookshelf-assets/fonts/lora-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(bookshelf-assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(bookshelf-assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}
+html{background:#1b2027;-webkit-text-size-adjust:100%}
+body{margin:0;background:#1b2027}
+[hidden]{display:none!important}
+.root{--cover:184px;--gap:34px;--bg:#1b2027;--raise:#252c35;--ink:#e9ecef;--soft:#aab3bd;--line:#414b57;--lamp:#f3c776;--lamptext:var(--lamp);--warn:#ffb4a6;
+  min-height:100vh;min-height:100dvh;box-sizing:border-box;background:var(--bg);color:var(--ink);font:400 15px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;
+  padding:calc(20px + env(safe-area-inset-top)) calc(56px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(56px + env(safe-area-inset-left))}
+.root *{box-sizing:border-box}
+.wrap{max-width:1160px;margin:0 auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{cursor:default;opacity:1}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:16px;top:8px;background:var(--raise);color:var(--ink);padding:10px 14px;z-index:5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.lampbtn{display:flex;align-items:center;gap:12px;min-height:44px}
+.lamp{width:10px;height:10px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 5px color-mix(in srgb,var(--lamp) 20%,transparent),0 0 18px 6px color-mix(in srgb,var(--lamp) 45%,transparent);flex:none;margin-left:6px}
+.quiet{color:var(--soft);min-height:44px;display:flex;align-items:center;text-align:right;white-space:nowrap}
+button.quiet{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:6px}
+.strip{margin:10px 0 0;padding:10px 14px;background:var(--raise);border-radius:12px}
+h1{font:400 28px/1.75 'Lora',Georgia,serif;margin:14px 0 0;letter-spacing:-.005em;color:var(--soft)}
+.word{display:inline-block;min-height:44px;line-height:1.3;vertical-align:baseline;color:var(--ink);border-bottom:2px solid var(--line);padding:6px 2px 4px}
+.word:hover{border-color:var(--ink)}
+.word[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);padding-left:10px;padding-right:10px;border-radius:6px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:14px;background:var(--raise);border-radius:14px}
+.choice{min-height:44px;padding:8px 16px;border-radius:999px;display:flex;align-items:center;gap:10px;background:var(--bg)}
+.choice .n{color:var(--soft);font-size:14px}
+.choice[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.choice[aria-pressed="true"] .n{color:var(--bg)}
+.under{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;margin-top:6px;color:var(--soft)}
+.tally{margin-right:auto;display:flex;flex-wrap:wrap;align-items:center;column-gap:22px;min-height:44px}
+.tog{min-height:44px;display:flex;align-items:center;gap:9px;color:var(--ink)}
+.tog.all{text-decoration:underline;text-underline-offset:5px}
+.box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--soft);display:flex;align-items:center;justify-content:center}
+.tog[aria-pressed="true"] .box{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.box svg{visibility:hidden}.tog[aria-pressed="true"] .box svg{visibility:visible}
+.group{font:italic 400 24px/1.3 'Lora',Georgia,serif;margin:44px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cover),1fr));column-gap:var(--gap);row-gap:calc(var(--gap) * 1.5);margin-top:22px;align-items:stretch}
+.book{display:flex;flex-direction:column;width:100%;max-width:230px;border-radius:6px}
+.num{font:400 34px/1 'Lora',Georgia,serif;display:flex;align-items:baseline;gap:10px;margin-bottom:12px;min-height:34px}
+.cv{position:relative;display:block;width:100%;aspect-ratio:192/294;border-radius:4px;background:var(--raise);box-shadow:0 14px 28px -14px rgba(0,0,0,.65);transition:transform .2s}
+@media (hover:hover){.book:hover .cv{transform:translateY(-4px)}}
+.cv img{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px}
+.cv.ready{box-shadow:0 0 0 3px var(--lamp),0 0 44px 6px color-mix(in srgb,var(--lamp) 55%,transparent)}
+.cv.near{box-shadow:0 0 0 1.5px var(--lamp),0 0 30px 0 color-mix(in srgb,var(--lamp) 32%,transparent)}
+.cv.dim img,.cv.dim .plain{filter:grayscale(1) brightness(.55)}
+.plain{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;width:100%;height:100%;padding:16px 12px 64px;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:var(--raise);color:var(--ink);font:500 16px/1.3 'Lora',Georgia,serif;overflow-wrap:anywhere}
+.plain span{font:400 13px/1.35 'Atkinson Hyperlegible',system-ui,sans-serif;color:var(--soft)}
+.tag{position:absolute;left:6px;right:6px;bottom:6px;background:#12161b;color:#f1f3f5;border-radius:6px;padding:7px 10px;font-size:13px;line-height:1.35;display:block}
+.tag b{display:block;font-size:14px}
+.tag span{display:block;color:#c3cad2}
+.tag.near b{color:var(--lamp)}
+.tag.ready{background:var(--lamp);color:#161a20}.tag.ready span{color:#161a20}
+.cell{display:flex;flex-direction:column;width:100%;max-width:230px;min-width:0}
+.cell .book{flex:none}
+.marks{display:flex;justify-content:space-between;margin:auto -6px 0;padding-top:8px}
+.mk{min-height:44px;min-width:44px;padding:0 6px;font-size:14px;white-space:nowrap;text-align:center;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:6px;border-radius:6px}
+.mk:hover{text-decoration-color:var(--ink)}
+.mk.on{background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.mk:disabled{text-decoration:none}
+.mk:disabled:not(.on){color:var(--soft)}
+.note{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--soft)}
+.note.bad,.reply.bad{color:var(--warn)}
+.again{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.cell.isread .blurb,.cell.isread .t,.cell.isread .num,.cell.isno .blurb,.cell.isno .t{color:var(--soft)}
+.num.word1{font-size:22px;align-items:center}
+.meta{display:block;margin-top:16px}
+.t{display:block;font:500 18px/1.3 'Lora',Georgia,serif;text-wrap:balance;overflow-wrap:anywhere}
+.a{display:block;color:var(--soft);margin-top:4px}
+.blurb{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:14px;line-height:1.5;margin-top:10px}
+.empty{margin:72px 0;text-align:center}
+.empty p{font:italic 400 26px/1.4 'Lora',Georgia,serif;margin:0 0 20px}
+.btn{min-height:48px;padding:12px 20px;border-radius:12px;border:1.5px solid var(--line);display:inline-flex;align-items:center;gap:10px;justify-content:center;text-align:center}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.btn:disabled:not([aria-pressed="true"]){color:var(--soft)}
+.scrim{position:fixed;inset:0;background:rgba(8,10,14,.62);z-index:10;display:flex;justify-content:flex-end}
+.sheet{width:460px;max-width:100%;height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--raise);color:var(--ink);
+  padding:calc(20px + env(safe-area-inset-top)) calc(36px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) 36px}
+.shut{display:flex;justify-content:flex-end}
+.head{display:flex;gap:20px;align-items:flex-start;margin-top:12px}
+.head>div{min-width:0}
+.big{position:relative;display:block;width:132px;flex:none;aspect-ratio:192/294;border-radius:4px;box-shadow:0 18px 36px -16px rgba(0,0,0,.7)}
+.big img,.chg .th img{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px}
+.big .plain{padding:10px;font-size:13px}
+.sheet h2{font:500 28px/1.25 'Lora',Georgia,serif;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.sheet:focus-visible{outline:none}
+.sheet p{margin:14px 0 0}
+.sheet .soft{color:var(--soft);margin-top:4px}
+.says{font:400 19px/1.55 'Lora',Georgia,serif}
+.head .says{font-size:17px}
+.say{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.say .btn{width:100%;justify-content:flex-start;text-align:left}
+.reply{border-left:3px solid var(--lamptext);padding-left:14px;min-height:24px}
+.lists{list-style:none;margin:22px 0 0;padding:0;color:var(--soft);font-size:14px}
+.lists li{padding:3px 0}
+.sheet .kbd{color:var(--soft);font-size:13px}
+.chg{display:flex;gap:14px;align-items:center;margin-top:20px}
+.chg .th{width:48px;flex:none;aspect-ratio:192/294;border-radius:3px;background:var(--bg);overflow:hidden}
+.chg .tx{flex:1;min-width:0}
+.chg .bad{display:block;color:var(--warn)}
+@media (max-width:640px){
+.root{padding:calc(10px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(72px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+.top{font-size:14px}
+h1{font-size:25px;line-height:1.95;margin-top:14px}
+.under{margin-top:14px;column-gap:20px}
+.tally{width:100%;justify-content:space-between;column-gap:12px}
+.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:32px;margin-top:22px}
+.tag{left:4px;right:4px;bottom:4px;padding:6px 8px}
+.t{font-size:16px}
+.a{font-size:14px}
+.group{margin-top:32px;font-size:21px}
+.choice{padding:8px 14px}
+.scrim{align-items:flex-end}
+.sheet{width:100%;height:auto;max-height:92%;border-radius:20px 20px 0 0;padding:10px calc(22px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+.big{width:100px}
+.sheet .kbd{display:none}
+.head{gap:16px;margin-top:6px}
+.sheet h2{font-size:23px}
+.say{margin-top:18px;gap:8px}
+.mk{font-size:13.5px;padding:0 5px}
+.marks{margin-left:-5px;margin-right:-5px}
+}
+@media (max-width:374px){.marks{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.cv{transition:none}.book:hover .cv{transform:none}}
+/* 44px tap boxes for the inlined family gate's text controls — a page-level override, as index.html does; the shared
+   module stays byte-identical (docs/lessons.md, safari-ui). */
+html #family-gate .fg-back{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0 6px;border-bottom:0;
+  text-decoration:underline;text-decoration-color:rgba(125,138,156,.4);text-underline-offset:4px}
+html #family-gate .fg-link{min-height:44px;padding:0 6px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="root" id="root" hidden>
+  <main class="wrap" id="wrap">
+    <a class="skip" href="#books">Skip to the books</a>
+    <div class="top">
+      <button type="button" class="lampbtn" id="ready" hidden><span class="lamp" aria-hidden="true"></span><span id="readyText"></span></button>
+      <span class="quiet" id="noReady">Nothing is ready to borrow yet.</span>
+      <button type="button" class="quiet" id="changes" hidden></button>
+    </div>
+    <p class="strip" id="offline" hidden>You’re offline. Choices can’t be saved until you’re back.</p>
+    <p class="strip" id="viewer" hidden>Barb’s choices. Only she can change them.</p>
+    <h1 id="sentence">Show me </h1>
+    <div class="tray" id="tray" role="group" hidden></div>
+    <div class="under">
+      <div class="tally"><span id="count" role="status"></span><span id="checked"></span><button type="button" class="tog all" id="reset" hidden>Show everything</button></div>
+      <button type="button" class="tog" id="hideRead" aria-pressed="false"><span class="box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6.5 5 9l5-6"/></svg></span>Hide read</button>
+      <button type="button" class="tog" id="hideNo" aria-pressed="false"><span class="box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6.5 5 9l5-6"/></svg></span>Hide not for me</button>
+    </div>
+    <div id="books" tabindex="-1"></div>
+  </main>
+  <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+  <div class="sr" id="live" aria-live="polite"></div>
+</div>
+<div class="root" id="fail" hidden><div class="wrap"><div class="empty"><p>The bookshelf didn’t open.</p><button type="button" class="btn" id="retry">Try again</button></div></div></div>
+<script>
+/* =============================================================================
+ * press family-gate.js — the ONE place the Family Wing sign-in flow is written
+ * (docs/access-framework.md §7). Vendored into each tenant page the same way
+ * src/gate.js is vendored into the personal apps, and guarded byte-for-byte by
+ * the tenant's own `--check` (press's inline:check does not police sibling repos).
+ *
+ *   FamilyGate.require(page)  -> resolves {email,name} when a GRANTED session exists;
+ *                                otherwise renders the full-page sign-in and resolves
+ *                                after a granted sign-in completes.
+ *   FamilyGate.requireSession() -> resolves {email,name} for a live family session; otherwise
+ *                                renders the entrance sign-in (email OTP, NO page grant) and
+ *                                resolves after sign-in. The Family-Wing DOOR uses this; a tenant
+ *                                PAGE uses require(page). One session (press:family:v1) is shared,
+ *                                so signing in at the door opens every tool with no further prompt.
+ *   FamilyGate.session()      -> { email, name } | null   (sync, from local storage)
+ *   FamilyGate.authHeaders()  -> { apikey, Authorization } for the tenant's own REST calls
+ *   FamilyGate.signOut()      -> clears the local session (and best-effort GoTrue logout)
+ *
+ * Blocked → "Request access" (2026-10-12, framework §8a): a signed-in person whose switch for the page
+ * is OFF sees a Request access button; it calls rpc/press_access_request(page) with their own JWT and
+ * shows "Requested — Mark has been notified…". requestAccess() is the call, requestView() the pure
+ * verdict → screen-state map (both unit-tested).
+ *
+ * Design notes:
+ *   - It talks to Supabase Auth (GoTrue) and PostgREST with RAW fetch — NO supabase-js,
+ *     no CDN, no runtime dep, matching the house "no network at boot for public pages"
+ *     rule. persistSession / autoRefreshToken are implemented here (localStorage + a
+ *     refresh timer), which is what the spec's "signed in effectively forever" means.
+ *   - FAIL CLOSED is the whole point: reads of spaces.json and press_access_apps that
+ *     error are treated as "gated". Zero auth calls happen until a page is known gated.
+ *   - A failed token refresh renders the sign-in screen, never an error (spec §8).
+ *   - The gate is courtesy; RLS is the lock (framework §2). Deleting this block yields a
+ *     working app with nothing in it — every row is behind press_access_has('<page>').
+ *
+ * Node-importable: every DOM/browser touch is guarded, so the unit tests load this file
+ * for its pure helpers (normSession, isExpired, sessionFromToken, gatedDecision, …) and
+ * a Playwright spec drives the full flow against mocked GoTrue + PostgREST endpoints.
+ * ========================================================================== */
+(function (root) {
+  'use strict';
+
+  // --- config (all public / embeddable — the publishable anon key, same project) ---
+  var SUPA_URL = 'https://eepjhpyziczrxvirczio.supabase.co';
+  var SUPA_KEY = 'sb_publishable__iv3bI7xDAsOdHUlXzbVZQ_2yyFS4uX';
+  var AUTH = SUPA_URL + '/auth/v1';
+  var REST = SUPA_URL + '/rest/v1';
+  var SESSION_KEY = 'press:family:v1';
+  var REFRESH_SKEW_MS = 60 * 1000;   // treat a token as expired 60s early; refresh this far ahead
+
+  // spaces.json sits beside the tenant page at the press root; a RELATIVE url resolves to
+  // /press/spaces.json on the live site and to the served copy under a test origin. Overridable.
+  var SPACES_URL = 'spaces.json';
+
+  // Injectable seams for the unit tests (browser uses the real globals).
+  var _fetch = (typeof fetch !== 'undefined') ? fetch.bind(globalThis) : null;
+  var _store = (function () { try { return globalThis.localStorage || null; } catch (e) { return null; } })();
+
+  function cfg(opts) {
+    opts = opts || {};
+    if (opts.fetch) _fetch = opts.fetch;
+    if (opts.store) _store = opts.store;
+    if (opts.spacesUrl) SPACES_URL = opts.spacesUrl;
+    if (opts.supaUrl) { SUPA_URL = opts.supaUrl; AUTH = SUPA_URL + '/auth/v1'; REST = SUPA_URL + '/rest/v1'; }
+    if (opts.supaKey) SUPA_KEY = opts.supaKey;
+    return { SUPA_URL: SUPA_URL, SUPA_KEY: SUPA_KEY, AUTH: AUTH, REST: REST, SPACES_URL: SPACES_URL };
+  }
+
+  // ── pure helpers (unit-tested; no I/O) ──────────────────────────────────────
+  // Build a normalised session from a GoTrue token response. GoTrue `expires_at` is epoch
+  // SECONDS; `expires_in` is seconds-from-now. Returns null unless both tokens are present.
+  function sessionFromToken(tok) {
+    if (!tok || typeof tok.access_token !== 'string' || typeof tok.refresh_token !== 'string') return null;
+    var user = tok.user || {};
+    var meta = user.user_metadata || {};
+    var expMs = tok.expires_at ? (tok.expires_at * 1000)
+              : (Date.now() + ((tok.expires_in || 3600) * 1000));
+    return {
+      access_token: tok.access_token,
+      refresh_token: tok.refresh_token,
+      expires_at: expMs,
+      email: String(user.email || '').toLowerCase(),
+      name: meta.name || meta.full_name || null
+    };
+  }
+  function normSession(o) {
+    if (!o || typeof o !== 'object') return null;
+    if (typeof o.access_token !== 'string' || typeof o.refresh_token !== 'string') return null;
+    if (typeof o.expires_at !== 'number') return null;
+    return { access_token: o.access_token, refresh_token: o.refresh_token,
+             expires_at: o.expires_at, email: String(o.email || '').toLowerCase(), name: o.name || null };
+  }
+  // Decode a base64url JSON segment (a JWT payload) in both browser (atob) and Node (Buffer). Returns
+  // null on anything malformed — never throws.
+  function b64urlToJson(seg) {
+    if (typeof seg !== 'string' || !seg) return null;
+    try {
+      var b64 = seg.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var txt;
+      if (typeof atob === 'function') {
+        var bin = atob(b64);
+        // handle UTF-8 payloads correctly
+        try { txt = decodeURIComponent(bin.split('').map(function (c) { return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2); }).join('')); }
+        catch (e) { txt = bin; }
+      } else if (typeof Buffer !== 'undefined') {
+        txt = Buffer.from(b64, 'base64').toString('utf8');
+      } else { return null; }
+      return JSON.parse(txt);
+    } catch (e) { return null; }
+  }
+  // Parse a URL fragment ('#a=1&b=2' or 'a=1&b=2') into a plain object. Empty/garbage -> {}.
+  function parseHashParams(hash) {
+    var out = {};
+    var s = String(hash == null ? '' : hash).replace(/^#/, '');
+    if (!s) return out;
+    s.split('&').forEach(function (pair) {
+      if (!pair) return;
+      var i = pair.indexOf('=');
+      var k = i === -1 ? pair : pair.slice(0, i);
+      var v = i === -1 ? '' : pair.slice(i + 1);
+      try { out[decodeURIComponent(k)] = decodeURIComponent(v); } catch (e) { out[k] = v; }
+    });
+    return out;
+  }
+  // Build a normalised session from a GoTrue magic-link URL fragment. The fragment carries
+  // access_token (a JWT), refresh_token, expires_at/expires_in — the email/name come from the JWT
+  // payload. Returns null unless BOTH tokens are present and the payload decodes (a malformed hash
+  // falls through to the sign-in screen — spec §8, arc slice 2). Never throws.
+  function sessionFromHash(hash, now) {
+    var p = parseHashParams(hash);
+    if (!p.access_token || !p.refresh_token) return null;
+    var payload = b64urlToJson(String(p.access_token).split('.')[1]);
+    if (!payload || !payload.email) return null;   // not a usable Supabase access token
+    now = (typeof now === 'number') ? now : Date.now();
+    var expMs = p.expires_at ? (Number(p.expires_at) * 1000)
+              : (p.expires_in ? (now + Number(p.expires_in) * 1000)
+              : (payload.exp ? (payload.exp * 1000) : (now + 3600 * 1000)));
+    var meta = payload.user_metadata || {};
+    return normSession({
+      access_token: p.access_token, refresh_token: p.refresh_token, expires_at: expMs,
+      email: payload.email, name: meta.name || meta.full_name || null,
+    });
+  }
+  function isExpired(session, now, skewMs) {
+    if (!session) return true;
+    now = (typeof now === 'number') ? now : Date.now();
+    skewMs = (typeof skewMs === 'number') ? skewMs : REFRESH_SKEW_MS;
+    return now >= (session.expires_at - skewMs);
+  }
+  // The fail-closed union, as a pure decision (framework §3). `page` is gated when it is in
+  // spaces.family, OR the DB says so, OR EITHER read failed.
+  function gatedDecision(d) {
+    d = d || {};
+    if (!d.spacesOk) return true;            // spaces.json unreadable -> gate
+    if (d.inSpacesFamily) return true;       // repo-owned gate
+    if (!d.appsOk) return true;              // press_access_apps unreadable -> gate
+    return !!d.appsGated;                     // DB half of the union
+  }
+
+  // ── local session store ─────────────────────────────────────────────────────
+  function loadSession() {
+    if (!_store) return null;
+    try { return normSession(JSON.parse(_store.getItem(SESSION_KEY) || 'null')); }
+    catch (e) { return null; }
+  }
+  function saveSession(s) {
+    if (!_store || !s) return;
+    try { _store.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function clearSession() {
+    if (!_store) return;
+    try { _store.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  // ── network ─────────────────────────────────────────────────────────────────
+  function authFetch() { if (!_fetch) throw new Error('no fetch available'); return _fetch; }
+  function anonHeaders(extra) {
+    var h = { 'apikey': SUPA_KEY, 'Content-Type': 'application/json' };
+    if (extra) for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+  function bearerHeaders(session, extra) {
+    var h = { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + (session ? session.access_token : SUPA_KEY),
+              'Content-Type': 'application/json' };
+    if (extra) for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+
+  async function loadSpaces() {
+    var r = await authFetch()(SPACES_URL, { headers: { 'Accept': 'application/json' } });
+    if (!r || !r.ok) throw new Error('spaces ' + (r && r.status));
+    return await r.json();
+  }
+  async function fetchApp(page, session) {
+    // authenticated read of press_access_apps for one page; anon is revoked, so a signed-out
+    // caller gets a non-2xx here and the caller fails closed.
+    var r = await authFetch()(REST + '/press_access_apps?select=page,gated&page=eq.' + encodeURIComponent(page),
+      { headers: bearerHeaders(session) });
+    if (!r || !r.ok) throw new Error('apps ' + (r && r.status));
+    var rows = await r.json();
+    return (rows && rows[0]) || null;
+  }
+  async function hasGrant(session, page) {
+    var r = await authFetch()(REST + '/rpc/press_access_has',
+      { method: 'POST', headers: bearerHeaders(session), body: JSON.stringify({ page: page }) });
+    if (!r || !r.ok) return false;
+    var v = await r.json();
+    return v === true;
+  }
+  // "Request access" (blocked screen). Calls the security-definer RPC press_access_request(page) with the
+  // caller's OWN JWT — the server takes the email from the token, never from the body. Returns
+  // { ok, status } where status is the RPC's text verdict ('requested' | 'already_requested' |
+  // 'already_granted' | 'not_on_list' | 'not_gated' | 'not_signed_in') or the HTTP status on a non-2xx.
+  // Never throws on an HTTP error (a network failure still rejects; the caller catches it).
+  async function requestAccess(session, page) {
+    var r = await authFetch()(REST + '/rpc/press_access_request',
+      { method: 'POST', headers: bearerHeaders(session), body: JSON.stringify({ page: page }) });
+    if (!r || !r.ok) return { ok: false, status: (r && r.status) || 0 };
+    var v = null; try { v = await r.json(); } catch (e) {}
+    return { ok: true, status: typeof v === 'string' ? v : '' };
+  }
+  // Pure: map a requestAccess result to what the blocked screen shows. { text, err, done, reload }.
+  var REQUESTED_TEXT = 'Requested — Mark has been notified. Try again once he’s switched you on.';
+  function requestView(res) {
+    res = res || {};
+    var s = res.status;
+    if (res.ok && (s === 'requested' || s === 'already_requested')) return { text: REQUESTED_TEXT, err: false, done: true, reload: false };
+    if (res.ok && (s === 'already_granted' || s === 'not_gated')) return { text: 'You’re already switched on — opening…', err: false, done: true, reload: true };
+    if (res.ok && s === 'not_on_list') return { text: 'That address isn’t on the family list — ask Mark directly.', err: true, done: true, reload: false };
+    if (s === 'not_signed_in' || s === 401 || s === 403) return { text: 'Your sign-in has expired — use “Sign in as someone else” to sign in again.', err: true, done: false, reload: false };
+    return { text: 'Couldn’t send the request — try again in a moment.', err: true, done: false, reload: false };
+  }
+  function touch(session) {
+    // fire-and-forget last_seen_at stamp (§6); never blocks sign-in and never throws.
+    try {
+      authFetch()(REST + '/rpc/press_access_touch',
+        { method: 'POST', headers: bearerHeaders(session), body: '{}' }).catch(function () {});
+    } catch (e) {}
+  }
+  async function sendCode(email) {
+    var r = await authFetch()(AUTH + '/otp',
+      { method: 'POST', headers: anonHeaders(), body: JSON.stringify({ email: email, create_user: false }) });
+    return { ok: !!(r && r.ok), status: r && r.status };
+  }
+  // Verify an OTP. Returns { session, status, code } — session is null on any failure, and status +
+  // the GoTrue error_code let the caller phrase the right message (a wrong/expired CODE is NOT an
+  // address-not-on-the-list problem; see verifyErr). Never throws.
+  async function verifyCode(email, token) {
+    var r;
+    try {
+      r = await authFetch()(AUTH + '/verify',
+        { method: 'POST', headers: anonHeaders(), body: JSON.stringify({ email: email, token: token, type: 'email' }) });
+    } catch (e) { return { session: null, status: 0, code: 'network' }; }
+    if (r && r.ok) {
+      var okBody = {}; try { okBody = await r.json(); } catch (e) {}
+      return { session: sessionFromToken(okBody), status: r.status, code: '' };
+    }
+    var code = '';
+    try { var eb = await r.json(); code = String(eb.error_code || eb.code || eb.error || '').toLowerCase(); } catch (e) {}
+    return { session: null, status: (r && r.status) || 0, code: code };
+  }
+  async function refresh(refreshToken) {
+    var r = await authFetch()(AUTH + '/token?grant_type=refresh_token',
+      { method: 'POST', headers: anonHeaders(), body: JSON.stringify({ refresh_token: refreshToken }) });
+    if (!r || !r.ok) return null;
+    return sessionFromToken(await r.json());
+  }
+
+  // Magic-link landing (arc slice 2). A SECOND entry point, not a replacement: if the page loaded
+  // with a GoTrue token fragment (the link flow, which otherwise dead-ends), adopt it as the session
+  // in the gate's normal format, strip the fragment from the URL, and return it. No fragment / a
+  // malformed one -> null, and the normal code path runs unchanged. Browser-only; never throws.
+  function consumeHashLanding() {
+    try {
+      if (typeof location === 'undefined' || !location.hash) return null;
+      var s = sessionFromHash(location.hash);
+      if (!s) return null;
+      saveSession(s);
+      // strip the token fragment so it never lingers in the address bar / history
+      try {
+        if (typeof history !== 'undefined' && history.replaceState) {
+          history.replaceState(null, '', location.pathname + location.search);
+        } else { location.hash = ''; }
+      } catch (e) {}
+      return s;
+    } catch (e) { return null; }
+  }
+
+  // Resolve a usable session from storage, refreshing if needed. Returns a live session or null.
+  async function ensureFresh() {
+    consumeHashLanding();   // a fresh magic-link landing is adopted before we read storage
+
+    var s = loadSession();
+    if (!s) return null;
+    if (!isExpired(s)) return s;
+    var ns = await refresh(s.refresh_token);   // rotation, not expiry, is the usual cause
+    if (!ns) { clearSession(); return null; }   // failed refresh -> sign-in, not an error
+    saveSession(ns);
+    return ns;
+  }
+
+  async function isGated(page) {
+    var spaces;
+    try { spaces = await loadSpaces(); }
+    catch (e) { return gatedDecision({ spacesOk: false }); }
+    var fam = (spaces && Array.isArray(spaces.family)) ? spaces.family : [];
+    if (fam.indexOf(page) !== -1) return true;
+    // not repo-gated — consult the DB half of the union, failing closed
+    try {
+      var s = loadSession();
+      var app = await fetchApp(page, s);
+      return gatedDecision({ spacesOk: true, inSpacesFamily: false, appsOk: true, appsGated: app ? app.gated : false });
+    } catch (e) {
+      return gatedDecision({ spacesOk: true, inSpacesFamily: false, appsOk: false });
+    }
+  }
+
+  // ── auto-refresh timer (autoRefreshToken equivalent) ────────────────────────
+  var _timer = null;
+  function stopAutoRefresh() { if (_timer) { try { clearTimeout(_timer); } catch (e) {} _timer = null; } }
+  function scheduleRefresh(session, onLost) {
+    if (typeof setTimeout !== 'function') return;
+    stopAutoRefresh();
+    var delay = Math.max(5000, session.expires_at - Date.now() - REFRESH_SKEW_MS);
+    _timer = setTimeout(async function () {
+      var ns = await refresh(session.refresh_token);
+      if (!ns) { clearSession(); stopAutoRefresh(); if (onLost) try { onLost(); } catch (e) {} return; }
+      saveSession(ns);
+      scheduleRefresh(ns, onLost);
+    }, delay);
+  }
+
+  // ── the sign-in UI (browser only) ───────────────────────────────────────────
+  var STYLE_ID = 'family-gate-style';
+  var CSS =
+    '#family-gate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;' +
+    'padding:24px;background:radial-gradient(130% 100% at 50% 0%,#131d2c 0%,#0d1420 72%);' +
+    "font-family:Outfit,system-ui,-apple-system,'Segoe UI',sans-serif;color:#eae4d6}" +
+    /* muted text colour, raised to clear WCAG AA on the card */
+    '#family-gate *{box-sizing:border-box}' +
+    '#family-gate [hidden]{display:none!important}' +
+    '#family-gate .fg-card{width:100%;max-width:400px;text-align:center;padding:34px 26px;border-radius:14px;' +
+    'background:rgba(19,29,44,.82);border:1px solid rgba(201,162,109,.28);box-shadow:0 24px 60px rgba(0,0,0,.5)}' +
+    '#family-gate .fg-icon{width:44px;height:44px;margin:0 auto 14px;color:#c9a26d}' +
+    '#family-gate .fg-icon svg{width:44px;height:44px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}' +
+    '#family-gate h1{font-size:20px;font-weight:600;margin:0 0 8px;letter-spacing:.1px}' +
+    '#family-gate p{font-size:13px;line-height:1.55;color:#8f9bab;margin:0 auto 20px;max-width:320px}' +
+    '#family-gate label{display:block;text-align:left;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8f9bab;margin:0 0 6px 2px}' +
+    '#family-gate input{width:100%;min-height:48px;background:rgba(13,20,32,.6);border:1px solid rgba(201,162,109,.3);' +
+    'border-radius:8px;padding:12px 14px;color:#eae4d6;font-size:16px;font-family:inherit;margin-bottom:14px}' +
+    '#family-gate input:focus{outline:2px solid #c9a26d;outline-offset:1px}' +
+    '#family-gate input::placeholder{color:#9aa6b6;opacity:1}' +
+    '#family-gate .fg-code{letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}' +
+    '#family-gate .fg-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;' +
+    'font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#1a1205;cursor:pointer;border:0;border-radius:8px;' +
+    'padding:14px 24px;background:#c9a26d;font-weight:600;font-family:inherit}' +
+    '#family-gate .fg-btn:hover{filter:brightness(1.06)}' +
+    '#family-gate .fg-btn[disabled]{opacity:.6;cursor:progress}' +
+    '#family-gate .fg-msg{font-size:12.5px;margin-top:14px;min-height:1em;color:#eae4d6}' +
+    '#family-gate .fg-msg.err{color:#c2686e}' +
+    '#family-gate .fg-back{display:inline-block;margin-top:18px;font-size:12px;color:#8f9bab;text-decoration:none;' +
+    'border-bottom:1px solid rgba(125,138,156,.4)}' +
+    '#family-gate .fg-back:hover{color:#eae4d6}' +
+    '#family-gate .fg-link{background:0;border:0;color:#8f9bab;font:inherit;font-size:12px;text-decoration:underline;' +
+    'text-underline-offset:3px;cursor:pointer;margin-top:14px}';
+  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect>' +
+    '<polyline points="3 7 12 13 21 7"></polyline></svg>';
+
+  function injectStyle() {
+    if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
+    var s = document.createElement('style'); s.id = STYLE_ID; s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function removeGate() {
+    if (typeof document === 'undefined') return;
+    var el = document.getElementById('family-gate');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+  // SEND-CODE path only. An OTP-send rejection can mean the address is not allowed to sign in, so
+  // the family-list wording lives HERE (the UI stays deliberately non-committal to avoid an
+  // enumeration oracle — this is the phrasing for where a send error is surfaced explicitly).
+  function friendlyAuthErr(status) {
+    if (status === 429) return 'Too many attempts just now — wait a minute and try again.';
+    if (status === 403 || status === 422) return 'That address is not on the family list.';
+    return 'That didn’t work. Check the code and try again.';
+  }
+  // VERIFY path. A 403/otp_expired or a 400/422 invalid token means the CODE was wrong or stale — the
+  // address was already accepted at the send step, so this NEVER mentions the family list.
+  function verifyErr(status, code) {
+    if (status === 429) return 'Too many attempts just now — wait a minute and try again.';
+    return 'That code didn’t work — check it or request a new one.';
+  }
+  // Supabase OTP length is configurable (6–10 digits); tolerate the whole range, digits only.
+  function isValidCode(code) { return /^\d{6,10}$/.test(String(code == null ? '' : code).trim()); }
+
+  // Render the sign-in and resolve `done` only on a granted sign-in. `existing` is a valid but
+  // UN-granted session, if any (a signed-in address that lacks a grant for THIS page).
+  function renderSignIn(page, done, existing, opts) {
+    opts = opts || {};
+    if (typeof document === 'undefined') { return; } // nothing to render in Node
+    injectStyle();
+    removeGate();
+    var host = document.createElement('div');
+    host.id = 'family-gate';
+    host.setAttribute('role', 'dialog');
+    host.setAttribute('aria-modal', 'true');
+    host.setAttribute('aria-label', 'Sign in to the Family Wing');
+
+    var MARQUEE = 'index.html?view=family';
+
+    if (existing) {
+      // BLOCKED: a valid family session whose switch for THIS page is off (opt-out). No password, no
+      // form — one "Request access" tap files press_access_request(page) under the caller's own JWT;
+      // Mark is pushed + emailed, flips the switch on, and the next visit simply works.
+      host.innerHTML =
+        '<div class="fg-card">' +
+          '<div class="fg-icon">' + ICON + '</div>' +
+          '<h1>You don’t have access to this yet.</h1>' +
+          '<p>You’re signed in as <b>' + escapeHtml(existing.email) + '</b>. Tap below and Mark will be asked to switch it on for you.</p>' +
+          '<button class="fg-btn" id="fg-request" type="button">Request access</button>' +
+          '<div class="fg-msg" id="fg-msg" aria-live="polite"></div>' +
+          '<button class="fg-link" id="fg-signout" type="button">Sign in as someone else</button>' +
+          '<div><a class="fg-back" href="' + MARQUEE + '">← the family wing</a></div>' +
+        '</div>';
+      document.body.appendChild(host);
+      var reqBtn = host.querySelector('#fg-request');
+      var reqMsg = host.querySelector('#fg-msg');
+      reqBtn.addEventListener('click', async function () {
+        reqBtn.disabled = true; reqMsg.className = 'fg-msg'; reqMsg.textContent = 'Sending your request…';
+        var res;
+        try { res = await requestAccess(existing, page); } catch (e) { res = { ok: false, status: 'network' }; }
+        var view = requestView(res);
+        reqMsg.className = 'fg-msg' + (view.err ? ' err' : '');
+        reqMsg.textContent = view.text;
+        if (view.done) { reqBtn.hidden = true; } else { reqBtn.disabled = false; }
+        if (view.reload && typeof location !== 'undefined') { try { location.reload(); } catch (e) {} }
+      });
+      host.querySelector('#fg-signout').addEventListener('click', function () {
+        clearSession(); renderSignIn(page, done, null);
+      });
+      return;
+    }
+
+    host.innerHTML =
+      '<div class="fg-card">' +
+        '<div class="fg-icon">' + ICON + '</div>' +
+        '<h1>The Family Wing.</h1>' +
+        '<p>Enter your email and we’ll send you a sign-in code. You’ll stay signed in on this device.</p>' +
+        '<form id="fg-email-form">' +
+          '<label for="fg-email">Your email</label>' +
+          '<input id="fg-email" type="email" inputmode="email" autocomplete="email" autofocus placeholder="you@example.com" />' +
+          '<button class="fg-btn" id="fg-send" type="submit">Send me a code</button>' +
+        '</form>' +
+        '<form id="fg-code-form" hidden>' +
+          '<label for="fg-code">Sign-in code</label>' +
+          '<input id="fg-code" class="fg-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" />' +
+          '<button class="fg-btn" id="fg-verify" type="submit">Verify &amp; sign in</button>' +
+        '</form>' +
+        '<div class="fg-msg" id="fg-msg" aria-live="polite"></div>' +
+        '<a class="fg-back" href="' + MARQUEE + '">← the family wing</a>' +
+      '</div>';
+    document.body.appendChild(host);
+
+    var emailForm = host.querySelector('#fg-email-form');
+    var codeForm = host.querySelector('#fg-code-form');
+    var emailInput = host.querySelector('#fg-email');
+    var codeInput = host.querySelector('#fg-code');
+    var sendBtn = host.querySelector('#fg-send');
+    var verifyBtn = host.querySelector('#fg-verify');
+    var msg = host.querySelector('#fg-msg');
+    var currentEmail = '';
+
+    emailForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var email = String(emailInput.value || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = 'fg-msg err'; msg.textContent = 'Enter a valid email.'; return; }
+      currentEmail = email;
+      sendBtn.disabled = true; msg.className = 'fg-msg'; msg.textContent = 'Sending…';
+      try {
+        await sendCode(email); // deliberately non-committal on the result, to avoid leaking who is on the list
+        emailForm.hidden = true; codeForm.hidden = false;
+        msg.className = 'fg-msg';
+        msg.textContent = 'If ' + email + ' is on the family list, a code is on its way. Enter it above.';
+        if (codeInput.focus) codeInput.focus();
+      } catch (err) {
+        sendBtn.disabled = false; msg.className = 'fg-msg err'; msg.textContent = 'Couldn’t reach the mail service. Try again.';
+      }
+    });
+
+    codeForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var code = String(codeInput.value || '').trim();
+      if (!isValidCode(code)) { msg.className = 'fg-msg err'; msg.textContent = 'Enter the 6–10 digit code from your email.'; return; }
+      verifyBtn.disabled = true; msg.className = 'fg-msg'; msg.textContent = 'Signing you in…';
+      var res;
+      try { res = await verifyCode(currentEmail, code); }
+      catch (err) { res = { session: null, status: 0, code: 'network' }; }
+      if (!res || !res.session) {
+        verifyBtn.disabled = false; msg.className = 'fg-msg err';
+        msg.textContent = verifyErr(res ? res.status : 0, res ? res.code : '');
+        return;
+      }
+      var session = res.session;
+      if (opts.sessionOnly) {              // entrance (Family-Wing door) — a valid family session is
+        saveSession(session);              // enough; each tenant PAGE still gates its own data by grant.
+        touch(session);
+        removeGate();
+        done({ email: session.email, name: session.name });
+        return;
+      }
+      var granted = false;
+      try { granted = await hasGrant(session, page); } catch (err) { granted = false; }
+      if (!granted) {
+        saveSession(session);
+        renderSignIn(page, done, session); // signed in, but no grant for THIS page
+        return;
+      }
+      saveSession(session);
+      touch(session);
+      removeGate();
+      done({ email: session.email, name: session.name });
+    });
+
+    // allow a "resend" by going back to the email step
+    codeForm.addEventListener('click', function () {}, { once: true });
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  // ── public API ──────────────────────────────────────────────────────────────
+  // require(page, opts?) -> Promise<{email,name}>. Resolves when a granted session exists;
+  // otherwise mounts the sign-in and resolves after a granted sign-in. Public pages (a page
+  // vendoring the gate but not gated) resolve immediately with whatever local session exists.
+  function require_(page, opts) {
+    cfg(opts);
+    return (async function () {
+      var gated = await isGated(page);
+      if (!gated) { var s0 = loadSession(); return s0 ? { email: s0.email, name: s0.name } : null; }
+      var s = await ensureFresh();
+      if (s) {
+        var granted = false;
+        try { granted = await hasGrant(s, page); } catch (e) { granted = false; }
+        if (granted) {
+          touch(s);
+          scheduleRefresh(s, function () { renderSignIn(page, function (id) { scheduleRefresh(loadSession(), function () {}); }, null); });
+          return { email: s.email, name: s.name };
+        }
+        // valid session, no grant for this page
+        return await new Promise(function (resolve) { renderSignIn(page, function (id) { var ns = loadSession(); if (ns) scheduleRefresh(ns, function () {}); resolve(id); }, s); });
+      }
+      return await new Promise(function (resolve) {
+        renderSignIn(page, function (id) { var ns = loadSession(); if (ns) scheduleRefresh(ns, function () {}); resolve(id); }, null);
+      });
+    })();
+  }
+
+  // requireSession(opts) -> Promise<{email,name}>. The Family-Wing DOOR gate: resolves for any live
+  // family session, otherwise mounts the entrance sign-in (email OTP, NO page grant) and resolves once
+  // signed in. Makes ZERO network calls until the user acts (ensureFresh with no stored session is a
+  // pure localStorage read). Per-page authorisation stays with require(page) on each tenant.
+  function requireSession(opts) {
+    cfg(opts);
+    return (async function () {
+      var s = await ensureFresh();
+      if (s) { touch(s); scheduleRefresh(s, function () {}); return { email: s.email, name: s.name }; }
+      return await new Promise(function (resolve) {
+        renderSignIn(null, function (id) { var ns = loadSession(); if (ns) scheduleRefresh(ns, function () {}); resolve(id); }, null, { sessionOnly: true });
+      });
+    })();
+  }
+
+  function session() { var s = loadSession(); return s ? { email: s.email, name: s.name } : null; }
+  function authHeaders() { var s = loadSession(); return bearerHeaders(s); }
+  function accessToken() { var s = loadSession(); return s ? s.access_token : null; }
+  async function signOut() {
+    var s = loadSession();
+    stopAutoRefresh();
+    clearSession();
+    if (s) { try { await authFetch()(AUTH + '/logout', { method: 'POST', headers: bearerHeaders(s), body: '{}' }); } catch (e) {} }
+  }
+
+  root.FamilyGate = {
+    // public
+    require: require_, requireSession: requireSession, session: session, signOut: signOut,
+    authHeaders: authHeaders, accessToken: accessToken,
+    // config / seams
+    cfg: cfg, SUPA_URL: SUPA_URL, SUPA_KEY: SUPA_KEY, REST: REST, AUTH: AUTH, SESSION_KEY: SESSION_KEY,
+    // exposed for unit tests
+    sessionFromToken: sessionFromToken, normSession: normSession, isExpired: isExpired,
+    parseHashParams: parseHashParams, b64urlToJson: b64urlToJson, sessionFromHash: sessionFromHash,
+    consumeHashLanding: consumeHashLanding,
+    gatedDecision: gatedDecision, isGated: isGated, ensureFresh: ensureFresh,
+    loadSession: loadSession, saveSession: saveSession, clearSession: clearSession,
+    sendCode: sendCode, verifyCode: verifyCode, refresh: refresh, hasGrant: hasGrant,
+    requestAccess: requestAccess, requestView: requestView, REQUESTED_TEXT: REQUESTED_TEXT,
+    friendlyAuthErr: friendlyAuthErr, verifyErr: verifyErr, isValidCode: isValidCode, escapeHtml: escapeHtml
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+(function(){
+'use strict';
+var PAGE='bookshelf.html', FILTERS='press:bookshelf:filters:v1', SAVE_MS=15000, SYNC_GAP_MS=2000;
+var GENRES=['Fiction','Historical Fiction','Mystery & Thriller','Non-Fiction'];
+var LISTS={top10:['Consensus Top 10','in the Consensus Top 10'],nyt:['NYT 10 Best','in the NYT 10 Best'],newyorker:['The New Yorker','in The New Yorker'],atlantic:['The Atlantic 10','in The Atlantic 10'],pw:['Publishers Weekly','in Publishers Weekly'],goodreads:['Goodreads Choice','in Goodreads Choice']};
+var DIMS={
+ genre:{name:'Kind of book',pre:'',post:' ',opts:[['all','every kind of book','Every kind'],['Fiction','fiction','Fiction'],['Historical Fiction','historical fiction','Historical Fiction'],['Mystery & Thriller','mysteries and thrillers','Mystery & Thriller'],['Non-Fiction','non-fiction','Non-Fiction']]},
+ year:{name:'Year',pre:'from ',post:', ',opts:[]},                                   // from the books themselves (setBooks)
+ list:{name:'Book list',pre:'',post:', ',opts:[['all','on any list','Any list']].concat(Object.keys(LISTS).map(function(k){return [k,LISTS[k][1],LISTS[k][0]];}))},
+ status:{name:'Status',pre:'',post:'.',opts:[['all','with any status','All'],['want','that I want','Want'],['no','that aren’t for me','Not for me'],['read','that I’ve read','Read'],['hold','that are on hold','On hold'],['available','ready to borrow','Available']]}
+};
+var ORDER=['genre','year','list','status'];
+var ALL={genre:'all',year:'all',list:'all',status:'all',hideRead:false,hideNo:false};
+var ACTS=[['want','Want'],['no','Not for me'],['read','Read']];
+var ROUND={winner:0,finalist:1,opening:2}, ROUND_NAME={winner:'Winner',finalist:'Finalist',opening:'Opening round'};
+var NO_LIBRARY_YEARS=[2025];                                                        // looked up by nobody yet: report only
+
+var $=function(id){return document.getElementById(id);};
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+function btn(cls,text,go){var n=el('button',cls,text);n.type='button';if(go)n.addEventListener('click',go);return n;}
+function place(e){return e.round?ROUND_NAME[e.round]:String(e.pos);}                  // Goodreads: a round, never a number
+function ord(n){var s=['th','st','nd','rd'],v=n%100;return n.toLocaleString('en-US')+(s[(v-20)%10]||s[v]||s[0]);}
+function day(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});}
+function due(d){return d?day(new Date(d+'T12:00:00')):'';}
+
+var BOOKS=[], BY={}, YEARS=[];
+var S=Object.assign({},ALL), linger={}, tray=null, openId=null, panel=false, back=null;
+var server={}, local={}, errs={}, busy={}, savedAt={}, tick=0, library={}, canMark=false, who=null;
+
+// ── what a book says ─────────────────────────────────────────────────────────
+function confirmed(id){return server[id]?server[id].mark:null;}
+function applied(id){return server[id]?server[id].applied:null;}
+function mark(b){return b.id in local?local[b.id]:confirmed(b.id);}
+function lib(b){return library[b.id]||null;}
+function isChange(b){return mark(b)!==applied(b.id);}
+function isNear(l){return !!l&&l.state==='hold'&&(l.pos===1||/About [1-6] weeks|Any day/.test(l.wait||''));}
+function newsRank(b){var l=lib(b);if(!l||l.state==='none')return 5;if(l.state==='available')return 0;if(l.state==='loan')return 1;if(isNear(l))return 2;return l.wait==='Several months'?4:3;}
+function reportOnly(b){return !lib(b)&&NO_LIBRARY_YEARS.indexOf(b.year)!==-1;}
+function consequence(b,m){
+  var l=lib(b), st=l&&l.state;
+  if(m==='want'){
+    if(reportOnly(b))return 'Saved. Mark will see this at his next update.';
+    if(!l)return 'Saved. Mark will look for it at the library next update.';
+    if(st==='hold')return 'Saved. You’re already in line, so your place stays.';
+    if(st==='loan')return 'Saved. It’s already on loan to you.';
+    if(st==='available')return 'Saved. It isn’t borrowed yet; Mark will get it at his next update.';
+    return 'Saved. Mark will ask the library for a hold at his next update.';
+  }
+  if(m==='no')return st==='hold'?'Saved. Your hold will be released at Mark’s next update, not before.':'Saved. No hold will be requested.';
+  if(m==='read')return st==='hold'?'Saved. Mark will release the hold at his next update.':'Saved. It stays on the shelf, greyed out.';
+  return 'Nothing marked. Tap a choice; tap it again to undo.';
+}
+function short(b,m){                                                                 // the line under a book: only while a change is waiting
+  var l=lib(b), st=l&&l.state;
+  if(!canMark||!isChange(b))return '';
+  if(m==='want')return reportOnly(b)?'Saved. Mark will see this at his next update.':st==='hold'?'Saved. You’re already in line.':st==='loan'?'Saved. You have it on loan.':'Saved. Mark will request it at his next update.';
+  if((m==='no'||m==='read')&&st==='hold')return 'Saved. Your hold ends at Mark’s next update.';
+  return m?'Saved.':'';
+}
+function failText(e){return e.offline?'You’re offline, so that didn’t save.':'That didn’t save.';}
+function tagFor(b){
+  var l=lib(b);if(!l||l.state==='none')return null;
+  if(l.state==='available')return {tag:'Ready to borrow',tag2:l.library?l.library+' library':'',cls:'ready'};
+  if(l.state==='loan')return {tag:'On loan to you',tag2:l.due?'Due '+due(l.due):'',cls:''};
+  return {tag:l.pos?ord(l.pos)+' in line':'On hold',tag2:l.wait||'',cls:isNear(l)?'near':''};
+}
+function libSentence(b){
+  var l=lib(b);if(!l)return '';
+  var at=l.library?' at the '+l.library+' library':'';
+  if(l.state==='available')return 'It’s ready to borrow now'+at+'.';
+  if(l.state==='loan')return 'You have it'+(l.library?' from the '+l.library+' library':'')+(l.due?' until '+due(l.due):'')+'.';
+  if(l.state==='hold')return (l.pos?'You’re '+ord(l.pos)+' in line':'You have a hold')+at+'.'+(l.wait?' Expected wait: '+l.wait.toLowerCase()+'.':'');
+  return 'You have no hold on this one.';
+}
+
+// ── the sentence filter ──────────────────────────────────────────────────────
+function entry(b,s){return s.list==='all'?null:b.lists.find(function(l){return l.list===s.list&&(s.genre==='all'||l.genre===s.genre);})||null;}
+function match(b,s,keep){
+  var m=mark(b), st=lib(b)&&lib(b).state;
+  if(s.year!=='all'&&b.year!==s.year)return false;
+  if(s.list!=='all'){if(!entry(b,s))return false;}
+  else if(s.genre!=='all'&&b.genres.indexOf(s.genre)===-1)return false;
+  if(keep&&keep[b.id])return true;                                                   // a book just marked stays until the next filter
+  if(s.status==='all')return !((s.hideRead&&m==='read')||(s.hideNo&&m==='no'));
+  if(s.status==='hold'||s.status==='available')return st===s.status;
+  return m===s.status;
+}
+function groupsNow(){
+  var found=BOOKS.filter(function(b){return match(b,S,linger);}).map(function(b){return {b:b,e:entry(b,S)};});
+  if(S.list==='all'){
+    found.sort(function(x,y){return newsRank(x.b)-newsRank(y.b);});
+    return found.length?[{title:'',items:found}]:[];
+  }
+  var out=[];
+  YEARS.forEach(function(y){GENRES.forEach(function(g){
+    var set=found.filter(function(f){return f.b.year===y&&f.e.genre===g;}).sort(function(x,z){return ((ROUND[x.e.round]||0)-(ROUND[z.e.round]||0))||(x.e.pos-z.e.pos);});
+    if(set.length)out.push({title:g+(S.year==='all'?', '+y:''),items:set});
+  });});
+  return out;
+}
+function loadFilters(){
+  try{
+    var f=JSON.parse(localStorage.getItem(FILTERS)||'null');if(!f)return;
+    ORDER.forEach(function(d){if(DIMS[d].opts.some(function(o){return o[0]===f[d];}))S[d]=f[d];});
+    S.hideRead=f.hideRead===true;S.hideNo=f.hideNo===true;
+  }catch(e){}
+}
+function setFilters(patch){
+  Object.assign(S,patch);linger={};tray=null;
+  try{localStorage.setItem(FILTERS,JSON.stringify(S));}catch(e){}
+  render();
+}
+
+// ── drawing (text goes in as text nodes only; nothing from a file or a table is ever parsed as HTML) ──
+function cover(b){
+  var img=el('img');img.alt='';img.width=192;img.height=294;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+  img.addEventListener('error',function(){var p=el('span','plain',b.title);p.appendChild(el('span','',b.author));if(img.parentNode)img.parentNode.replaceChild(p,img);});
+  img.src=b.cover;
+  return img;
+}
+var words={};
+function buildSentence(){
+  ORDER.forEach(function(d,i){
+    var D=DIMS[d], span=el('span','',D.pre), w=btn('word','',function(){tray=tray===d?null:d;renderHead();});
+    w.id='w-'+d;w.setAttribute('aria-controls','tray');
+    w.addEventListener('keydown',function(e){
+      var n=parseInt(e.key,10);
+      if(n>=1&&n<=D.opts.length&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();pick(d,D.opts[n-1][0]);}
+      else if(e.key==='Escape'&&tray){tray=null;renderHead();}
+    });
+    span.appendChild(w);span.appendChild(document.createTextNode(D.post));$('sentence').appendChild(span);words[d]=w;
+  });
+}
+function pick(d,v){var p={};p[d]=v;setFilters(p);words[d].focus();}
+function renderHead(){
+  ORDER.forEach(function(d){
+    var cur=DIMS[d].opts.find(function(o){return o[0]===S[d];}), w=words[d];
+    w.textContent=cur[1];w.setAttribute('aria-expanded',String(tray===d));w.setAttribute('aria-label',DIMS[d].name+': '+cur[1]+'. Change');
+  });
+  var t=$('tray');t.hidden=!tray;
+  var had=t.contains(document.activeElement)?Array.prototype.indexOf.call(t.children,document.activeElement):-1;
+  t.textContent='';
+  if(tray){
+    var d=tray;t.setAttribute('aria-label',DIMS[d].name);
+    DIMS[d].opts.forEach(function(o){
+      var s=Object.assign({},S);s[d]=o[0];
+      var c=btn('choice',o[2],function(){pick(d,o[0]);});
+      c.setAttribute('aria-pressed',String(S[d]===o[0]));
+      c.appendChild(el('span','n',BOOKS.filter(function(b){return match(b,s,null);}).length));
+      t.appendChild(c);
+    });
+    if(had>=0&&t.children[had])t.children[had].focus();
+  }
+  var ready=BOOKS.filter(function(b){var l=lib(b),m=mark(b);return l&&l.state==='available'&&m!=='read'&&m!=='no';}).length;
+  $('ready').hidden=!ready;$('noReady').hidden=!!ready;
+  $('readyText').textContent=ready===1?'One book is ready for you':ready+' books are ready for you';
+  var n=BOOKS.filter(isChange).length;
+  $('changes').hidden=!n;$('changes').textContent=n+(n===1?' change':' changes')+' for Mark';
+  $('hideRead').setAttribute('aria-pressed',String(S.hideRead));$('hideNo').setAttribute('aria-pressed',String(S.hideNo));
+  $('reset').hidden=!Object.keys(ALL).some(function(k){return S[k]!==ALL[k];});
+  $('viewer').hidden=canMark;$('offline').hidden=navigator.onLine!==false||!canMark;
+  var seen=Object.keys(library).map(function(k){return Date.parse(library[k].checked_at);}).filter(function(x){return x>0;});
+  $('checked').textContent=seen.length?'Library checked '+day(new Date(Math.max.apply(null,seen))):'';
+}
+var cells={}, drawn=null;
+function cellFor(b){
+  if(cells[b.id])return cells[b.id];
+  var c={root:el('div','cell'),book:btn('book','',function(){openBook(b,c.book);}),num:el('span','num'),cv:el('span','cv'),tag:el('span','tag'),tagB:el('b'),tagS:el('span'),marks:el('div','marks'),note:el('p','note'),mk:{}};
+  c.root.dataset.id=b.id;
+  c.tag.appendChild(c.tagB);c.tag.appendChild(c.tagS);
+  c.cv.appendChild(cover(b));c.cv.appendChild(c.tag);
+  var meta=el('span','meta');meta.appendChild(el('span','t',b.title));meta.appendChild(el('span','a',b.author));meta.appendChild(el('span','blurb',b.blurb));
+  c.book.appendChild(c.num);c.book.appendChild(c.cv);c.book.appendChild(meta);
+  c.book.addEventListener('keydown',function(ev){
+    var k=ev.key.toLowerCase(), v={w:'want',n:'no',r:'read'}[k];
+    if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+    if(v){ev.preventDefault();if(!ev.repeat)tap(b,v);return;}
+    if(k==='arrowright'||k==='arrowleft'){
+      var y=k==='arrowright'?c.root.nextElementSibling:c.root.previousElementSibling, x=y&&y.querySelector('.book');
+      if(x){ev.preventDefault();x.focus();}
+    }
+  });
+  c.marks.setAttribute('role','group');
+  ACTS.forEach(function(a){var m=btn('mk',a[1],function(){tap(b,a[0]);});c.mk[a[0]]=m;c.marks.appendChild(m);});
+  c.root.appendChild(c.book);c.root.appendChild(c.marks);c.root.appendChild(c.note);
+  return cells[b.id]=c;
+}
+function say(node,b,text){                                                           // a line, or a failure with Try again
+  var e=errs[b.id], saving=!!busy[b.id];
+  var key=(e?'e'+failText(e):saving?'s':'t'+text);
+  if(node.dataset.key===key)return;                                                  // unchanged: keep the button (and its focus)
+  var had=node.contains(document.activeElement);
+  node.dataset.key=key;node.textContent=e?failText(e)+' ':saving?'Saving…':text;node.classList.toggle('bad',!!e);
+  if(e){var r=btn('again','Try again',function(){if(errs[b.id])setMark(b,errs[b.id].v);});r.setAttribute('aria-label','Try again: '+b.title);node.appendChild(r);}
+  if(had){var c=node.closest('.cell'), to=c?c.querySelector('.book'):$('sheet');if(to)to.focus({preventScroll:true});}
+}
+function drawCell(b,e){
+  var c=cellFor(b), m=mark(b), t=tagFor(b), num=e?place(e):'', off=m==='read'||m==='no', note=errs[b.id]||busy[b.id]?'':short(b,m);
+  c.root.className='cell'+(m==='read'?' isread':m==='no'?' isno':'');
+  c.num.hidden=!num;c.num.textContent=num;c.num.className='num'+(e&&e.round?' word1':'');
+  c.cv.className='cv'+(off?' dim':t&&t.cls?' '+t.cls:'');
+  c.tag.hidden=!t;c.tag.className='tag'+(!off&&t&&t.cls?' '+t.cls:'');c.tagB.textContent=t?t.tag:'';c.tagS.textContent=t?t.tag2:'';
+  c.book.setAttribute('aria-label',(num?(e.round?num:'Number '+num)+'. ':'')+b.title+' by '+b.author+'. '+(t?t.tag+(t.tag2?', '+t.tag2:'')+'. ':'')+(note?note+' ':'')+b.blurb);
+  c.marks.setAttribute('aria-label',(canMark?'Your':'Barb’s')+' choice for '+b.title);
+  ACTS.forEach(function(a){var k=c.mk[a[0]];k.classList.toggle('on',m===a[0]);k.setAttribute('aria-pressed',String(m===a[0]));k.disabled=!canMark;});
+  say(c.note,b,note);c.note.hidden=!c.note.textContent;
+  return c.root;
+}
+function renderBooks(){
+  var groups=groupsNow(), n=0;
+  groups.forEach(function(g){n+=g.items.length;g.items.forEach(function(f){drawCell(f.b,f.e);});});
+  var sig=JSON.stringify(groups.map(function(g){return [g.title,g.items.map(function(f){return f.b.id;})];}));
+  if(sig!==drawn){
+    var had=document.activeElement&&$('books').contains(document.activeElement)?document.activeElement:null, frag=document.createDocumentFragment();
+    groups.forEach(function(g){
+      if(g.title)frag.appendChild(el('h2','group',g.title));
+      var grid=el('div','grid');g.items.forEach(function(f){grid.appendChild(cells[f.b.id].root);});frag.appendChild(grid);
+    });
+    if(!n){var x=el('div','empty');x.appendChild(el('p','','No book answers to that sentence.'));x.appendChild(btn('btn','Show everything',function(){setFilters(ALL);words.genre.focus();}));frag.appendChild(x);}
+    $('books').textContent='';$('books').appendChild(frag);drawn=sig;
+    if(had&&had.isConnected)had.focus({preventScroll:true});
+  }
+  $('count').textContent=n+(n===1?' book':' books')+(S.list==='all'?(n>1&&Object.keys(library).length?', library news first':''):', in the list’s own order');
+}
+function render(){renderHead();renderBooks();if(openId||panel)drawSheet();}
+
+// ── the pop-up: one book, or the changes waiting for Mark ────────────────────
+var lockY=0;
+function lock(on){                                                                  // iPhone: the page behind must not scroll
+  var b=document.body.style;
+  if(on){lockY=window.scrollY;b.position='fixed';b.top=-lockY+'px';b.left='0';b.right='0';}
+  else{b.position=b.top=b.left=b.right='';window.scrollTo(0,lockY);}
+}
+function show(from){
+  back=from;tray=null;$('sheet').textContent='';sheetFor=null;$('scrim').hidden=false;$('wrap').inert=true;lock(true);
+  render();$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true});
+}
+function openBook(b,from){openId=b.id;panel=false;show(from);}
+function closeSheet(){
+  if(!openId&&!panel)return;
+  openId=null;panel=false;sheetFor=null;$('scrim').hidden=true;$('sheet').textContent='';$('wrap').inert=false;lock(false);renderHead();
+  var to=back&&back.isConnected&&!back.hidden?back:words.genre;back=null;to.focus({preventScroll:true});
+}
+var sheetFor=null, S1=null;
+function shutRow(){var r=el('div','shut');r.appendChild(btn('btn','Close',closeSheet));return r;}
+function drawSheet(){
+  var sh=$('sheet');
+  if(panel){drawChanges(sh);return;}
+  var b=BY[openId], m=mark(b);
+  if(sheetFor!==b.id){                                                               // built once per opening; then only its live parts change
+    sheetFor=b.id;sh.textContent='';sh.setAttribute('aria-label',b.title);
+    S1={says:el('p','says'),acts:{},reply:el('p','reply')};
+    var head=el('div','head'), big=el('span','big'), tx=el('div'), sayBox=el('div','say'), ul=el('ul','lists');
+    big.appendChild(cover(b));tx.appendChild(el('h2','',b.title));tx.appendChild(el('p','soft',b.author+', '+b.year));tx.appendChild(S1.says);
+    head.appendChild(big);head.appendChild(tx);
+    ACTS.forEach(function(a){var x=btn('btn',a[1],function(){tap(b,a[0]);});S1.acts[a[0]]=x;sayBox.appendChild(x);});
+    b.lists.forEach(function(l){ul.appendChild(el('li','',LISTS[l.list][0]+(l.genre?', '+l.genre:'')+': '+(l.round?place(l).toLowerCase():'number '+l.pos)));});
+    [shutRow(),head,sayBox,S1.reply,el('p','',b.blurb),ul].forEach(function(x){sh.appendChild(x);});
+    if(canMark)sh.appendChild(el('p','kbd','Keyboard: on any book, W wants it, N is not for me, R is read. On a word in the sentence, press its number.'));
+  }
+  S1.says.textContent=libSentence(b);S1.says.hidden=!S1.says.textContent;
+  ACTS.forEach(function(a){S1.acts[a[0]].setAttribute('aria-pressed',String(m===a[0]));S1.acts[a[0]].disabled=!canMark;});
+  say(S1.reply,b,canMark?consequence(b,m):'Barb’s choices. Only she can change them.');
+}
+function drawChanges(sh){
+  var list=BOOKS.filter(isChange), a=document.activeElement;
+  var at=sh.contains(a)?Array.prototype.indexOf.call(sh.querySelectorAll('button'),a):-1;
+  sheetFor='panel';sh.textContent='';sh.setAttribute('aria-label','Changes waiting for Mark');
+  sh.appendChild(shutRow());sh.appendChild(el('h2','','Waiting for Mark'));
+  sh.appendChild(el('p','soft','Saved, not sent to the library yet. Mark acts on these at his next update.'));
+  list.forEach(function(b){
+    var m=mark(b), row=el('div','chg'), th=el('span','th'), tx=el('div','tx'), e=errs[b.id];
+    var img=cover(b);th.appendChild(img);tx.appendChild(el('b','',b.title));tx.appendChild(el('br'));
+    tx.appendChild(el('span','',busy[b.id]?'Saving…':m?consequence(b,m).replace('Saved. ',''):'Mark removed.'));
+    if(e)tx.appendChild(el('span','bad',e.v===applied(b.id)?'The undo didn’t save.'+(e.offline?' You’re offline.':''):failText(e)));
+    row.appendChild(th);row.appendChild(tx);
+    if(canMark){var u=btn('btn',e?'Try again':'Undo',function(){setMark(b,e?e.v:applied(b.id));});u.setAttribute('aria-label',(e?'Try again: ':'Undo change to ')+b.title);row.appendChild(u);}
+    sh.appendChild(row);
+  });
+  if(!list.length)sh.appendChild(el('p','','Nothing is waiting now.'));
+  if(at>=0){var bs=sh.querySelectorAll('button');(bs[Math.min(at,bs.length-1)]||sh).focus({preventScroll:true});}
+}
+
+// ── the database ─────────────────────────────────────────────────────────────
+var fresh=null;
+function session(){                                                                 // one refresh at a time; a lost session goes back to sign-in
+  if(!fresh)fresh=FamilyGate.ensureFresh().finally(function(){fresh=null;});
+  return fresh.then(function(s){
+    if(s&&s.email===who)return s;
+    if(s){location.reload();}                                                        // someone else signed in on this device
+    else if(!$('family-gate')){closeSheet();$('root').hidden=true;FamilyGate.require(PAGE).then(function(){location.reload();}).catch(function(){});}
+    throw new Error('signed out');
+  });
+}
+function rest(path,opts){
+  return session().then(function(){
+    var ctl=new AbortController(), t=setTimeout(function(){ctl.abort();},SAVE_MS);
+    opts=opts||{};
+    return fetch(FamilyGate.REST+path,{method:opts.method||'GET',headers:Object.assign({},FamilyGate.authHeaders(),opts.headers||{}),body:opts.body,signal:ctl.signal,cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).finally(function(){clearTimeout(t);});
+  });
+}
+function clean(v){return v==='want'||v==='no'||v==='read'?v:null;}
+function readAll(){
+  return Promise.all([rest('/press_bookshelf_marks?select=book_id,mark,applied_mark'),rest('/press_bookshelf_library?select=book_id,state,pos,wait,library,due,checked_at'),rest('/rpc/press_bookshelf_can_mark',{method:'POST',body:'{}'})])
+    .then(function(r){if(!Array.isArray(r[0])||!Array.isArray(r[1])||typeof r[2]!=='boolean')throw new Error('bad answer');return r;});
+}
+function adopt(r,since){
+  var next={};
+  r[0].forEach(function(x){next[x.book_id]={mark:clean(x.mark),applied:clean(x.applied_mark)};});
+  Object.keys(savedAt).forEach(function(id){if(busy[id]||savedAt[id]>since)next[id]=server[id];if(!next[id])delete next[id];});   // a save newer than this read wins
+  server=next;library={};
+  r[1].forEach(function(x){library[x.book_id]=x;});
+  Object.keys(errs).forEach(function(id){if(confirmed(id)===errs[id].v)delete errs[id];});   // it did save after all
+}
+var syncing=null, lastSync=0;
+function sync(){                                                                    // phone and laptop agree: re-read when the page comes back
+  if(syncing)return syncing;
+  var since=tick;
+  syncing=readAll().then(function(r){
+    if(r[2]!==canMark){location.reload();return;}                                    // her access changed: start again at the gate
+    adopt(r,since);lastSync=Date.now();render();
+  }).catch(function(){}).finally(function(){syncing=null;});
+  return syncing;
+}
+function comeBack(){if(document.visibilityState==='visible'&&Date.now()-lastSync>SYNC_GAP_MS)sync();}
+function tap(b,v){if(canMark)setMark(b,mark(b)===v?null:v);}
+function setMark(b,v){
+  if(!canMark)return;
+  local[b.id]=v;linger[b.id]=true;delete errs[b.id];
+  if(!busy[b.id])save(b);
+  render();
+}
+function save(b){                                                                   // one request at a time per book; the last tap wins
+  var id=b.id, v=local[id];
+  busy[id]=true;savedAt[id]=savedAt[id]||0;
+  var go=navigator.onLine===false?Promise.reject(new Error('offline')):rest('/press_bookshelf_marks?on_conflict=book_id&select=book_id,mark,applied_mark',
+    {method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({book_id:id,mark:v})});
+  go.then(function(rows){
+    var x=Array.isArray(rows)&&rows[0];
+    if(!x||x.book_id!==id||clean(x.mark)!==v)throw new Error('not saved');           // only the stored row counts as saved
+    server[id]={mark:v,applied:clean(x.applied_mark)};savedAt[id]=++tick;
+    if(local[id]!==v){save(b);return;}
+    delete local[id];delete busy[id];render();
+    $('live').textContent=b.title+'. '+(v?consequence(b,v):'Mark removed.');
+  }).catch(function(){
+    errs[id]={v:local[id],offline:navigator.onLine===false};
+    delete local[id];delete busy[id];savedAt[id]=++tick;render();
+    $('live').textContent=b.title+'. '+failText(errs[id]);
+    if(!errs[id].offline)(syncing||Promise.resolve()).then(sync);                    // did it land after all? ask the table
+  });
+}
+
+// ── start ────────────────────────────────────────────────────────────────────
+function setBooks(d){
+  BOOKS=d.books.map(function(b){return Object.assign({},b,{cover:d.coverBase+b.cover+d.coverSuffix});});
+  BY={};BOOKS.forEach(function(b){BY[b.id]=b;});
+  YEARS=BOOKS.map(function(b){return b.year;}).filter(function(y,i,a){return a.indexOf(y)===i;}).sort(function(a,b){return b-a;});
+  var all=YEARS.length===2?[YEARS[1]+' and '+YEARS[0],'Both years']:['any year','Every year'];
+  DIMS.year.opts=[['all',all[0],all[1]]].concat(YEARS.map(function(y){return [y,String(y),String(y)];}));
+}
+function wire(){
+  $('ready').addEventListener('click',function(){setFilters(Object.assign({},ALL,{status:'available'}));});
+  $('changes').addEventListener('click',function(){panel=true;openId=null;show($('changes'));});
+  $('reset').addEventListener('click',function(){setFilters(ALL);words.genre.focus();});
+  $('hideRead').addEventListener('click',function(){setFilters({hideRead:!S.hideRead});});
+  $('hideNo').addEventListener('click',function(){setFilters({hideNo:!S.hideNo});});
+  $('tray').addEventListener('keydown',function(e){
+    var d=tray, n=parseInt(e.key,10);if(!d)return;
+    if(e.key==='Escape'){tray=null;renderHead();words[d].focus();}
+    else if(DIMS[d].opts[n-1]&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();pick(d,DIMS[d].opts[n-1][0]);}
+  });
+  $('scrim').addEventListener('click',function(e){if(e.target===$('scrim'))closeSheet();});
+  $('sheet').addEventListener('keydown',function(e){
+    if(e.key==='Escape'){closeSheet();return;}
+    if(e.key!=='Tab')return;
+    var f=$('sheet').querySelectorAll('button:not(:disabled)');if(!f.length)return;
+    var a=f[0], z=f[f.length-1], t=document.activeElement;
+    if(e.shiftKey&&(t===a||t===$('sheet'))){e.preventDefault();z.focus();}else if(!e.shiftKey&&t===z){e.preventDefault();a.focus();}
+  });
+  window.addEventListener('focus',comeBack);window.addEventListener('pageshow',function(e){if(e.persisted)comeBack();});
+  document.addEventListener('visibilitychange',comeBack);
+  window.addEventListener('online',function(){renderHead();sync();});window.addEventListener('offline',renderHead);
+}
+var wired=false;
+function start(){
+  $('fail').hidden=true;
+  return Promise.all([fetch('bookshelf-assets/books.json').then(function(r){if(!r.ok)throw new Error('books '+r.status);return r.json();}),readAll()]).then(function(r){
+    if(!wired){setBooks(r[0]);loadFilters();buildSentence();wire();wired=true;}
+    canMark=r[1][2];adopt(r[1],0);lastSync=Date.now();
+    $('root').hidden=false;render();
+  }).catch(function(){if(!$('family-gate'))$('fail').hidden=false;});                // a failed load is said, never shown as an empty shelf
+}
+$('retry').addEventListener('click',start);
+FamilyGate.cfg({spacesUrl:'spaces.json'});
+FamilyGate.require(PAGE).then(function(id){who=id&&id.email;return start();}).catch(function(){/* the gate stays up; nothing renders behind it */});
+})();
+</script>
+</body>
+</html>
