@@ -179,6 +179,28 @@ test('a failed load says so and Try again opens it — never an empty shelf', as
   await expect(page.locator('.cell')).toHaveCount(189);
 });
 
+test('a stale sign-in with no signal says so and Try again recovers — never a blank page', async ({ page, context }) => {
+  await open(page, context);
+  await context.addInitScript(() => { const k = 'press:family:v1', s = JSON.parse(localStorage.getItem(k)); s.expires_at = 1; localStorage.setItem(k, JSON.stringify(s)); });
+  let down = true;
+  await context.route('**/auth/v1/token**', (r) => down ? r.abort() : r.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: JSON.stringify({ access_token: 'h.p.s', refresh_token: 'r2', expires_in: 3600, user: { email: 'reader@family.test' } }) }));
+  await page.reload();
+  await expect(page.getByText('The bookshelf didn’t open.')).toBeVisible();
+  down = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('.cell')).toHaveCount(189);
+});
+
+test('a Want carried out before: ready says Mark will get it; a hold that ended makes no promise of a new one', async ({ page, context }) => {
+  const done = { mark: 'want', applied: 'want' };
+  await open(page, context, { marks: { switzy: done, 'cool-machine': done }, library: [{ book_id: 'switzy', state: 'available', library: 'Riverside', checked_at: NOW }, { book_id: 'cool-machine', state: 'none', checked_at: NOW }] });
+  await cell(page, 'switzy').locator('.book').click();
+  await expect(page.locator('.reply')).toHaveText('Saved. It isn’t borrowed yet; Mark will get it at his next update.');
+  await page.keyboard.press('Escape');
+  await cell(page, 'cool-machine').locator('.book').click();
+  await expect(page.locator('.reply')).toHaveText('Saved. It isn’t on hold now; Mark will look at it at his next update.');
+});
+
 test('covers ask for no referrer and load lazily; no Google Fonts; the page-level gate targets are 44px', () => {
   const src = readFileSync(join(ROOT, 'bookshelf.html'), 'utf8');
   expect(src).toContain("img.referrerPolicy='no-referrer'");

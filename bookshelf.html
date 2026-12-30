@@ -821,7 +821,7 @@ function applied(id){return server[id]?server[id].applied:null;}
 function mark(b){return b.id in local?local[b.id]:confirmed(b.id);}
 function lib(b){return library[b.id]||null;}
 function isChange(b){return mark(b)!==applied(b.id);}
-function isNear(l){return !!l&&l.state==='hold'&&(l.pos===1||/About [1-6] weeks|Any day/.test(l.wait||''));}
+function isNear(l){return !!l&&l.state==='hold'&&(l.pos===1||/About [1-6] weeks?|Any day/.test(l.wait||''));}
 function newsRank(b){var l=lib(b);if(!l||l.state==='none')return 5;if(l.state==='available')return 0;if(l.state==='loan')return 1;if(isNear(l))return 2;return l.wait==='Several months'?4:3;}
 function reportOnly(b){return !lib(b)&&NO_LIBRARY_YEARS.indexOf(b.year)!==-1;}
 function consequence(b,m){
@@ -832,6 +832,7 @@ function consequence(b,m){
     if(st==='hold')return 'Saved. You’re already in line, so your place stays.';
     if(st==='loan')return 'Saved. It’s already on loan to you.';
     if(st==='available')return 'Saved. It isn’t borrowed yet; Mark will get it at his next update.';
+    if(!isChange(b))return 'Saved. It isn’t on hold now; Mark will look at it at his next update.';   // carried out once, then the hold ended
     return 'Saved. Mark will ask the library for a hold at his next update.';
   }
   if(m==='no')return st==='hold'?'Saved. Your hold will be released at Mark’s next update, not before.':'Saved. No hold will be requested.';
@@ -1172,16 +1173,19 @@ function wire(){
 }
 var wired=false;
 function start(){
-  $('fail').hidden=true;
   return Promise.all([fetch('bookshelf-assets/books.json').then(function(r){if(!r.ok)throw new Error('books '+r.status);return r.json();}),readAll()]).then(function(r){
     if(!wired){setBooks(r[0]);loadFilters();buildSentence();wire();wired=true;}
     canMark=r[1][2];adopt(r[1],0);lastSync=Date.now();
     $('root').hidden=false;render();
   }).catch(function(){if(!$('family-gate'))$('fail').hidden=false;});                // a failed load is said, never shown as an empty shelf
 }
-$('retry').addEventListener('click',start);
 FamilyGate.cfg({spacesUrl:'spaces.json'});
-FamilyGate.require(PAGE).then(function(id){who=id&&id.email;return start();}).catch(function(){/* the gate stays up; nothing renders behind it */});
+function begin(){                                                                    // a gate that could not even ask (no signal, stale sign-in) says so too
+  $('fail').hidden=true;
+  FamilyGate.require(PAGE).then(function(id){who=id&&id.email;return start();}).catch(function(){if(!$('family-gate'))$('fail').hidden=false;});
+}
+$('retry').addEventListener('click',begin);
+begin();
 })();
 </script>
 </body>

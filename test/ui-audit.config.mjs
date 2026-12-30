@@ -155,7 +155,7 @@ async function open(page, path, opts, ready) {
 // bookshelf.html: one book of every library kind, one change waiting; covers answered locally
 async function shelf(page, { canMark = true, status = 201 } = {}) {
   const json = (r, body, code = 200) => r.fulfill({ status: code, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify(body) });
-  const row = (book_id, state, o = {}) => ({ book_id, state, pos: null, wait: null, library: 'Harris County', due: null, checked_at: iso(60), ...o });
+  const row = (book_id, state, o = {}) => ({ book_id, state, pos: null, wait: null, library: 'Riverside County', due: null, checked_at: iso(60), ...o });
   await page.route('https://i.gr-assets.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="294"><rect width="192" height="294" fill="#567"/></svg>' }));
   await page.route('**/rest/v1/press_bookshelf_library*', (r) => json(r, [row('transcription', 'available'), row('switzy', 'loan', { due: '2027-01-12' }),
     row('cool-machine', 'hold', { pos: 3, wait: 'About 4 weeks' }), row('a-tender-age', 'hold', { pos: 1241, wait: 'Several months' }), row('the-disappearers', 'none')]));

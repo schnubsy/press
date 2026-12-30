@@ -125,7 +125,7 @@ test('live: no client writes applied_*, updated_*, the library, or removes a row
 });
 
 test('live: the admin reads but cannot mark; a switched-off person and anon see nothing', { skip: SKIP }, () => {
-  ok(`set local role service_role; insert into public.press_bookshelf_library (book_id, state, pos, wait, library) values ('switzy', 'hold', 3, 'About 4 weeks', 'Houston')`);
+  ok(`set local role service_role; insert into public.press_bookshelf_library (book_id, state, pos, wait, library) values ('switzy', 'hold', 3, 'About 4 weeks', 'Riverside')`);
   assert.equal(ok(as(ADMIN, `select count(*) from public.press_bookshelf_marks; select state from public.press_bookshelf_library; select public.press_bookshelf_can_mark();`)), '1\nhold\nf');
   denied(as(ADMIN, upsert('switzy', 'want')));
   denied(as(ADMIN, upsert('cool-machine', 'want')));
@@ -156,17 +156,22 @@ test('live: the runbook’s SQL runs as written, and settling an old mark leaves
   assert.equal(blocks.length, 3);
   const [waiting, library, settle] = blocks;
   ok(as(READER, upsert('cool-machine', 'want') + upsert('switzy', 'read') + upsert('a-tender-age', null)));
-  assert.match(ok('set local role service_role; ' + waiting), /cool-machine\|want\|/);
+  const first = ok('set local role service_role; ' + waiting);
+  assert.match(first, /cool-machine\|want\|\|t/);
   ok(as(READER, upsert('cool-machine', 'no')));                                      // she changes her mind while the run is on
   ok('set local role service_role; ' + library);
   ok('set local role service_role; ' + library);                                     // a second run updates, never duplicates
   assert.equal(ok(`select count(*) from public.press_bookshelf_library`), '4');
   assert.equal(ok('set local role service_role; ' + settle).split('\n').sort().join(' '), 'a-tender-age|||f cool-machine|no|want|t switzy|read|read|f');
-  assert.match(ok(waiting), /^yesteryear.*\ncool-machine\|no\|want|^cool-machine\|no\|want/m);
+  assert.match(ok(waiting), /^cool-machine\|no\|want\|t/m);
+  // a Want carried out long ago comes back on the list when its hold is ready: the page promises "Mark will get it"
+  ok(as(READER, upsert('transcription', 'want')));
+  ok(`set local role service_role; update public.press_bookshelf_marks set applied_mark = 'want' where book_id = 'transcription'`);
+  assert.match(ok(waiting), /^transcription\|want\|want\|f\|.*\|available/m);
 });
 
 test('live: the rollback (twice) closes the page to everyone and keeps every row', { skip: SKIP }, () => {
   ok(BACK); ok(BACK);
   for (const who of [ADMIN, READER]) assert.equal(ok(as(who, `select count(*) from public.press_bookshelf_marks;`)), '0');
-  assert.equal(ok(`select count(*) from public.press_bookshelf_marks`), '4');
+  assert.equal(ok(`select count(*) from public.press_bookshelf_marks`), '5');
 });

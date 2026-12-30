@@ -3,7 +3,8 @@
 ## A. The database — BEFORE the merge
 
 Nothing below has been applied by the Builder. **Order matters:** the access row must exist before the merge publishes
-the page. Until step 2 the live page would tell everyone, Mark included, that they have no access (fails closed, no leak).
+the page. Without step 1 the live page tells everyone, Mark included, that they have no access; without step 2, everyone but
+Mark (it fails closed, no leak).
 
 Project `eepjhpyziczrxvirczio`. No Edge Function, no secret, no destructive statement.
 
