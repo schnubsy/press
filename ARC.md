@@ -52,7 +52,7 @@ CONTEXT (decided by Mark in the chat, 2026-12-30)
   Cover URL = coverBase + book.cover + coverSuffix (all 189 loaded 2026-12-30, no referrer).
 
 === SLICE 1 — database (db, auth) ===
-Status: open
+Status: done dac3e64
 Files in play: db/20261230_bookshelf.sql (new), db/20261230_bookshelf_rollback.sql (new), test/bookshelf-sql.test.mjs (new)
 Implementation, all in one idempotent migration, modelled on db/20261021_catalog_access.sql:
  a. press_access_apps row ('bookshelf.html', "Barb's Bookshelf", gated true).
@@ -75,7 +75,7 @@ docs/evidence/bookshelf-staged-deploy.md, applied by the chat with the Supabase 
 (the access row must exist before the gate ships).
 
 === SLICE 2 — the page ===
-Status: open
+Status: done 57cedc4
 Files in play: bookshelf.html (new), bookshelf-assets/ (fonts), docs/specs/bookshelf/design.dc.html (read only)
 Implementation:
  - Single file, no framework. Inline src/family-gate.js byte-for-byte; boot after FamilyGate.require('bookshelf.html'). Nothing about
@@ -102,7 +102,7 @@ mark / change / undo / clear, failed save reverts, admin read-only, sheet open a
 no request to any host except the page's own, Supabase and the cover host. Screenshots at 390 and 1280 beside the design in evidence.
 
 === SLICE 3 — on the Marquee ===
-Status: open
+Status: done 921d5aa
 Files in play: pages.json, spaces.json (family), tenants.json (repo null), index.html (LABELS + ICONS), test/card-labels.spec.mjs and the
 fixtures that list family pages, docs/spec.md → Tenants (one short entry)
 Implementation: title "Barb's Bookshelf", kicker "Best books of the year", icon key 'book-open' (Feather glyph, new in ICONS).
@@ -110,7 +110,7 @@ Done-criteria: tenants-check T1, T3, T7, T9, T10 pass for the page; card and win
 sibling clone.
 
 === SLICE 4 — the update runbook and staged council rows ===
-Status: open
+Status: done 107c356
 Files in play: docs/runbooks/bookshelf-update.md (new), docs/evidence/bookshelf-staged-council.patch (new)
 Implementation:
  - The runbook a chat follows when Mark says "update Barb's bookshelf": (1) read marks where mark is distinct from applied_mark;
