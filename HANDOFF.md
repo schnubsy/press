@@ -2,6 +2,7 @@
 
 ## READ FIRST — handoff (2026-12-19 08:47 CT, chat christmas-rally)
 ### State
+- NEW 2026-12-30 16:20 CT — PR #94 merged (93e446f): `bookshelf.html` (Barb's Bookshelf, Family Wing, restricted to Mark + the reader), live == main, database applied, first library fill done (58 rows). Update routine: `docs/runbooks/bookshelf-update.md`. Evidence: `docs/evidence/verify-2026-12-30.md`. Also merged since the entries below: PR #90, #91, #92 (2026-12-22).
 - Last merge unchanged: PR #70 arc/rag-dots (2026-12-02). No PR open; ARC.md empty; origin carries `main` only (the two stale branches are gone — `git ls-remote`, 2026-12-19).
 - NEW 2026-12-22 13:30 CT — PR #89 merged (1031c9f), live == main; both old rally links open the album. `rally_media_*` storage policies dropped (`db/20261222_rally_media_teardown.sql`). The `rally` bucket was deleted by Mark in the dashboard (13:30 CT, verified: 0 rally buckets, rows or policies). Rally: nothing open.
 - NEW 2026-12-22 13:15 CT — RALLY CLOSED on Mark's go: deleted all rally data (342 XMAS + 42 PEAR `press_tasks` rows, 178 files in bucket `rally`); arc/rally-retire turns `rally.html` + `rally-plan.html` into redirect stubs to `rally-album.html` and removes their tests/art/registrations (restore from git `9f1f1aa` or Mark's private next-year kit). Supersedes the NEXT in the entry below.
@@ -24,6 +25,10 @@
 - The shared gates still carry sub-44px controls: `src/gate.js` (`.pg-back`, `.pg-btn`) and `src/family-gate.js` (`.fg-back`, `.fg-link`) are fixed on press pages by page-level overrides only; editing the modules drifts 7 tenants (T3).
 - `press_deals` anon INSERT (and TRUNCATE/REFERENCES/TRIGGER) grants: pre-existing. Steward no longer depends on them.
 ### Exact next steps
+- [ ] Bookshelf: Issue #93 (runbook gaps) BEFORE the first "update Barb's bookshelf".
+  must include: whose card each hold is on; "not for me / read, on loan" row; the pace for placing holds.
+- [ ] Bookshelf: three held books are not on the page (Music Against the Night; A Bad, Bad Place; The Keeper) — add them or leave them, Mark's call.
+  must include: which list in the note each one is from.
 - [ ] Rally field test — Sunday 2026-12-20 evening, Mark + Barb while scouting: two real phones on mobile data with the sandbox codes.
   must include: a claim, a photo, an offline claim that syncs, and a judge audit, each seen on a real iPhone.
 - [ ] Rally data finalised after the scouting (a chat, data edits only — no publish): the six Day 6 characters, the Partridge clue (call 4.2), team names, and any mission or points Mark changes.
