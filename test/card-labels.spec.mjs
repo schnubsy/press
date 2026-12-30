@@ -23,6 +23,7 @@ const WANT = {
   'app-lab.html':       ['Prototypes', 'App Lab'],
   'catalog.html':       ['Everything Mark runs', 'Ecosystem catalog'],
   'rebate-radar.html':  ['cashback',                        'Rebate Radar'],
+  'bookshelf.html':     ['Best books of the year', 'Barb’s Bookshelf'],   // arc/bookshelf (2026-12-30)
   'perth.html':         ['Moving to Perth', 'Brandon’s List'],
   'halvsies.html':      ['Splitting the Bill', 'Halvsies'],
   'cardsharp.html':     ['Gift Card Tracker', 'Cardsharp'],

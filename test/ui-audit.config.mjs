@@ -152,6 +152,19 @@ async function open(page, path, opts, ready) {
   await page.waitForTimeout(150);
 }
 
+// bookshelf.html: one book of every library kind, one change waiting; covers answered locally
+async function shelf(page, { canMark = true, status = 201 } = {}) {
+  const json = (r, body, code = 200) => r.fulfill({ status: code, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify(body) });
+  const row = (book_id, state, o = {}) => ({ book_id, state, pos: null, wait: null, library: 'Riverside County', due: null, checked_at: iso(60), ...o });
+  await page.route('https://i.gr-assets.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="294"><rect width="192" height="294" fill="#567"/></svg>' }));
+  await page.route('**/rest/v1/press_bookshelf_library*', (r) => json(r, [row('transcription', 'available'), row('switzy', 'loan', { due: '2027-01-12' }),
+    row('cool-machine', 'hold', { pos: 3, wait: 'About 4 weeks' }), row('a-tender-age', 'hold', { pos: 1241, wait: 'Several months' }), row('the-disappearers', 'none')]));
+  await page.route('**/rest/v1/press_bookshelf_marks*', (r) => (r.request().method() === 'GET'
+    ? json(r, [{ book_id: 'cool-machine', mark: 'no', applied_mark: null }, { book_id: 'switzy', mark: 'read', applied_mark: 'read' }]) : json(r, {}, status)));
+  await page.route('**/rest/v1/rpc/press_bookshelf_can_mark', (r) => json(r, canMark));
+  await open(page, '/bookshelf.html', { family: true }, '.cell');
+}
+
 export default {
   name: 'press',
   url: BASE + '/',                         // (initial) = the public lobby
@@ -208,6 +221,15 @@ export default {
       await p.fill('#an', 'Barbara'); await p.fill('#ae', 'barbara.with.a.long.address@family.test'); await p.click('#addBtn');
       await p.waitForSelector('#addMsg.err:not(:empty)');
     } },
+    // ── bookshelf.html (family wing; arc bookshelf) ──
+    { name: 'bookshelf-signin', view: 'bookshelf', run: (p) => open(p, '/bookshelf.html', {}, '#fg-email') },
+    { name: 'bookshelf', view: 'bookshelf', run: (p) => shelf(p) },
+    { name: 'bookshelf-tray', view: 'bookshelf', run: async (p) => { await shelf(p); await p.click('#w-list'); } },
+    { name: 'bookshelf-goodreads', view: 'bookshelf', run: async (p) => { await shelf(p); await p.click('#w-list'); await p.locator('.choice').last().click(); } },
+    { name: 'bookshelf-book', view: 'bookshelf', run: async (p) => { await shelf(p); await p.click('.cell[data-id="cool-machine"] .book'); await p.waitForSelector('#sheet h2'); } },
+    { name: 'bookshelf-changes', view: 'bookshelf', run: async (p) => { await shelf(p); await p.click('#changes'); await p.waitForSelector('.chg'); } },
+    { name: 'bookshelf-not-saved', view: 'bookshelf', run: async (p) => { await shelf(p, { status: 500 }); await p.click('.cell[data-id="transcription"] .mk'); await p.waitForSelector('.again'); } },
+    { name: 'bookshelf-admin', view: 'bookshelf', run: (p) => shelf(p, { canMark: false }) },
     { name: 'rally-album', view: 'rally-album', run: (p) => open(p, '/rally-album.html', {}, '.ms') },
     { name: 'rally-album-gallery', view: 'rally-album', run: async (p) => { await open(p, '/rally-album.html', {}, '.ms'); await p.click('[data-v="g"]'); } },
   ],
@@ -216,12 +238,15 @@ export default {
     main: 'body',
     // press's pill links + text links are single-line controls too (the default set covers button / [role=button])
     oneLine: '.tw-back, .fg-back, .pg-back, a.back, .lnk',
-    wrapOk: '.row .line',
+    wrapOk: '.row .line, .book .t, .book .a, .book .blurb, .book .plain, .book .tag span',
     hscrollOk: '.zs',   // rally-album.html's zone strip scrolls sideways by design
   },
   exceptions: [
     '.row .line (agent-health.html) — an agent row is one <button> (tap to expand), so the probe reads its status line as a '
       + 'button label; it is server copy of variable length ("Missed the run due Wed Oct 7, 12:00 PM CT · last real work 9 days ago") '
       + 'that must wrap at phone width — truncating it would hide the reason the agent needs attention. The row title (.name) stays gated.',
+    '.book .t / .a / .blurb / .plain / .tag span (bookshelf.html) — a book card is one <button> (tap to open), so the probe reads its title, author, '
+      + 'blurb and the tag\'s second line (a library name or a wait, of any length) as button labels; they are copy designed to wrap '
+      + '(docs/specs/bookshelf/design.dc.html). The marks, the number or round, the tag\'s first line and every other control stay gated.',
   ],
 };

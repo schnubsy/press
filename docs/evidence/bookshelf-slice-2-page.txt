@@ -1,0 +1,18 @@
+bookshelf slice 2 — the page — 2026-12-30T20:28:50Z
+
+Runs cited (iphone-webkit; none re-run for proof):
+  test/outcomes/bookshelf-outcomes.spec.mjs   20 done-criteria, written by a fresh sub-agent that saw only the criteria
+      first run 20/20 iphone-webkit and 20/20 desktop; after two screen-reader label fixes 19/20, test 16 then updated
+      for the new label wording and passing (the filter itself was remembered throughout)
+  test/bookshelf.spec.mjs                     15 edge cases (3 added after review) (quick taps, 200-without-a-row, slow re-read, failed undo,
+      text from the tables never run, gaps in a library row, keyboard, admin, failed load, stale sign-in, ready book) — 15/15
+  npm test 241/241 · inline-vault --check: all five carriers in sync
+
+bookshelf-slice-2-design-vs-page-390.png / -1280.png: pairs, design left, page right — main, list tray, Goodreads, book pop-up.
+  The design side is docs/specs/bookshelf/design.dc.html run through a throwaway interpreter (its canvas runtime is not in the
+  repo). Covers are coloured stand-ins: the cover host is outside this session's allowed network, so real covers were NOT seen
+  here (the order records all 189 loading on 2026-12-30). Only planned difference: "Library checked Dec 29".
+
+One-off probe, WebKit, widths 320 360 375 390 430 768 1280, five states each: no sideways scroll, no clipped button, no target
+under 44px. (That probe did not check wrapping; the close gauntlet's ui-audit did, and two 320px wraps were fixed.) axe-core at 390 + 1280: no colour-contrast finding. One rule reported, label-content-name-mismatch on the
+book buttons: their spoken label is the design's own (number, title, author, library news, then blurb), not the visual order.

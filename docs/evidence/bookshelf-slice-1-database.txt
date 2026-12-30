@@ -1,0 +1,18 @@
+bookshelf slice 1 — database — 2026-12-30T20:12:40Z — node --test test/bookshelf-sql.test.mjs
+Local Postgres 16 (throwaway cluster), the real press_access migrations underneath, the file run twice.
+ok 1 - static: RLS on both tables, nothing for anon, no client delete, no drop
+ok 2 - static: client writes are limited to (book_id, mark), the library has none, helpers are closed to the public
+ok 3 - static: no address or email in either file (press is a public repo)
+ok 4 - static: every book id fits the tables’ book_id rule
+ok 5 - live: aborts and changes nothing unless there is exactly one active admin
+ok 6 - live: runs twice cleanly; the admin is on, everyone else and anyone added later is off
+ok 7 - live: the reader sets, changes and clears a mark; the stamp comes from the JWT
+ok 8 - live: no client writes applied_*, updated_*, the library, or removes a row
+ok 9 - live: the admin reads but cannot mark; a switched-off person and anon see nothing
+ok 10 - live: the update run applies a mark and keeps the reader’s stamp; a later change still shows as waiting
+ok 11 - live: the rollback (twice) closes the page to everyone and keeps every row
+# tests 12
+# pass 12
+# fail 0
+# skipped 0
+(Counts at the close: 12 with slice 4's runbook test, re-run after the review fixes: 12 pass, 0 skipped.)

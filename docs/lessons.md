@@ -484,3 +484,12 @@ around the scope.
   ~150 px off its target (the rally search → "By zone" tap missed in WebKit). Let decorative bands scroll away under a
   sticky bar instead. Image slots: probe with `new Image()` and draw the `<img>` only after it decodes — never a broken
   image. [tag: press] (2026-12-21)
+
+## bookshelf (2026-12-30)
+
+- **Adding a press-native family page touches more than the four registries.** Besides pages / spaces / tenants.json and
+  LABELS + ICONS: access.html `APP_NAMES`, the carrier lists in `tools/inline-vault.mjs` and `test/family-gate.test.mjs`,
+  `PHONE_SPECS` in playwright.config.mjs, the `test` list in package.json, docs/favicons.md; and in council the snag
+  registry, its snag-inlet copy and the id list in `test/snag-registry.test.mjs`. [tag: press] (2026-12-30)
+- **A staged council patch lands in a PUBLIC repo.** Leave the generated catalog files out (the chat rebuilds them) and cut
+  the context to one line, or the patch publishes private neighbours. [tag: press] (2026-12-30)

@@ -1,0 +1,133 @@
+STAGED council patch — press arc/bookshelf. The chat applies it at verify, in a fresh schnubsy/council clone:
+  git apply <this file> && node tools/catalog/build.mjs
+The second command regenerates environment/catalog/catalog.html + press-content.sql. They are left out of this file on
+purpose: press is a public repo and the catalog's contents are not. Then the council's own end check, a commit by name
+(the 9 files below + the 2 generated ones), and after the council merge two deployer requests (bookshelf-staged-deploy.md, B).
+If council has moved past 5.48.0, take the next free version in the three stamps and the history line.
+Files: .claude-plugin/plugin.json · CAPABILITIES.md · PERSONAS.md · environment/MANUAL.md · environment/catalog/catalog.json ·
+instruments/snag/registry.json · instruments/snag/inlet/supabase/functions/snag-inlet/registry.json ·
+test/snag-registry.test.mjs · docs/history/2026-12-30-press-bookshelf-rows.md
+
+diff --git a/.claude-plugin/plugin.json b/.claude-plugin/plugin.json
+index b171415..ac72854 100644
+--- a/.claude-plugin/plugin.json
++++ b/.claude-plugin/plugin.json
+@@ -2,3 +2,3 @@
+   "name": "council",
+-  "version": "5.48.0",
++  "version": "5.48.1",
+   "description": "The Council: Eye (design), Ear (advisors), Hand (execution). Convened via /council:council or called directly.",
+diff --git a/CAPABILITIES.md b/CAPABILITIES.md
+index 235c123..5a9b5bb 100644
+--- a/CAPABILITIES.md
++++ b/CAPABILITIES.md
+@@ -9,3 +9,3 @@
+ 
+-Version: aligned to plugin v5.48.0
++Version: aligned to plugin v5.48.1
+ 
+diff --git a/PERSONAS.md b/PERSONAS.md
+index 69a209e..c6bb577 100644
+--- a/PERSONAS.md
++++ b/PERSONAS.md
+@@ -8,3 +8,3 @@
+ 
+-Version: aligned to plugin v5.48.0
++Version: aligned to plugin v5.48.1
+ 
+diff --git a/docs/history/2026-12-30-press-bookshelf-rows.md b/docs/history/2026-12-30-press-bookshelf-rows.md
+new file mode 100644
+index 0000000..4d97352
+--- /dev/null
++++ b/docs/history/2026-12-30-press-bookshelf-rows.md
+@@ -0,0 +1 @@
++- **2026-12-30 · council 5.48.1 — press-bookshelf-rows (staged by press arc/bookshelf, applied by the chat at verify):** the snag registry and the ecosystem catalog gain Barb's Bookshelf (`bookshelf.html`, press Family Wing, restricted); the MANUAL names the runbook behind "update Barb's bookshelf". No rule changed.
+diff --git a/environment/MANUAL.md b/environment/MANUAL.md
+index c7f2ed5..3b9e86a 100644
+--- a/environment/MANUAL.md
++++ b/environment/MANUAL.md
+@@ -45,2 +45,3 @@ Last updated 2026-12-23 · version **6.11.0** · owned by **Steward** (Council).
+ 
++  "Update Barb's bookshelf" (press `bookshelf.html`, 2026-12-30): the chat follows press `docs/runbooks/bookshelf-update.md`.
+   press marquee tiers (contract: press `docs/spec.md` → Tenants): **Public** (open) · **Private wing** (WebAuthn passkey +
+diff --git a/environment/catalog/catalog.json b/environment/catalog/catalog.json
+index 3ef2a5c..7310089 100644
+--- a/environment/catalog/catalog.json
++++ b/environment/catalog/catalog.json
+@@ -608,2 +608,13 @@
+     },
++    {
++      "id": "bookshelf", "name": "Barb's Bookshelf", "group": "apps", "zone": "marquee", "wing": "family",
++      "what": "The annual best-book lists for Barb: she marks what she wants, and sees where each book stands at the library.",
++      "where": "Marquee — family wing (Barb, and Mark to look)",
++      "when": { "kind": "web" },
++      "status": "live", "owner": "Forge", "verified": "2026-12-30",
++      "note": "Library news is as of the last time Mark said \"update Barb's bookshelf\" to Claude.",
++      "links": [ { "label": "Open", "url": "https://schnubsy.github.io/press/bookshelf.html" } ],
++      "pages": [ "bookshelf.html" ], "repo": "press",
++      "sources": [ "press:tenants.json", "press:bookshelf.html", "press:docs/runbooks/bookshelf-update.md" ]
++    },
+     {
+diff --git a/instruments/snag/inlet/supabase/functions/snag-inlet/registry.json b/instruments/snag/inlet/supabase/functions/snag-inlet/registry.json
+index bc01068..c5f78f8 100644
+--- a/instruments/snag/inlet/supabase/functions/snag-inlet/registry.json
++++ b/instruments/snag/inlet/supabase/functions/snag-inlet/registry.json
+@@ -191,2 +191,20 @@
+     },
++    {
++      "id": "bookshelf",
++      "name": "Barb's Bookshelf",
++      "kind": "web",
++      "repo": "schnubsy/press",
++      "page": "bookshelf.html",
++      "tier": "family",
++      "labels": [
++        "page:bookshelf"
++      ],
++      "release": null,
++      "aliases": [
++        "bookshelf",
++        "book lists",
++        "barb's books"
++      ],
++      "notes": "press-native family-wing page, restricted to Mark + the reader; updated by press docs/runbooks/bookshelf-update.md."
++    },
+     {
+diff --git a/instruments/snag/registry.json b/instruments/snag/registry.json
+index 1c7402b..929d251 100644
+--- a/instruments/snag/registry.json
++++ b/instruments/snag/registry.json
+@@ -193,2 +193,20 @@
+     },
++    {
++      "id": "bookshelf",
++      "name": "Barb's Bookshelf",
++      "kind": "web",
++      "repo": "schnubsy/press",
++      "page": "bookshelf.html",
++      "tier": "family",
++      "labels": [
++        "page:bookshelf"
++      ],
++      "release": null,
++      "aliases": [
++        "bookshelf",
++        "book lists",
++        "barb's books"
++      ],
++      "notes": "press-native family-wing page, restricted to Mark + the reader; updated by press docs/runbooks/bookshelf-update.md."
++    },
+     {
+diff --git a/test/snag-registry.test.mjs b/test/snag-registry.test.mjs
+index 56fef59..1e6d60a 100644
+--- a/test/snag-registry.test.mjs
++++ b/test/snag-registry.test.mjs
+@@ -28,6 +28,6 @@ test('the committed registry is clean against a matching tenants.json', () => {
+ 
+-test('scope is exactly D5 + optimo + cardsharp (2026-09-29) + steward (2026-10-12) + app-lab (2026-10-14) + catalog (2026-10-21) + rebate-radar (2026-10-21): 17 tenant pages + council-guide + press shell + council plugin', () => {
++test('scope is exactly D5 + optimo + cardsharp (2026-09-29) + steward (2026-10-12) + app-lab (2026-10-14) + catalog (2026-10-21) + rebate-radar (2026-10-21) + bookshelf (2026-12-30): 18 tenant pages + council-guide + press shell + council plugin', () => {
+   const ids = REAL.solutions.map((s) => s.id).sort();
+   assert.deepEqual(ids, ['access', 'agent-health', 'app-lab', 'card-scout', 'cardsharp', 'council', 'council-guide', 'eagle-path', 'pnw-loop',
+-    'fsa-claims', 'giving-tracker', 'halvsies', 'kayley', 'optimo', 'perth', 'press', 'remit', 'retirement', 'steward', 'catalog', 'rebate-radar'].sort());
++    'fsa-claims', 'giving-tracker', 'halvsies', 'kayley', 'optimo', 'perth', 'press', 'remit', 'retirement', 'steward', 'catalog', 'rebate-radar', 'bookshelf'].sort());
+   assert.equal(REAL.train.shadow_remaining, 3);
