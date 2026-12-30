@@ -176,3 +176,10 @@ test('live: the rollback (twice) closes the page to everyone and keeps every row
   for (const who of [ADMIN, READER]) assert.equal(ok(as(who, `select count(*) from public.press_bookshelf_marks;`)), '0');
   assert.equal(ok(`select count(*) from public.press_bookshelf_marks`), '5');
 });
+
+test('everyone who can open the page can mark: the later file drops the admin exception, and nothing else', () => {
+  const later = read('db/20261230_bookshelf_all_readers_mark.sql').replace(/^--.*$/gm, '');
+  assert.match(later, /select public\.press_access_has\('bookshelf\.html'\);/);
+  assert.doesNotMatch(later, /is_admin|to anon|policy|\btable\b/i);
+  assert.match(later, /revoke execute on function public\.press_bookshelf_can_mark\(\) from public, anon;/);
+});

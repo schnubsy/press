@@ -15,6 +15,7 @@
 --   d. press_bookshelf_library — the last library check, one row per book. Written by the update run only.
 --
 -- Who writes what: a signed-in reader with the page switched on, who is NOT an admin, sets marks. The admin reads them.
+-- SUPERSEDED the same day: the admin sets marks too — db/20261230_bookshelf_all_readers_mark.sql. After re-running this file, run that one.
 -- applied_mark / applied_at belong to the update run (service_role / the connector): a client holds no column grant on
 -- them. updated_by / updated_at come from the JWT in a trigger, never from the request body.
 -- Idempotent: running it twice changes nothing further. Rollback: db/20261230_bookshelf_rollback.sql.
