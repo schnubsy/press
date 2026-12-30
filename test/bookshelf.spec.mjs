@@ -58,7 +58,7 @@ const gate = () => { let go; const p = new Promise((r) => { go = r; }); return {
 test('only (book_id, mark) is ever sent, as an upsert', async ({ page, context }) => {
   const st = await open(page, context);
   await mk(page, 'switzy', 'Want').click();
-  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved. Mark will request it at his next update.');
+  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved');
   expect(st.posts).toEqual([{ book_id: 'switzy', mark: 'want', prefer: 'resolution=merge-duplicates,return=representation' }]);
 });
 
@@ -70,7 +70,7 @@ test('nothing reads "Saved" until the table answers; the last of several quick t
   await mk(page, 'switzy', 'Read').click();
   expect(st.posts.length).toBe(1);
   st.hold = null; h.go();
-  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved.');
+  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved');
   expect(st.posts.map((p) => p.mark)).toEqual(['want', 'read']);
   await expect(mk(page, 'switzy', 'Read')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#changes')).toHaveText('1 change for Mark');
@@ -113,7 +113,7 @@ test('a slow re-read never overwrites a newer save', async ({ page, context }) =
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await page.waitForTimeout(200);
   await mk(page, 'switzy', 'Want').click();
-  await expect(cell(page, 'switzy').locator('.note')).toContainText('Saved.');
+  await expect(cell(page, 'switzy').locator('.note')).toContainText('Saved');
   st.holdRead = null; h.go();
   await page.waitForTimeout(400);
   await expect(mk(page, 'switzy', 'Want')).toHaveAttribute('aria-pressed', 'true');
@@ -195,18 +195,18 @@ test('a Want carried out before: ready says Mark will get it; a hold that ended 
   const done = { mark: 'want', applied: 'want' };
   await open(page, context, { marks: { switzy: done, 'cool-machine': done }, library: [{ book_id: 'switzy', state: 'available', library: 'Riverside', checked_at: NOW }, { book_id: 'cool-machine', state: 'none', checked_at: NOW }] });
   await cell(page, 'switzy').locator('.book').click();
-  await expect(page.locator('.reply')).toHaveText('Saved. It isn’t borrowed yet; Mark will get it at his next update.');
+  await expect(page.locator('.reply')).toHaveText('It isn’t borrowed yet; Mark will get it at his next update.');
   await page.keyboard.press('Escape');
   await cell(page, 'cool-machine').locator('.book').click();
-  await expect(page.locator('.reply')).toHaveText('Saved. It isn’t on hold now; Mark will look at it at his next update.');
+  await expect(page.locator('.reply')).toHaveText('It isn’t on hold now; Mark will look at it at his next update.');
 });
 
 test('a book ready to borrow is still her hold: the lines under it match what the update will do', async ({ page, context }) => {
   await open(page, context, { library: [{ book_id: 'switzy', state: 'available', library: 'Riverside', checked_at: NOW }] });
   await mk(page, 'switzy', 'Want').click();
-  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved. Mark will get it at his next update.');
+  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved');
   await mk(page, 'switzy', 'Read').click();
-  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved. Your hold ends at Mark’s next update.');
+  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved. Hold ends next update.');
 });
 
 test('covers ask for no referrer and load lazily; no Google Fonts; the page-level gate targets are 44px', () => {
@@ -218,4 +218,55 @@ test('covers ask for no referrer and load lazily; no Google Fonts; the page-leve
   expect(src).not.toMatch(/\{\{|sc-for|sc-if|DCLogic/);
   const app = src.slice(src.lastIndexOf('<script>'));
   expect(app).not.toMatch(/innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+});
+
+test('"Saved" shows for a moment, then goes; the choice and the change count stay', async ({ page, context }) => {
+  await open(page, context, { library: [{ book_id: 'switzy', state: 'hold', pos: 3, wait: 'About 4 weeks', library: 'Riverside', checked_at: NOW }] });
+  await mk(page, 'switzy', 'Not for me').click();
+  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved. Hold ends next update.');
+  await expect(cell(page, 'switzy').locator('.note')).toBeHidden({ timeout: 6000 });
+  await expect(mk(page, 'switzy', 'Not for me')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#changes')).toHaveText('1 change for Mark');
+  await cell(page, 'switzy').locator('.book').click();
+  await expect(page.locator('.reply')).toHaveText('Your hold will be released at Mark’s next update, not before.');
+});
+
+test('a book at neither library says so on its cover, sorts last, and a Want makes no promise of a hold', async ({ page, context }) => {
+  await open(page, context, { library: [{ book_id: 'the-traveler', state: 'none', wait: 'Not at your libraries', library: null, checked_at: NOW }, { book_id: 'switzy', state: 'none', wait: null, checked_at: NOW }] });
+  await expect(cell(page, 'the-traveler').locator('.tag')).toHaveText('Not at your libraries');
+  await expect(cell(page, 'switzy').locator('.tag')).toBeHidden();
+  await expect(page.locator('.cell').last()).toHaveAttribute('data-id', 'the-traveler');
+  await cell(page, 'the-traveler').locator('.book').click();
+  await page.locator('#sheet').getByRole('button', { name: 'Want' }).click();
+  await expect(page.locator('.reply')).toContainText('Your libraries don’t have it yet');
+});
+
+test('sort buttons re-order at once; a list starts in its own order and offers it back; the choice is remembered', async ({ page, context }) => {
+  await open(page, context);
+  const sort = (n) => page.locator('#sorts').getByRole('button', { name: n }), titles = () => page.locator('.t').allTextContents();
+  await expect(sort('Availability')).toHaveAttribute('aria-pressed', 'true');
+  await expect(sort('List order')).toBeHidden();
+  await sort('A to Z').click();
+  const t = (await titles()).map((x) => x.replace(/^(the|an?) /i, ''));
+  expect(t).toEqual([...t].sort((a, b) => a.localeCompare(b, 'en')));
+  await sort('Newest').click();
+  const pub = Object.fromEntries(JSON.parse(readFileSync(join(ROOT, 'bookshelf-assets/books.json'), 'utf8')).books.map((b) => [b.id, b.published || '']));
+  const d = (await page.locator('.cell').evaluateAll((els) => els.map((e) => e.dataset.id))).map((i) => pub[i]);
+  expect(d).toEqual([...d].sort().reverse());
+  await page.locator('#w-list').click(); await page.locator('.choice', { hasText: 'NYT 10 Best' }).click();
+  await expect(sort('List order')).toHaveAttribute('aria-pressed', 'true');
+  expect((await page.locator('.num').allTextContents()).slice(0, 5)).toEqual(['1', '2', '3', '4', '5']);
+  await sort('A to Z').click();
+  await expect(page.locator('.group')).toHaveCount(0);
+  await page.reload(); await expect(page.locator('.cell')).toHaveCount(20);
+  await expect(sort('A to Z')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the pop-up names the genre and the publication date, with no keyboard help; the page links back to the Family Wing', async ({ page, context }) => {
+  await open(page, context);
+  await expect(page.getByRole('link', { name: 'Family Wing' })).toHaveAttribute('href', 'index.html?view=family');
+  await cell(page, 'the-disappearers').locator('.book').click();
+  await expect(page.locator('.kind')).toHaveText(['Fiction', 'Historical Fiction']);
+  await expect(page.locator('#sheet')).toContainText('Published Sep 3, 2026');
+  await expect(page.locator('#sheet')).not.toContainText('Keyboard');
 });
