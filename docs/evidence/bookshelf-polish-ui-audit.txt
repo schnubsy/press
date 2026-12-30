@@ -1,0 +1,14 @@
+ui-audit press · webkit
+matrix: 8 states × 320/375/390/393/430 × dark+light = 80 surfaces · views: bookshelf (Standard lane — changed views only)
+🟢 overflow 0
+🟢 clip     0
+🟢 wrap     0
+🟢 touch    0
+🟢 safearea 0
+🟢 font16   0
+designed exceptions: 2 named in the evidence
+VERDICT: GREEN
+
+exceptions:
+- .row .line (agent-health.html) — an agent row is one <button> (tap to expand), so the probe reads its status line as a button label; it is server copy of variable length ("Missed the run due Wed Oct 7, 12:00 PM CT · last real work 9 days ago") that must wrap at phone width — truncating it would hide the reason the agent needs attention. The row title (.name) stays gated.
+- .book .t / .a / .blurb / .plain / .tag span (bookshelf.html) — a book card is one <button> (tap to open), so the probe reads its title, author, blurb and the tag's second line (a library name or a wait, of any length) as button labels; they are copy designed to wrap (docs/specs/bookshelf/design.dc.html). The marks, the number or round, the tag's first line and every other control stay gated.
