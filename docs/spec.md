@@ -267,6 +267,12 @@ the shared DB shapes (`press_<shape>`, every row keyed by a `page` column = file
 
 **Hotfix rule:** source repo first, then release — never patch `press/<page>.html` by hand.
 
+**Restricted family page — `bookshelf.html` (press-native; arc bookshelf 2026-12-30).** Barb's Bookshelf: the annual
+best-book lists, her marks and where each book stands at the library. Opt-out does not fit it (library activity is
+personal), so `db/20261230_bookshelf.sql` switches everyone but the admin off, and people added later too; the reader is
+switched on by hand. `press_bookshelf_marks` is written by the reader only (never an admin; RLS + column grants);
+`press_bookshelf_library` and `applied_mark` only by Mark's update run (`docs/runbooks/bookshelf-update.md`).
+
 ## Family Wing invites (`access.html` → Edge Function `access-invite`)
 
 Invite is ONE tap in the Access Manager (Mark, 2026-11-01): the function creates the person's sign-in account (the
