@@ -151,8 +151,22 @@ test('live: the update run applies a mark and keeps the reader’s stamp; a late
   assert.equal(ok(waiting), '1');   // a cleared mark is a change the run can see
 });
 
+test('live: the runbook’s SQL runs as written, and settling an old mark leaves her newer one waiting', { skip: SKIP }, () => {
+  const blocks = [...read('docs/runbooks/bookshelf-update.md').matchAll(/```sql\n([\s\S]*?)```/g)].map((m) => m[1]);
+  assert.equal(blocks.length, 3);
+  const [waiting, library, settle] = blocks;
+  ok(as(READER, upsert('cool-machine', 'want') + upsert('switzy', 'read') + upsert('a-tender-age', null)));
+  assert.match(ok('set local role service_role; ' + waiting), /cool-machine\|want\|/);
+  ok(as(READER, upsert('cool-machine', 'no')));                                      // she changes her mind while the run is on
+  ok('set local role service_role; ' + library);
+  ok('set local role service_role; ' + library);                                     // a second run updates, never duplicates
+  assert.equal(ok(`select count(*) from public.press_bookshelf_library`), '4');
+  assert.equal(ok('set local role service_role; ' + settle).split('\n').sort().join(' '), 'a-tender-age|||f cool-machine|no|want|t switzy|read|read|f');
+  assert.match(ok(waiting), /^yesteryear.*\ncool-machine\|no\|want|^cool-machine\|no\|want/m);
+});
+
 test('live: the rollback (twice) closes the page to everyone and keeps every row', { skip: SKIP }, () => {
   ok(BACK); ok(BACK);
   for (const who of [ADMIN, READER]) assert.equal(ok(as(who, `select count(*) from public.press_bookshelf_marks;`)), '0');
-  assert.equal(ok(`select count(*) from public.press_bookshelf_marks`), '2');
+  assert.equal(ok(`select count(*) from public.press_bookshelf_marks`), '4');
 });

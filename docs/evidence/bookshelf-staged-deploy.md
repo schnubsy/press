@@ -1,4 +1,6 @@
-# bookshelf — STAGED database apply (the chat completes it at verify, BEFORE the merge)
+# bookshelf — STAGED deploys (the chat completes them at verify)
+
+## A. The database — BEFORE the merge
 
 Nothing below has been applied by the Builder. **Order matters:** the access row must exist before the merge publishes
 the page. Until step 2 the live page would tell everyone, Mark included, that they have no access (fails closed, no leak).
@@ -19,6 +21,15 @@ Step 2 (replace `<reader>` when running, not in the file):
 update public.press_access_grants set active = true, revoked_at = null
  where page = 'bookshelf.html' and email = '<reader>' returning page, active;
 ```
+
+## B. Council — after the press merge
+
+Apply `docs/evidence/bookshelf-staged-council.patch` (its header has the steps), merge council, then two deployer requests:
+
+| # | What | Proof |
+|---|---|---|
+| 6 | `press-content.sql` → the ecosystem catalog row (council `catalog.md` → Upkeep) | receipt `ok: true` + the body hash equals the file's `Read-back` line |
+| 7 | Edge Function `snag-inlet`: its bundled registry copy gained the bookshelf row, so a snag about the page finds press | receipt `ok: true`, `ezbr_sha256` changed, `verify_jwt` false as allowlisted |
 
 ## Rollback
 Revert the merge (removes the page and its card), then run `db/20261230_bookshelf_rollback.sql`: it switches the page off

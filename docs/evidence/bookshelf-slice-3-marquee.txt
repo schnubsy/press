@@ -1,0 +1,12 @@
+bookshelf slice 3 — on the Marquee — cited runs
+card-labels.spec.mjs 7/7 (iphone-webkit) · family-lobby + wing-cards + access-admin 31/31 (desktop) · npm test 241/241
+
+tenants-check with the staged council patch applied to a sibling clone (COUNCIL_DIR):
+  [PASS] T1 registry          bookshelf.html       tier family
+  [SKIP] T2 source            bookshelf.html       press-native (repo: null)
+  [SKIP] T3 gate              bookshelf.html       no vendored gate
+  [SKIP] T4 release           bookshelf.html       no release script
+  [PASS] T8 registry-parity   bookshelf.html       bookshelf → schnubsy/press
+  [PASS] T9 labels            bookshelf.html       Best books of the year / Barb’s Bookshelf · book-open
+T3 is SKIP by design (press-native: nothing vendored; tools/inline-vault.mjs --check guards the inlined gate). T7 covers private pages. T10: 0 failures.
+Every other FAIL (28) is identical to main's: the nine tenant repos are not in this session's scope (T2–T4), and rally-album has no council row (T8).
