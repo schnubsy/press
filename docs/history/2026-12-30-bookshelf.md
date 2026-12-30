@@ -1,0 +1,3 @@
+- **2026-12-30 · bookshelf (Full: db, auth, tenant):** `bookshelf.html` — Barb's Bookshelf, a restricted Family Wing page. The 2025 + 2026 best-book lists (189 books) in the approved "Lamplight" design; she marks Want / Not for me / Read under every book, sees where each one stands at the library, and a change waits for Mark until his next update.
+- Data: `db/20261230_bookshelf.sql` (+ rollback) — two tables; the reader writes only her marks, the admin only reads, the library is written only by the update run (`docs/runbooks/bookshelf-update.md`).
+- Staged for the chat: the database apply (before the merge) and the council rows (after it) — `docs/evidence/bookshelf-staged-deploy.md`, `bookshelf-staged-council.patch`.
