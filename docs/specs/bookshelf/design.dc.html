@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Lamplight, Barb's books</title>
+<script src="./support.js"></script>
+<script src="/_blob/b92c9b90bf696422245c7a2141c7dd1e"></script>
+</head><body><x-dc>
+<helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"><style>
+body{margin:0;background:#1b2027}
+.root{--bg:#1b2027;--raise:#252c35;--ink:#e9ecef;--soft:#aab3bd;--line:#414b57;--lamp:#f3c776;--lamptext:var(--lamp);min-height:100vh;box-sizing:border-box;background:var(--bg);color:var(--ink);font:400 15px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;padding:20px 56px 96px}
+.root.light{--bg:#eef0f3;--raise:#ffffff;--ink:#1b222b;--soft:#4c5662;--line:#bcc4cd;--lamptext:#6d4a00}
+.root *{box-sizing:border-box}
+.wrap{max-width:1160px;margin:0 auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:16px;top:8px;background:var(--raise);color:var(--ink);padding:10px 14px;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.lampbtn{display:flex;align-items:center;gap:12px;min-height:44px}
+.lamp{width:10px;height:10px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 5px color-mix(in srgb,var(--lamp) 20%,transparent),0 0 18px 6px color-mix(in srgb,var(--lamp) 45%,transparent);flex:none;margin-left:6px}
+.quiet{color:var(--soft);min-height:44px;display:flex;align-items:center;text-align:right;white-space:nowrap}
+button.quiet{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:6px}
+h1{font:400 28px/1.75 'Lora',Georgia,serif;margin:14px 0 0;letter-spacing:-.005em;color:var(--soft)}
+.word{display:inline-block;min-height:44px;line-height:1.3;vertical-align:baseline;color:var(--ink);border-bottom:2px solid var(--line);padding:6px 2px 4px}
+.word:hover{border-color:var(--ink)}
+.word[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);padding-left:10px;padding-right:10px;border-radius:6px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:14px;background:var(--raise);border-radius:14px}
+.choice{min-height:44px;padding:8px 16px;border-radius:999px;display:flex;align-items:center;gap:10px;background:var(--bg)}
+.choice .n{color:var(--soft);font-size:14px}
+.choice[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+.choice[aria-pressed="true"] .n{color:var(--bg)}
+.under{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;margin-top:6px;color:var(--soft)}
+.tally{margin-right:auto;display:flex;flex-wrap:wrap;align-items:center;column-gap:22px;min-height:44px}
+.tog{min-height:44px;display:flex;align-items:center;gap:9px;color:var(--ink)}
+.tog.all{text-decoration:underline;text-underline-offset:5px}
+.box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--soft);display:flex;align-items:center;justify-content:center}
+.tog[aria-pressed="true"] .box{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.box svg{visibility:hidden}.tog[aria-pressed="true"] .box svg{visibility:visible}
+.group{font:italic 400 24px/1.3 'Lora',Georgia,serif;margin:44px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cover),1fr));column-gap:var(--gap);row-gap:calc(var(--gap) * 1.5);margin-top:22px;align-items:stretch}
+.book{display:flex;flex-direction:column;width:100%;max-width:230px;border-radius:6px}
+.num{font:400 34px/1 'Lora',Georgia,serif;display:flex;align-items:baseline;gap:10px;margin-bottom:12px;min-height:34px}
+.num small{font:400 14px 'Atkinson Hyperlegible',sans-serif;color:var(--soft)}
+.cv{position:relative;display:block;width:100%;aspect-ratio:192/294;border-radius:4px;background:var(--raise);box-shadow:0 14px 28px -14px rgba(0,0,0,.65);transition:transform .2s}
+.book:hover .cv{transform:translateY(-4px)}
+.cv img{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px}
+.cv.ready{box-shadow:0 0 0 3px var(--lamp),0 0 44px 6px color-mix(in srgb,var(--lamp) 55%,transparent)}
+.cv.near{box-shadow:0 0 0 1.5px var(--lamp),0 0 30px 0 color-mix(in srgb,var(--lamp) 32%,transparent)}
+.cv.dim img{filter:grayscale(1) brightness(.55)}
+.tag{position:absolute;left:6px;right:6px;bottom:6px;background:#12161b;color:#f1f3f5;border-radius:6px;padding:7px 10px;font-size:13px;line-height:1.35;display:block}
+.tag b{display:block;font-size:14px}
+.tag span{display:block;color:#c3cad2}
+.tag.near b{color:var(--lamp)}
+.tag.ready{background:var(--lamp);color:#161a20}.tag.ready span{color:#161a20}
+.cell{display:flex;flex-direction:column;width:100%;max-width:230px}
+.cell .book{flex:none}
+.marks{display:flex;justify-content:space-between;margin:auto -6px 0;padding-top:8px}
+.mk{min-height:44px;min-width:44px;padding:0 6px;font-size:14px;white-space:nowrap;text-align:center;text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1.5px;text-underline-offset:6px;border-radius:6px}
+.mk:hover{text-decoration-color:var(--ink)}
+.mk.on{background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.note{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--soft)}
+.cell.isread .blurb,.cell.isread .t,.cell.isread .num,.cell.isno .blurb,.cell.isno .t{color:var(--soft)}
+.num.word1{font-size:22px;align-items:center}
+.meta{display:block;margin-top:16px}
+.t{display:block;font:500 18px/1.3 'Lora',Georgia,serif;text-wrap:balance}
+.a{display:block;color:var(--soft);margin-top:4px}
+.sheet .kbd{color:var(--soft);font-size:13px}
+.blurb{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:14px;line-height:1.5;margin-top:10px}
+.empty{margin:72px 0;text-align:center}
+.empty p{font:italic 400 26px/1.4 'Lora',Georgia,serif;margin:0 0 20px}
+.btn{min-height:48px;padding:12px 20px;border-radius:12px;border:1.5px solid var(--line);display:inline-flex;align-items:center;gap:10px;justify-content:center;text-align:center}
+.btn:hover{border-color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.scrim{position:fixed;inset:0;background:rgba(8,10,14,.62);z-index:10;display:flex;justify-content:flex-end}
+.sheet{width:460px;max-width:100%;height:100%;overflow:auto;background:var(--raise);color:var(--ink);padding:20px 36px 40px}
+.shut{display:flex;justify-content:flex-end}
+.head{display:flex;gap:20px;align-items:flex-start;margin-top:12px}
+.big{display:block;width:132px;flex:none;aspect-ratio:192/294;border-radius:4px;box-shadow:0 18px 36px -16px rgba(0,0,0,.7)}
+.sheet h2{font:500 28px/1.25 'Lora',Georgia,serif;margin:0;text-wrap:balance}
+.sheet:focus-visible{outline:none}
+.head .says{font-size:17px}
+.sheet p{margin:14px 0 0}
+.sheet .soft{color:var(--soft);margin-top:4px}
+.says{font:400 19px/1.55 'Lora',Georgia,serif}
+.say{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.say .btn{width:100%;justify-content:flex-start;text-align:left}
+.reply{border-left:3px solid var(--lamptext);padding-left:14px;min-height:24px}
+.lists{list-style:none;margin:22px 0 0;padding:0;color:var(--soft);font-size:14px}
+.lists li{padding:3px 0}
+.chg{display:flex;gap:14px;align-items:center;margin-top:20px}
+.chg img{width:48px;aspect-ratio:192/294;border-radius:3px}
+.chg div{flex:1}
+@media (max-width:640px){
+.root{padding:10px 18px 72px}
+.top{font-size:14px}
+h1{font-size:25px;line-height:1.95;margin-top:14px}
+.under{margin-top:14px;column-gap:20px}
+.tally{width:100%;justify-content:space-between;column-gap:12px}
+.grid{grid-template-columns:1fr 1fr;column-gap:16px;row-gap:32px;margin-top:22px}
+.tag{left:4px;right:4px;bottom:4px;padding:6px 8px}
+.t{font-size:16px}
+.a{font-size:14px}
+.group{margin-top:32px;font-size:21px}
+.choice{padding:8px 14px}
+.scrim{align-items:flex-end}
+.sheet{width:100%;height:auto;max-height:92%;border-radius:20px 20px 0 0;padding:10px 22px 32px}
+.big{width:100px}
+.sheet .kbd{display:none}
+.head{gap:16px;margin-top:6px}
+.sheet h2{font-size:23px}
+.say{margin-top:18px;gap:8px}
+}
+.root.noblurb .blurb{display:none}
+@media (prefers-reduced-motion:reduce){.cv{transition:none}.book:hover .cv{transform:none}}
+@media (max-width:640px){.mk{font-size:13.5px;padding:0 5px}.marks{margin-left:-5px;margin-right:-5px}}
+</style></helmet>
+<div class="root {{ rootCls }}" style="--cover:{{ coverPx }};--gap:{{ gapPx }};--lamp:{{ accent }}">
+<div class="wrap">
+  <a class="skip" href="#books">Skip to the books</a>
+  <div class="top">
+    <sc-if value="{{ hasReady }}" hint-placeholder-val="{{ true }}">
+      <button class="lampbtn" onClick="{{ showReady }}"><span class="lamp" aria-hidden="true"></span><span>{{ readyText }}</span></button>
+    </sc-if>
+    <sc-if value="{{ noReady }}" hint-placeholder-val="{{ false }}"><span class="quiet">Nothing is ready to borrow yet.</span></sc-if>
+    <sc-if value="{{ hasChanges }}" hint-placeholder-val="{{ false }}"><button class="quiet" onClick="{{ openChanges }}">{{ changeText }}</button></sc-if>
+  </div>
+
+  <h1>Show me
+    <sc-for list="{{ words }}" as="w" hint-placeholder-count="4"><span>{{ w.pre }}<button class="word" id="{{ w.id }}" aria-expanded="{{ w.open }}" aria-label="{{ w.aria }}" onClick="{{ w.toggle }}" onKeyDown="{{ w.key }}">{{ w.label }}</button>{{ w.post }} </span></sc-for>
+  </h1>
+  <sc-if value="{{ trayOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="tray" role="group" aria-label="{{ trayName }}" onKeyDown="{{ trayKey }}">
+      <sc-for list="{{ choices }}" as="c" hint-placeholder-count="5"><button class="choice" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}">{{ c.label }}<span class="n">{{ c.n }}</span></button></sc-for>
+    </div>
+  </sc-if>
+  <div class="under">
+    <div class="tally"><span role="status">{{ countText }}</span><sc-if value="{{ filtered }}" hint-placeholder-val="{{ false }}"><button class="tog all" onClick="{{ reset }}">Show everything</button></sc-if></div>
+    <button class="tog" aria-pressed="{{ hideRead }}" onClick="{{ tRead }}"><span class="box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6.5 5 9l5-6"/></svg></span>Hide read</button>
+    <button class="tog" aria-pressed="{{ hideNo }}" onClick="{{ tNo }}"><span class="box"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6.5 5 9l5-6"/></svg></span>Hide not for me</button>
+  </div>
+
+  <div id="books">
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="1">
+      <sc-if value="{{ g.title }}" hint-placeholder-val="{{ false }}"><h2 class="group">{{ g.title }}</h2></sc-if>
+      <div class="grid">
+        <sc-for list="{{ g.items }}" as="b" hint-placeholder-count="10">
+          <div class="cell {{ b.cardCls }}"><button class="book" onClick="{{ b.open }}" onKeyDown="{{ b.key }}" aria-label="{{ b.aria }}">
+            <sc-if value="{{ b.num }}" hint-placeholder-val="{{ false }}"><span class="num {{ b.numCls }}">{{ b.num }}</span></sc-if>
+            <span class="cv {{ b.cvCls }}"><img src="{{ b.cover }}" alt="" loading="lazy">
+              <sc-if value="{{ b.tag }}" hint-placeholder-val="{{ false }}"><span class="tag {{ b.tagCls }}"><b>{{ b.tag }}</b><span>{{ b.tag2 }}</span></span></sc-if>
+            </span>
+            <span class="meta">
+              <span class="t">{{ b.title }}</span><span class="a">{{ b.author }}</span>
+              <span class="blurb">{{ b.blurb }}</span>
+            </span>
+          </button>
+          <div class="marks" role="group" aria-label="{{ b.marksAria }}"><sc-for list="{{ b.marks }}" as="m" hint-placeholder-count="3"><button class="mk {{ m.cls }}" aria-pressed="{{ m.on }}" onClick="{{ m.go }}">{{ m.label }}</button></sc-for></div>
+          <sc-if value="{{ b.note }}" hint-placeholder-val="{{ false }}"><p class="note">{{ b.note }}</p></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div class="empty"><p>No book answers to that sentence.</p><button class="btn" onClick="{{ reset }}">Show everything</button></div>
+    </sc-if>
+  </div>
+</div>
+
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="scrim" onClick="{{ scrimClick }}">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="{{ sheetName }}" tabindex="-1" onKeyDown="{{ sheetKey }}">
+      <div class="shut"><button class="btn" onClick="{{ close }}">Close</button></div>
+      <sc-if value="{{ one }}" hint-placeholder-val="{{ false }}">
+        <div class="head">
+          <img class="big" src="{{ one.cover }}" alt="">
+          <div><h2>{{ one.title }}</h2><p class="soft">{{ one.author }}</p>
+          <sc-if value="{{ one.library }}" hint-placeholder-val="{{ false }}"><p class="says">{{ one.library }}</p></sc-if></div>
+        </div>
+        <div class="say">
+          <sc-for list="{{ one.acts }}" as="m" hint-placeholder-count="3"><button class="btn" aria-pressed="{{ m.on }}" onClick="{{ m.go }}">{{ m.label }}</button></sc-for>
+        </div>
+        <p class="reply" role="status">{{ one.reply }}</p>
+        <p>{{ one.blurb }}</p>
+        <ul class="lists"><sc-for list="{{ one.lists }}" as="l" hint-placeholder-count="3"><li>{{ l.text }}</li></sc-for></ul>
+        <p class="kbd">Keyboard: on any book, W wants it, N is not for me, R is read. On a word in the sentence, press its number.</p>
+      </sc-if>
+      <sc-if value="{{ showChanges }}" hint-placeholder-val="{{ false }}">
+        <h2>Waiting for Mark</h2>
+        <p class="soft">Saved, not sent to the library yet. Mark acts on these at his next update.</p>
+        <sc-for list="{{ changes }}" as="x" hint-placeholder-count="2">
+          <div class="chg"><img src="{{ x.cover }}" alt=""><div><b>{{ x.title }}</b><br><span>{{ x.what }}</span></div><button class="btn" onClick="{{ x.undo }}" aria-label="{{ x.undoName }}">Undo</button></div>
+        </sc-for>
+        <sc-if value="{{ noChanges }}" hint-placeholder-val="{{ false }}"><p>Nothing is waiting now.</p></sc-if>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900},
+"coverSize":{"editor":"range","default":184,"min":140,"max":220,"step":2,"unit":"px","section":"Tune"},
+"spacing":{"editor":"range","default":34,"min":20,"max":56,"step":2,"unit":"px","section":"Tune"},
+"lampColour":{"editor":"color","default":"#f3c776","options":["#f3c776","#93d9c6","#a6ccff","#f5adb4"],"section":"Tune"},
+"light":{"editor":"boolean","default":false,"section":"Tune"},
+"blurbs":{"editor":"boolean","default":true,"section":"Tune"}}'>
+const GENRES=['Fiction','Historical Fiction','Mystery & Thriller','Non-Fiction'];
+const LISTS={top10:['Consensus Top 10','in the Consensus Top 10'],nyt:['NYT 10 Best','in the NYT 10 Best'],newyorker:['The New Yorker','in The New Yorker'],atlantic:['The Atlantic 10','in The Atlantic 10'],pw:['Publishers Weekly','in Publishers Weekly'],goodreads:['Goodreads Choice','in Goodreads Choice']};
+const DIMS={
+ genre:{name:'Kind of book',opts:[['all','every kind of book','Every kind'],['Fiction','fiction','Fiction'],['Historical Fiction','historical fiction','Historical Fiction'],['Mystery & Thriller','mysteries and thrillers','Mystery & Thriller'],['Non-Fiction','non-fiction','Non-Fiction']]},
+ year:{name:'Year',opts:[['all','2025 and 2026','Both years'],[2026,'2026','2026'],[2025,'2025','2025']]},
+ list:{name:'Book list',opts:[['all','on any list','Any list']].concat(Object.keys(LISTS).map(k=>[k,LISTS[k][1],LISTS[k][0]]))},
+ status:{name:'Status',opts:[['all','with any status','All'],['want','that I want','Want'],['no','that aren’t for me','Not for me'],['read','that I’ve read','Read'],['hold','that are on hold','On hold'],['available','ready to borrow','Available']]}
+};
+const ALL={genre:'all',year:'all',list:'all',status:'all',hideRead:false,hideNo:false};
+const ACTS=[['want','Want'],['no','Not for me'],['read','Read']];
+const place=e=>e.round?{winner:'Winner',finalist:'Finalist',opening:'Opening round'}[e.round]:String(e.pos);
+const ROUND={winner:0,finalist:1,opening:2};
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n.toLocaleString('en-US')+(s[(v-20)%10]||s[v]||s[0]);};
+const due=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const isNear=l=>l&&l.state==='hold'&&(l.pos===1||/About [1-6] weeks|Any day/.test(l.wait));
+const newsRank=b=>{const l=b.libby;if(!l||l.state==='none')return 5;if(l.state==='available')return 0;if(l.state==='loan')return 1;if(isNear(l))return 2;return l.wait==='Several months'?4:3;};
+
+class Component extends DCLogic{
+  state={...ALL,tray:null,open:null,panel:false,marks:{},linger:{}};
+  componentDidUpdate(p,s){
+    const now=this.state.open||this.state.panel, was=s&&(s.open||s.panel);
+    if(now&&!was){const d=document.querySelector('.sheet');if(d)d.focus();}
+    if(!now&&was&&this.back&&this.back.focus)this.back.focus();
+  }
+  mark(b){return b.id in this.state.marks?this.state.marks[b.id]:b.mark;}
+  setMark(b,v){this.setState(s=>({marks:{...s.marks,[b.id]:v},linger:{...s.linger,[b.id]:true}}));}
+  entry(b,S){return S.list==='all'?null:b.lists.find(l=>l.list===S.list&&(S.genre==='all'||l.genre===S.genre));}
+  match(b,S){
+    const m=this.mark(b), st=b.libby&&b.libby.state;
+    if(S.year!=='all'&&b.year!==S.year)return false;
+    if(S.list!=='all'){if(!this.entry(b,S))return false;}
+    else if(S.genre!=='all'&&!b.genres.includes(S.genre))return false;
+    if(S.linger&&S.linger[b.id])return true;
+    if(S.status==='all'){if(S.hideRead&&m==='read')return false;if(S.hideNo&&m==='no')return false;return true;}
+    if(S.status==='hold')return st==='hold';
+    if(S.status==='available')return st==='available';
+    return m===S.status;
+  }
+  consequence(b,m){
+    const st=b.libby&&b.libby.state;
+    if(m==='want'){
+      if(!b.libby)return 'Saved. Mark will look for it at the library next update.';
+      if(st==='hold')return 'Saved. You’re already in line, so your place stays.';
+      if(st==='loan')return 'Saved. It’s already on loan to you.';
+      if(st==='available')return 'Saved. It isn’t borrowed yet; Mark will get it at his next update.';
+      return 'Saved. Mark will ask the library for a hold at his next update.';
+    }
+    if(m==='no')return st==='hold'?'Saved. Your hold will be released at Mark’s next update, not before.':'Saved. No hold will be requested.';
+    if(m==='read')return st==='hold'?'Saved. Mark will release the hold at his next update.':'Saved. It stays on the shelf, greyed out.';
+    return 'Nothing marked. Tap a choice; tap it again to undo.';
+  }
+  short(b,m){
+    const st=b.libby&&b.libby.state;
+    if(m===b.mark&&!(b.id in this.state.marks))return '';
+    if(m==='want')return st==='hold'?'Saved. You’re already in line.':st==='loan'?'Saved. You have it on loan.':'Saved. Mark will request it at his next update.';
+    if((m==='no'||m==='read')&&st==='hold')return 'Saved. Your hold ends at Mark’s next update.';
+    return m?'Saved.':'';
+  }
+  tagFor(b){
+    const l=b.libby;if(!l||l.state==='none')return null;
+    if(l.state==='available')return {tag:'Ready to borrow',tag2:l.library+' library',cls:'ready'};
+    if(l.state==='loan')return {tag:'On loan to you',tag2:'Due '+due(l.due),cls:''};
+    return {tag:ord(l.pos)+' in line',tag2:l.wait,cls:isNear(l)?'near':''};
+  }
+  libSentence(b){
+    const l=b.libby;if(!l)return '';
+    if(l.state==='available')return 'It’s ready to borrow now at the '+l.library+' library.';
+    if(l.state==='loan')return 'You have it from the '+l.library+' library until '+due(l.due)+'.';
+    if(l.state==='hold')return 'You’re '+ord(l.pos)+' in line at the '+l.library+' library. Expected wait: '+l.wait.toLowerCase()+'.';
+    return 'You have no hold on this one.';
+  }
+  renderVals(){
+    const B=window.BOOKS||[], S=this.state, P=this.props;
+    const words=['genre','year','list','status'].map((d,i)=>{
+      const D=DIMS[d], cur=D.opts.find(o=>o[0]===S[d]);
+      return {id:'w-'+d,label:cur[1],pre:d==='year'?'from ':'',post:d==='status'?'.':d==='genre'?'':',',
+        open:S.tray===d,aria:D.name+': '+cur[2]+'. Change',
+        toggle:()=>this.setState({tray:S.tray===d?null:d}),
+        key:e=>{const n=parseInt(e.key,10);if(n>=1&&n<=D.opts.length){e.preventDefault();this.setState({[d]:D.opts[n-1][0],tray:null,linger:{}});}else if(e.key==='Escape')this.setState({tray:null});}};
+    });
+    const closeTray=()=>{const el=document.getElementById('w-'+S.tray);this.setState({tray:null});if(el)el.focus();};
+    const choices=S.tray?DIMS[S.tray].opts.map(o=>({label:o[2],on:S[S.tray]===o[0],n:B.filter(b=>this.match(b,{...S,linger:{},[S.tray]:o[0]})).length,
+      pick:()=>{const el=document.getElementById('w-'+S.tray);this.setState({[S.tray]:o[0],tray:null,linger:{}});if(el)el.focus();}})):[];
+    const trayKey=e=>{if(e.key==='Escape')closeTray();const n=parseInt(e.key,10);if(choices[n-1]){e.preventDefault();choices[n-1].pick();}};
+
+    const found=B.filter(b=>this.match(b,S)).map(b=>({b,e:this.entry(b,S)}));
+    const card=({b,e})=>{
+      const m=this.mark(b), t=this.tagFor(b);
+      let cls=t?t.cls:''; if(m==='read'||m==='no'){cls='dim';}
+      const gone=m==='no'&&b.libby&&b.libby.state==='hold';
+      const num=e?place(e):'';
+      const mine=this.short(b,m);
+      return {title:b.title,author:b.author,blurb:b.blurb,cover:b.cover,num,numCls:e&&e.round?'word1':'',cvCls:cls,cardCls:m==='read'?'isread':m==='no'?'isno':'',
+        tag:t?t.tag:'',tag2:t?t.tag2:'',tagCls:m==='read'||m==='no'?'':t?t.cls:'',note:mine,marksAria:'Your choice for '+b.title,
+        marks:ACTS.map(([k,label])=>({label,on:m===k,cls:m===k?'on':'',go:()=>this.setMark(b,m===k?null:k)})),
+        aria:(num?(e.round?num:'Number '+num)+'. ':'')+b.title+' by '+b.author+'. '+(t?t.tag+', '+t.tag2+'. ':'')+(mine?mine+'. ':'')+b.blurb,
+        open:ev=>{this.back=ev.currentTarget;this.setState({open:b.id,panel:false,tray:null});},
+        key:ev=>{
+          const k=ev.key.toLowerCase(), v={w:'want',n:'no',r:'read'}[k];
+          if(v&&!ev.metaKey&&!ev.ctrlKey){ev.preventDefault();this.setMark(b,m===v?null:v);return;}
+          if(k==='arrowright'||k==='arrowleft'){const c=ev.currentTarget.parentElement,y=k==='arrowright'?c.nextElementSibling:c.previousElementSibling,x=y&&y.querySelector('.book');if(x){ev.preventDefault();x.focus();}}
+        }};
+    };
+    let groups=[];
+    if(S.list==='all'){
+      const sorted=found.slice().sort((x,y)=>newsRank(x.b)-newsRank(y.b));
+      if(sorted.length)groups=[{title:'',items:sorted.map(card)}];
+    }else{
+      [2026,2025].forEach(y=>GENRES.forEach(g=>{
+        const set=found.filter(f=>f.b.year===y&&f.e.genre===g).sort((x,z)=>((ROUND[x.e.round]||0)-(ROUND[z.e.round]||0))||(x.e.pos-z.e.pos));
+        if(set.length)groups.push({title:g+(S.year==='all'?', '+y:''),items:set.map(card)});
+      }));
+    }
+    const ready=B.filter(b=>b.libby&&b.libby.state==='available'&&!['read','no'].includes(this.mark(b)));
+    const changed=B.filter(b=>this.mark(b)!==b.mark);
+    const filtered=Object.keys(ALL).some(k=>S[k]!==ALL[k]);
+
+    const ob=S.open&&B.find(b=>b.id===S.open);
+    let one=null;
+    if(ob){
+      const m=this.mark(ob);
+      one={title:ob.title,author:ob.author+', '+ob.year,blurb:ob.blurb,cover:ob.cover,library:this.libSentence(ob),reply:this.consequence(ob,m),
+        acts:ACTS.map(a=>({label:a[1],on:m===a[0],go:()=>this.setMark(ob,m===a[0]?null:a[0])})),
+        lists:ob.lists.map(l=>({text:LISTS[l.list][0]+(l.genre?', '+l.genre:'')+': '+(l.round?place(l).toLowerCase():'number '+l.pos)}))};
+    }
+    const close=()=>this.setState({open:null,panel:false});
+    const n=found.length;
+    return {
+      rootCls:((P.light??false)?'light ':'')+((P.blurbs??true)?'':'noblurb'),
+      coverPx:(P.coverSize??184)+'px', gapPx:(P.spacing??34)+'px', accent:P.lampColour??'#f3c776',
+      hasReady:ready.length>0, noReady:ready.length===0,
+      readyText:ready.length===1?'One book is ready for you':ready.length+' books are ready for you',
+      showReady:()=>this.setState({...ALL,status:'available',tray:null,linger:{}}),
+      hasChanges:changed.length>0, changeText:changed.length+(changed.length===1?' change':' changes')+' for Mark',
+      openChanges:ev=>{this.back=ev.currentTarget;this.setState({panel:true,open:null});},
+      words, trayOpen:!!S.tray, trayName:S.tray?DIMS[S.tray].name:'', choices, trayKey,
+      countText:n+(n===1?' book':' books')+(S.list==='all'?(n>1?', library news first':''):', in the list’s own order'),
+      hideRead:S.hideRead, hideNo:S.hideNo,
+      tRead:()=>this.setState({hideRead:!S.hideRead,linger:{}}), tNo:()=>this.setState({hideNo:!S.hideNo,linger:{}}),
+      filtered, reset:()=>this.setState({...ALL,tray:null,linger:{}}),
+      groups, isEmpty:n===0&&B.length>0,
+      sheetOpen:!!one||S.panel, one, showChanges:S.panel, noChanges:changed.length===0,
+      sheetName:one?one.title:'Changes waiting for Mark',
+      close, scrimClick:e=>{if(e.target===e.currentTarget)close();},
+      sheetKey:e=>{
+        if(e.key==='Escape')close();
+        if(e.key==='Tab'){const f=e.currentTarget.querySelectorAll('button');if(!f.length)return;const a=f[0],z=f[f.length-1],t=e.target;
+          if(e.shiftKey&&(t===a||t===e.currentTarget)){e.preventDefault();z.focus();}else if(!e.shiftKey&&t===z){e.preventDefault();a.focus();}}
+      },
+      changes:changed.map(b=>{const m=this.mark(b);return {title:b.title,cover:b.cover,undoName:'Undo change to '+b.title,
+        what:m?this.consequence(b,m).replace('Saved. ',''):'Mark removed.',
+        undo:()=>this.setState(s=>{const x={...s.marks};delete x[b.id];return {marks:x};})};})
+    };
+  }
+}
+</script></body></html>
