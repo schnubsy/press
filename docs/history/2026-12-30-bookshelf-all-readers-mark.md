@@ -1,0 +1,1 @@
+- **2026-12-30 · bookshelf-all-readers-mark (chat, Mark's ask):** Mark can set marks on Barb's Bookshelf too, not only look. One database function changed (`db/20261230_bookshelf_all_readers_mark.sql`, applied and tested as each person); the page itself is unchanged.
