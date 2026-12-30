@@ -20,13 +20,18 @@ select m.book_id, m.mark, m.applied_mark, (m.mark is distinct from m.applied_mar
 ```
 Titles, authors and years: `bookshelf-assets/books.json`, by `id`. Keep the `mark` you read for each book: steps 3 and 7 need it.
 
+What the page shows today, so nothing that has left Libby is forgotten in step 6:
+```sql
+select book_id, state, library, due, checked_at from public.press_bookshelf_library where state <> 'none' order by book_id;
+```
+
 ## 2. Turn marks into a plan
 Look at Libby first (read only): current holds, loans and free hold slots on every card. Libby is the truth; the table may be old.
 
 | Barb's mark | At the library | Plan |
 |---|---|---|
 | Want, waiting | no hold, no loan | **place** a hold |
-| Want, carried out before | no hold, no loan | **ask Mark**: the hold lapsed, or she read it and it went back. Never place it again unasked |
+| Want, carried out before | no hold, no loan | **ask Mark**: the hold lapsed, or she read it and it went back. Never place it again unasked. If she has read it, she marks it Read and it stops coming up |
 | Want, either way | ready to borrow | **borrow** it |
 | Want | already on hold or on loan | nothing to do; the mark counts as carried out |
 | Want | every card's hold list is full | **queue** it: use the slots this run's releases free first, oldest mark first. Still no slot: it stays waiting |
@@ -45,7 +50,8 @@ Look at Libby first (read only): current holds, loans and free hold slots on eve
 One message: release · borrow · place (library + expected wait) · queue · ask · report only. Nothing in Libby is touched
 before his yes in this chat, and the yes covers that list only. No answer: stop; the marks stay waiting.
 
-**Straight after the yes, run step 1 again.** Any book whose `mark` is no longer the one on the list is dropped from this run:
+**Straight after the yes, run step 1 again.** Any book whose `mark` is no longer the one on the list is dropped from this run,
+and so is a listed book that no longer comes back at all (she undid it):
 a released hold loses her place in line and can't be given back.
 
 ## 4. Act in Libby
@@ -57,8 +63,8 @@ Open the holds and loans again and note for every book on them, not only the one
 wait, library, due date. Skip 2025 books: they get no library row for now. Wording for `wait` (the page lights up the near ones): `Any day` · `About 1 week` · `About 4 weeks` · `Several months`.
 
 ## 6. Save the library picture
-One row per book looked at. `state`: `available` (ready to borrow) · `loan` · `hold` · `none` (looked, no hold). A book
-that has left Libby since last time goes to `none`. Every row carries its own fresh `checked_at`.
+One row per book looked at. `state`: `available` (ready to borrow) · `loan` · `hold` · `none` (looked, no hold). Every book
+on step 1's second list that is no longer in Libby goes to `none`. Every row carries its own fresh `checked_at`.
 ```sql
 insert into public.press_bookshelf_library (book_id, state, pos, wait, library, due, checked_at) values
   ('cool-machine',  'hold',      3,    'About 4 weeks', 'Riverside', null,         now()),

@@ -153,8 +153,8 @@ test('live: the update run applies a mark and keeps the reader’s stamp; a late
 
 test('live: the runbook’s SQL runs as written, and settling an old mark leaves her newer one waiting', { skip: SKIP }, () => {
   const blocks = [...read('docs/runbooks/bookshelf-update.md').matchAll(/```sql\n([\s\S]*?)```/g)].map((m) => m[1]);
-  assert.equal(blocks.length, 3);
-  const [waiting, library, settle] = blocks;
+  assert.equal(blocks.length, 4);
+  const [waiting, shown, library, settle] = blocks;
   ok(as(READER, upsert('cool-machine', 'want') + upsert('switzy', 'read') + upsert('a-tender-age', null)));
   const first = ok('set local role service_role; ' + waiting);
   assert.match(first, /cool-machine\|want\|\|t/);
@@ -162,6 +162,7 @@ test('live: the runbook’s SQL runs as written, and settling an old mark leaves
   ok('set local role service_role; ' + library);
   ok('set local role service_role; ' + library);                                     // a second run updates, never duplicates
   assert.equal(ok(`select count(*) from public.press_bookshelf_library`), '4');
+  assert.deepEqual(ok('set local role service_role; ' + shown).split('\n').map((l) => l.split('|')[0]), ['cool-machine', 'switzy', 'transcription']);
   assert.equal(ok('set local role service_role; ' + settle).split('\n').sort().join(' '), 'a-tender-age|||f cool-machine|no|want|t switzy|read|read|f');
   assert.match(ok(waiting), /^cool-machine\|no\|want\|t/m);
   // a Want carried out long ago comes back on the list when its hold is ready: the page promises "Mark will get it"

@@ -201,6 +201,14 @@ test('a Want carried out before: ready says Mark will get it; a hold that ended 
   await expect(page.locator('.reply')).toHaveText('Saved. It isn’t on hold now; Mark will look at it at his next update.');
 });
 
+test('a book ready to borrow is still her hold: the lines under it match what the update will do', async ({ page, context }) => {
+  await open(page, context, { library: [{ book_id: 'switzy', state: 'available', library: 'Riverside', checked_at: NOW }] });
+  await mk(page, 'switzy', 'Want').click();
+  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved. Mark will get it at his next update.');
+  await mk(page, 'switzy', 'Read').click();
+  await expect(cell(page, 'switzy').locator('.note')).toHaveText('Saved. Your hold ends at Mark’s next update.');
+});
+
 test('covers ask for no referrer and load lazily; no Google Fonts; the page-level gate targets are 44px', () => {
   const src = readFileSync(join(ROOT, 'bookshelf.html'), 'utf8');
   expect(src).toContain("img.referrerPolicy='no-referrer'");

@@ -238,12 +238,15 @@ export default {
     main: 'body',
     // press's pill links + text links are single-line controls too (the default set covers button / [role=button])
     oneLine: '.tw-back, .fg-back, .pg-back, a.back, .lnk',
-    wrapOk: '.row .line',
+    wrapOk: '.row .line, .book .t, .book .a, .book .blurb, .book .plain, .book .tag span',
     hscrollOk: '.zs',   // rally-album.html's zone strip scrolls sideways by design
   },
   exceptions: [
     '.row .line (agent-health.html) — an agent row is one <button> (tap to expand), so the probe reads its status line as a '
       + 'button label; it is server copy of variable length ("Missed the run due Wed Oct 7, 12:00 PM CT · last real work 9 days ago") '
       + 'that must wrap at phone width — truncating it would hide the reason the agent needs attention. The row title (.name) stays gated.',
+    '.book .t / .a / .blurb / .plain / .tag span (bookshelf.html) — a book card is one <button> (tap to open), so the probe reads its title, author, '
+      + 'blurb and the tag\'s second line (a library name or a wait, of any length) as button labels; they are copy designed to wrap '
+      + '(docs/specs/bookshelf/design.dc.html). The marks, the number or round, the tag\'s first line and every other control stay gated.',
   ],
 };

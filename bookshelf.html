@@ -36,11 +36,11 @@ body{margin:0;background:#1b2027}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:disabled{cursor:default;opacity:1}
 button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
-.skip{position:absolute;left:-9999px}
-.skip:focus{left:16px;top:8px;background:var(--raise);color:var(--ink);padding:10px 14px;z-index:5}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:8px;display:flex;align-items:center;min-height:44px;background:var(--raise);color:var(--ink);padding:10px 14px;z-index:5;opacity:0;pointer-events:none}
+.skip:focus{opacity:1;pointer-events:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
-.lampbtn{display:flex;align-items:center;gap:12px;min-height:44px}
+.lampbtn{display:flex;align-items:center;gap:12px;min-height:44px;white-space:nowrap}
 .lamp{width:10px;height:10px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 5px color-mix(in srgb,var(--lamp) 20%,transparent),0 0 18px 6px color-mix(in srgb,var(--lamp) 45%,transparent);flex:none;margin-left:6px}
 .quiet{color:var(--soft);min-height:44px;display:flex;align-items:center;text-align:right;white-space:nowrap}
 button.quiet{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:6px}
@@ -148,7 +148,7 @@ h1{font-size:25px;line-height:1.95;margin-top:14px}
 .mk{font-size:13.5px;padding:0 5px}
 .marks{margin-left:-5px;margin-right:-5px}
 }
-@media (max-width:374px){.marks{flex-wrap:wrap}}
+@media (max-width:374px){.marks{flex-wrap:wrap}.top{flex-wrap:wrap;gap:0 12px}.num.word1{font-size:19px;white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){.cv{transition:none}.book:hover .cv{transform:none}}
 /* 44px tap boxes for the inlined family gate's text controls — a page-level override, as index.html does; the shared
    module stays byte-identical (docs/lessons.md, safari-ui). */
@@ -835,15 +835,16 @@ function consequence(b,m){
     if(!isChange(b))return 'Saved. It isn’t on hold now; Mark will look at it at his next update.';   // carried out once, then the hold ended
     return 'Saved. Mark will ask the library for a hold at his next update.';
   }
-  if(m==='no')return st==='hold'?'Saved. Your hold will be released at Mark’s next update, not before.':'Saved. No hold will be requested.';
-  if(m==='read')return st==='hold'?'Saved. Mark will release the hold at his next update.':'Saved. It stays on the shelf, greyed out.';
+  var held=st==='hold'||st==='available';                                             // a book ready to borrow is still her hold
+  if(m==='no')return held?'Saved. Your hold will be released at Mark’s next update, not before.':'Saved. No hold will be requested.';
+  if(m==='read')return held?'Saved. Mark will release the hold at his next update.':'Saved. It stays on the shelf, greyed out.';
   return 'Nothing marked. Tap a choice; tap it again to undo.';
 }
 function short(b,m){                                                                 // the line under a book: only while a change is waiting
   var l=lib(b), st=l&&l.state;
   if(!canMark||!isChange(b))return '';
-  if(m==='want')return reportOnly(b)?'Saved. Mark will see this at his next update.':st==='hold'?'Saved. You’re already in line.':st==='loan'?'Saved. You have it on loan.':'Saved. Mark will request it at his next update.';
-  if((m==='no'||m==='read')&&st==='hold')return 'Saved. Your hold ends at Mark’s next update.';
+  if(m==='want')return reportOnly(b)?'Saved. Mark will see this at his next update.':st==='hold'?'Saved. You’re already in line.':st==='loan'?'Saved. You have it on loan.':st==='available'?'Saved. Mark will get it at his next update.':'Saved. Mark will request it at his next update.';
+  if((m==='no'||m==='read')&&(st==='hold'||st==='available'))return 'Saved. Your hold ends at Mark’s next update.';
   return m?'Saved.':'';
 }
 function failText(e){return e.offline?'You’re offline, so that didn’t save.':'That didn’t save.';}
