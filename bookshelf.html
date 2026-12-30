@@ -133,6 +133,7 @@ h1{font:400 28px/1.75 'Lora',Georgia,serif;margin:14px 0 0;letter-spacing:-.005e
 .say{display:flex;flex-direction:column;gap:10px;margin-top:22px}
 .say .btn{width:100%;justify-content:flex-start;text-align:left}
 .reply{border-left:3px solid var(--lamptext);padding-left:14px;min-height:24px}
+.sheet .about{margin-top:20px;font-size:16px;line-height:1.6}
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .kind{padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--lamp) 16%,transparent);color:var(--lamp);font-size:14px;font-weight:700}
 .lists{list-style:none;margin:24px 0 0;padding:0;font-size:14px;border-top:1px solid var(--line)}
@@ -1095,7 +1096,7 @@ function drawSheet(){
     head.appendChild(big);head.appendChild(tx);
     ACTS.forEach(function(a){var x=btn('btn',a[1],function(){tap(b,a[0]);});S1.acts[a[0]]=x;sayBox.appendChild(x);});
     b.lists.forEach(function(l){var li=el('li');li.appendChild(el('span','',LISTS[l.list][0]+(b.genres.length>1&&l.genre?', '+l.genre:'')));li.appendChild(el('b','',l.round?place(l):'Number '+l.pos));ul.appendChild(li);});
-    [shutRow(),head,sayBox,S1.reply,el('p','',b.blurb),ul].forEach(function(x){sh.appendChild(x);});
+    [shutRow(),head,sayBox,S1.reply,el('p','about',b.about||b.blurb),ul].forEach(function(x){sh.appendChild(x);});
   }
   S1.says.textContent=libSentence(b);S1.says.hidden=!S1.says.textContent;
   ACTS.forEach(function(a){S1.acts[a[0]].setAttribute('aria-pressed',String(m===a[0]));S1.acts[a[0]].disabled=!canMark;});

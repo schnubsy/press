@@ -97,7 +97,7 @@ still waiting (run step 1 again). Then: "The page shows it the next time she ope
 
 ## Adding a year
 1. Append the new books to `bookshelf-assets/books.json`, same shape: `id` (small letters, numbers and hyphens; new and
-   never reused), title, author, year, genres, an original one-line blurb, cover, lists (`pos`, or `round` for Goodreads).
+   never reused), title, author, year, genres, an original one-line blurb, an original `about` paragraph of 75 to 110 words for the pop-up (written from the facts, never copied from a publisher's text), cover, lists (`pos`, or `round` for Goodreads).
    A book already on the shelf keeps its `id`; its marks hang on it.
 2. Check every entry against Mark's "Annual Book Lists" note: titles, authors, list order. Every cover must load.
 3. The page picks the new year up by itself. A list it doesn't know, or a change to which years are report-only, needs one

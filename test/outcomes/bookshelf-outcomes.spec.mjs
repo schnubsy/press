@@ -324,7 +324,7 @@ test('9. Given the shelf, when a cover is tapped, then the book opens in a pop-u
     const before = await top();
     await expect(dialog.getByRole('heading', { name: book.title })).toBeVisible();
     await expect(dialog.getByText(book.author).first()).toBeVisible();
-    await expect(dialog.getByText(book.blurb)).toBeVisible();
+    await expect(dialog.getByText(book.about)).toBeVisible();
     // try to move the page behind
     if (browserName === 'chromium') { // phone WebKit has no wheel in Playwright
       const box = await dialog.boundingBox();

@@ -270,3 +270,17 @@ test('the pop-up names the genre and the publication date, with no keyboard help
   await expect(page.locator('#sheet')).toContainText('Published Sep 3, 2026');
   await expect(page.locator('#sheet')).not.toContainText('Keyboard');
 });
+
+test('the pop-up tells more than the card: every book has a full paragraph, and that is what opens', async ({ page, context }) => {
+  const books = JSON.parse(readFileSync(join(ROOT, 'bookshelf-assets/books.json'), 'utf8')).books;
+  for (const b of books) {
+    const words = (b.about || '').split(/\s+/).length;
+    expect(words, b.id).toBeGreaterThanOrEqual(40); expect(words, b.id).toBeLessThanOrEqual(125);
+  }
+  await open(page, context);
+  const b = books.find((x) => x.id === 'cool-machine');
+  await expect(cell(page, b.id).locator('.blurb')).toHaveText(b.blurb);
+  await cell(page, b.id).locator('.book').click();
+  await expect(page.locator('#sheet .about')).toHaveText(b.about);
+  await expect(page.locator('#sheet')).not.toContainText(b.blurb);
+});

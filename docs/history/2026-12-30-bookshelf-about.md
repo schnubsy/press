@@ -1,0 +1,1 @@
+- **2026-12-30 · bookshelf-about (chat, Mark's ask):** the pop-up on Barb's Bookshelf shows a full original paragraph about each book (`about` in `books.json`, 189 of 189; checked by script against the publishers' text: shared runs are names and titles only).
