@@ -1546,8 +1546,9 @@ var d = cents(amount) - cents(basis || 0);
 if (opts && opts.manual && d < 0) return 0;
 return fromCents(d);
 }
+var EXTRA_NOTE = 'Additional cash transferred';
 function extraLine(diff, cur, sortAfter) {
-var o = { bucket: 'mine', description: 'Extra', note: 'Additional cash transferred', amount: fromCents(cents(diff)),
+var o = { bucket: 'mine', description: 'Extra', note: EXTRA_NOTE, amount: fromCents(cents(diff)),
 currency: cur, settle: 'transfer', status: 'requested', tag: 'kid_card' };
 if (sortAfter != null) o.sort_order = Number(sortAfter) + 10;
 return o;
@@ -1629,7 +1630,7 @@ var scaled = splitCents(A, pk.map(function (k) { return part[k]; }), cashDue);
 pk.forEach(function (k, i) { part[k] = scaled[i]; });
 part.extra = 0;
 }
-var cat = { living: part.recurring + part.extras + part.kid_card + part.sent_ahead + part.untagged + part.adjust + part.extra + part.credit, tuition: part.tuition, dad: part.dad };
+var cat = catOf(part);
 var plan = {
 ok: !errors.length, errors: errors, currency: c, arrived: fromCents(A), usd: U == null ? null : fromCents(U), all: all,
 scope: all ? 'all' : chosen.map(function (s) { return s.key; }), lines: partial ? [] : tickIds, split: lineIds, untagged: untagged,
@@ -1643,10 +1644,16 @@ Object.keys(part).forEach(function (k) { plan.parts[k] = fromCents(part[k]); });
 if (U != null && A > 0) plan.usdSplit = usdSplitOf(part, cat, U, A);
 return plan;
 }
-var PART_KEYS = ['recurring', 'extras', 'kid_card', 'tuition', 'dad', 'sent_ahead', 'untagged', 'adjust', 'extra', 'credit'];
+var PART_KEYS = ['recurring', 'extras', 'kid_card', 'tuition', 'dad', 'sent_ahead', 'untagged', 'adjust', 'extra', 'credit', 'open'];
+function catOf(part) {
+return { living: part.recurring + part.extras + part.kid_card + part.sent_ahead + part.untagged + part.adjust + part.extra + part.credit + (part.open || 0), tuition: part.tuition, dad: part.dad };
+}
+function partsOut(part) {
+var o = {}; PART_KEYS.forEach(function (k) { if (k !== 'open' || part.open) o[k] = fromCents(part[k] || 0); }); return o;
+}
 function usdSplitOf(part, cat, U, A) {
 var keys = ['living', 'tuition', 'dad'], d = splitCents(U, keys.map(function (k) { return cat[k]; }), A);
-var lk = ['recurring', 'extras', 'kid_card', 'sent_ahead', 'untagged', 'adjust', 'extra', 'credit'];
+var lk = ['recurring', 'extras', 'kid_card', 'sent_ahead', 'untagged', 'adjust', 'extra', 'credit'].concat(part.open ? ['open'] : []);
 var ld = cat.living ? splitCents(d[0], lk.map(function (k) { return part[k]; }), cat.living) : lk.map(function () { return 0; });
 var out = { living: fromCents(d[0]), tuition: fromCents(d[1]), dad: fromCents(d[2]), livingParts: {} };
 lk.forEach(function (k, i) { out.livingParts[k] = fromCents(ld[i]); });
@@ -1658,14 +1665,16 @@ var c = b.currency, A = cents(arrived), oldA = cents(b.arrived);
 var U = c === 'USD' ? A : (usd == null || usd === '' ? null : cents(usd));
 var part = {}; PART_KEYS.forEach(function (k) { part[k] = cents(b.parts[k] || 0); });
 if (A !== oldA) {
-var scaled = splitCents(A, PART_KEYS.map(function (k) { return part[k]; }), oldA || 1);
-PART_KEYS.forEach(function (k, i) { part[k] = scaled[i]; });
+var fixed = part.adjust + part.credit, keys = PART_KEYS.filter(function (k) { return k !== 'adjust' && k !== 'credit'; });
+if (A - fixed <= 0 || oldA - fixed <= 0) { fixed = 0; keys = PART_KEYS; }
+var scaled = splitCents(A - fixed, keys.map(function (k) { return part[k]; }), (oldA - fixed) || 1);
+keys.forEach(function (k, i) { part[k] = scaled[i]; });
 }
-var cat = { living: part.recurring + part.extras + part.kid_card + part.sent_ahead + part.untagged + part.adjust + part.extra + part.credit, tuition: part.tuition, dad: part.dad };
+var cat = catOf(part);
 var nb = JSON.parse(JSON.stringify(b));
 nb.arrived = fromCents(A); nb.usd = U == null ? null : fromCents(U);
 nb.rate = (U && A) ? Number((A / U).toFixed(4)) : null;
-nb.parts = {}; PART_KEYS.forEach(function (k) { nb.parts[k] = fromCents(part[k]); });
+nb.parts = partsOut(part);
 nb.cur = { living: fromCents(cat.living), tuition: fromCents(cat.tuition), dad: fromCents(cat.dad) };
 nb.usd_split = (U != null && A > 0) ? usdSplitOf(part, cat, U, A) : null;
 nb.edited = true;
@@ -1673,33 +1682,105 @@ return nb;
 }
 var LINE_KEYS = ['recurring', 'extras', 'kid_card', 'tuition', 'dad', 'sent_ahead', 'untagged'];
 function partKey(it) { return it.bucket === 'recurring' ? 'recurring' : (it.bucket === 'extras' || it.bucket === 'custom') ? 'extras' : (TAGS.indexOf(it.tag) === -1 ? 'untagged' : it.tag); }
-function resplitLog(model, t) {
-var b = t && t.breakdown;
-if (!b || b.kind !== 'log' || !b.parts || !model || !model.recurring) return b;
-var c = b.currency || t.currency;
+function when(x) { return x && x.created_at ? Date.parse(x.created_at) : NaN; }
+function isLog(t) { var b = t && t.breakdown; return !!(b && b.kind === 'log' && b.parts); }
+function everything(b) { return b.scope === 'all' || !!b.all; }
+function listed(b) { return Array.isArray(b.split) ? b.split : everything(b) ? null : (Array.isArray(b.lines) ? b.lines : null); }
+function allocate(model, c, t) {
 var rows = [].concat(model.recurring.rows, model.extras.rows, model.mine.rows, [].concat.apply([], (model.custom || []).map(function (x) { return x.rows; })))
 .filter(function (it) { return it && alive(it) && it.currency === c; });
-var ids = Array.isArray(b.split) ? b.split : (b.scope === 'all' || b.all) ? null : (Array.isArray(b.lines) ? b.lines : null);
-var at = t.created_at ? Date.parse(t.created_at) : NaN;
-var pick = ids ? rows.filter(function (it) { return ids.indexOf(it.id) !== -1; })
-: rows.filter(function (it) { return !(isFinite(at) && it.created_at && Date.parse(it.created_at) > at); });
+var pays = (model.transfers || []).filter(function (x) { return x && x.id !== t.id; }).concat([t]).filter(function (x) { return x.currency === c; });
+var byAge = function (x, y) { return ((when(x) || 0) - (when(y) || 0)) || (String(x.id) < String(y.id) ? -1 : 1); };
+var sum = function (list) { return list.reduce(function (a, it) { return a + cents(it.amount || 0); }, 0); };
+var logs = pays.filter(isLog).sort(byAge).map(function (x) {
+var b = x.breakdown, ids = listed(b), at = when(x), had = b.joined || [];
+var own = rows.filter(function (it) { return ids ? ids.indexOf(it.id) !== -1 : !(isFinite(at) && when(it) > at); });
+return { t: x, b: b, ids: ids, at: at, had: had, own: own, core: own.filter(function (it) { return had.indexOf(it.id) === -1; }) };
+});
+var isListed = function (it) { return logs.some(function (l) { return l.own.indexOf(it) !== -1; }); };
+logs.forEach(function (l) {
+l.fresh = rows.filter(function (it) { return !isListed(it) && ((everything(l.b) && l.ids) || (isFinite(l.at) && when(it) >= l.at)); });
+});
+var whole = logs.some(function (l) { return everything(l.b); });
+var mine = whole ? rows : rows.filter(function (it) { return isListed(it) || logs.some(function (l) { return l.fresh.indexOf(it) !== -1; }); });
+var paid = (whole ? pays : logs.map(function (l) { return l.t; })).reduce(function (a, x) { return a + cents(x.amount_delivered || 0); }, 0);
+var isNew = function (it) { return Number(it.amount) > 0 && logs.some(function (l) { return l.fresh.indexOf(it) !== -1; }); };
+var pool = Math.max(0, paid - sum(mine) + sum(mine.filter(isNew)));
+var left = {}, out = {};   // left: what of a later line no payment has covered yet
+rows.forEach(function (it) { left[it.id] = cents(it.amount || 0); });
+logs.forEach(function (l) {
+var b = l.b, part = {}, A = cents(b.arrived), base0 = cents(b.adjust0 != null ? b.adjust0 : (b.parts.adjust || 0));
+PART_KEYS.forEach(function (k) { part[k] = 0; });
+part.adjust = base0; part.credit = cents(b.parts.credit || 0);
+var later = l.own.filter(function (it) { return l.core.indexOf(it) === -1; }).concat(l.fresh)
+.sort(function (x, y) { return ((when(x) || 0) - (when(y) || 0)) || ((x.sort_order || 0) - (y.sort_order || 0)); });
+var idsOf = function (list) { return list.map(function (it) { return it.id; }); };
+var res = { part: part, joined: [], own: idsOf(l.core), later: idsOf(later), open: 0, scaled: false,
+short: Math.max(0, sum(l.core) + sum(later) + base0 + part.credit - A), empty: !l.core.length && !later.length };
+out[l.t.id] = res;
+var minus = later.filter(function (it) { return Number(it.amount) < 0 && (l.fresh.indexOf(it) === -1 || left[it.id]); });
+var room = A - sum(l.core) - base0 - part.credit - sum(minus);
+if (room < 0) {   // more asked of it than arrived: the core lines share it, nothing joins
 var w = {}; LINE_KEYS.forEach(function (k) { w[k] = 0; });
-pick.forEach(function (it) { w[partKey(it)] += cents(it.amount || 0); });
+l.core.forEach(function (it) { w[partKey(it)] += cents(it.amount || 0); });
 var base = LINE_KEYS.reduce(function (a, k) { return a + w[k]; }, 0);
-if (!base) return b;
-var part = {}; PART_KEYS.forEach(function (k) { part[k] = cents(b.parts[k] || 0); });
-var oldLine = LINE_KEYS.reduce(function (a, k) { return a + part[k]; }, 0);
-var scaled = splitCents(oldLine, LINE_KEYS.map(function (k) { return w[k]; }), base);
-if (LINE_KEYS.every(function (k, i) { return scaled[i] === part[k]; })) return b;
-LINE_KEYS.forEach(function (k, i) { part[k] = scaled[i]; });
+res.scaled = true; res.joined = l.had.filter(function (id) { return res.later.indexOf(id) !== -1; });
+if (!(base > 0)) { res.empty = true; return; }
+splitCents(A - base0 - part.credit, LINE_KEYS.map(function (k) { return w[k]; }), base).forEach(function (v, i) { part[LINE_KEYS[i]] = v; });
+return;
+}
+l.core.concat(minus).forEach(function (it) { part[partKey(it)] += cents(it.amount || 0); });
+minus.forEach(function (it) { left[it.id] = 0; res.joined.push(it.id); });
+later.forEach(function (it) {
+if (!(Number(it.amount) > 0)) return;
+var fresh = l.fresh.indexOf(it) !== -1, take = fresh && !pool ? 0 : Math.min(left[it.id], room);   // the page must be over for a new line to join
+if (!take && fresh) return;   // no money left for it: it stays To transfer
+part[partKey(it)] += take; room -= take; left[it.id] -= take; if (fresh) pool = Math.max(0, pool - take);
+res.joined.push(it.id);
+});
+var spare = Math.min(room, pool), back = Math.min(room - spare, Math.max(0, -base0));
+pool -= spare; part.adjust += back;
+part.open = res.open = room - back;
+});
+return out;
+}
+function coverage(model, t) {
+if (!isLog(t) || !model || !model.recurring) return null;
+var r = allocate(model, t.breakdown.currency || t.currency, t)[t.id];
+return r && !r.empty ? r : null;
+}
+function resplitLog(model, t) {
+var b = t && t.breakdown, r = coverage(model, t);
+if (!r) return b;
+var joined = b.joined || [], c = b.currency || t.currency;
+var tol = r.scaled ? 1 : 0, near = function (x, y) { return Math.abs(x - y) <= tol; };
+var same = LINE_KEYS.concat(['adjust']).every(function (k) { return near(r.part[k], cents(b.parts[k] || 0)); }) &&
+r.open === cents(b.parts.open || 0) + cents(b.parts.extra || 0) && r.joined.every(function (id) { return joined.indexOf(id) !== -1; });
+if (same) return b;
 var A = cents(b.arrived), U = c === 'USD' ? A : (b.usd == null || b.usd === '' ? null : cents(b.usd));
-var cat = { living: part.recurring + part.extras + part.kid_card + part.sent_ahead + part.untagged + part.adjust + part.extra + part.credit, tuition: part.tuition, dad: part.dad };
-var nb = JSON.parse(JSON.stringify(b));
-nb.parts = {}; PART_KEYS.forEach(function (k) { nb.parts[k] = fromCents(part[k]); });
+var cat = catOf(r.part), nb = JSON.parse(JSON.stringify(b)), uniq = function (l) { return l.filter(function (id, i) { return l.indexOf(id) === i; }); };
+nb.parts = partsOut(r.part);
+if (b.adjust0 == null && r.part.adjust !== cents(b.parts.adjust || 0)) nb.adjust0 = fromCents(cents(b.parts.adjust || 0));
 nb.cur = { living: fromCents(cat.living), tuition: fromCents(cat.tuition), dad: fromCents(cat.dad) };
-nb.usd_split = (U != null && A > 0) ? usdSplitOf(part, cat, U, A) : null;
+nb.usd_split = (U != null && A > 0) ? usdSplitOf(r.part, cat, U, A) : null;
+nb.split = uniq((listed(b) || r.own.concat(b.lines || [])).concat(r.joined));
+nb.joined = uniq(joined.concat(r.joined));
+if (!nb.joined.length) delete nb.joined;
 nb.resplit = true;
 return nb;
+}
+function editExtra(model, t, oldArrived) {
+var b = t && t.breakdown, r = coverage(model, t); if (!r) return null;
+var d = cents(b.arrived) - cents(oldArrived), c = b.currency || t.currency;
+var mineToo = function (it) { return r.joined.indexOf(it.id) !== -1 || (r.later.indexOf(it.id) !== -1 && when(it) - when(t) < 120000); };
+var line = model.mine.rows.filter(function (it) {
+return alive(it) && it.currency === c && it.description === 'Extra' && it.note === EXTRA_NOTE && mineToo(it);   // THIS payment's — an older one was there before it
+}).pop();
+var by = d > 0 ? Math.min(d, r.open) : line && Number(line.amount) > 0 ? -Math.min(-d, r.short, cents(line.amount)) : 0;
+if (!by) return null;
+if (!line) return { add: fromCents(by) };
+var amt = cents(line.amount) + by;
+return amt ? { id: line.id, amount: fromCents(amt) } : { id: line.id, remove: true };
 }
 function paymentReceipt(model, t) {
 if (!model || !model.recurring || !t || t.kind === 'sent_ahead_credit') return null;
@@ -1716,7 +1797,7 @@ var base = rows.reduce(function (a, it) { return a + cents(it.amount); }, 0);
 if (!base) return null;
 var scaled = splitCents(A, PART_KEYS.map(function (k) { return part[k]; }), base);
 PART_KEYS.forEach(function (k, i) { part[k] = scaled[i]; });
-var cat = { living: part.recurring + part.extras + part.kid_card + part.sent_ahead + part.untagged + part.adjust + part.extra + part.credit, tuition: part.tuition, dad: part.dad };
+var cat = catOf(part);
 var U = c === 'USD' ? A : (t.amount_sent_usd != null && cents(t.amount_sent_usd) > 0 ? cents(t.amount_sent_usd) : null);
 var out = { v: 1, kind: 'derived', currency: c, arrived: fromCents(A), usd: U == null ? null : fromCents(U), rate: U && c !== 'USD' ? Number((A / U).toFixed(4)) : null,
 parts: {}, cur: { living: fromCents(cat.living), tuition: fromCents(cat.tuition), dad: fromCents(cat.dad) }, usd_split: null };
@@ -1731,6 +1812,7 @@ add('recurring', 'Recurring', v('recurring'));
 add('extras', 'Extras', v('extras'));
 add('kid_card', tagLabel('kid_card', kid), fromCents(cents(v('kid_card')) + cents(v('sent_ahead')) + cents(v('extra'))));
 add('untagged', 'Not tagged', v('untagged'));
+add('open', 'Not allocated yet', v('open'));   // arc/payment-covers-lines
 add('adjust', 'Paid earlier this month', v('adjust'));
 add('credit', 'Covered by an earlier extra', v('credit'));
 return out;
@@ -1741,7 +1823,7 @@ return (c < 0 ? '-' : '') + Math.floor(abs / 100) + '.' + String(abs % 100).padS
 }
 Remit.money = {
 TAGS: TAGS, tagLabel: tagLabel, tagGroups: tagGroups,
-logScopes: logScopes, logPlan: logPlan, replanLog: replanLog, resplitLog: resplitLog, paymentReceipt: paymentReceipt, livingSubs: livingSubs, splitCents: splitCents, sentAheadLedger: sentAheadLedger, creditSources: creditSources,
+logScopes: logScopes, logPlan: logPlan, replanLog: replanLog, resplitLog: resplitLog, coverage: coverage, editExtra: editExtra, paymentReceipt: paymentReceipt, livingSubs: livingSubs, splitCents: splitCents, sentAheadLedger: sentAheadLedger, creditSources: creditSources,
 copyText: copyText, sectionUnpaid: sectionUnpaid, paymentBases: paymentBases, extraFor: extraFor, extraLine: extraLine,
 SYMBOLS: SYMBOLS, symbol: symbol, cents: cents, fromCents: fromCents, fmt: fmt,
 alive: alive, isTransferLine: isTransferLine, isPaidTick: isPaidTick,
@@ -2229,19 +2311,50 @@ if (table === 'transfers' && !this.caps.breakdown) { delete o.breakdown; delete 
 if (table === 'transfers' && !this.caps.xsort) delete o.sort_order;
 return o;
 };
+SupabaseStore.prototype._stale = function () {
+var g = this.gate; if (!g || !g.requireSession || !g.loadSession || !g.isExpired) return false;
+return g.isExpired(g.loadSession());   // no session at all reads as expired
+};
+SupabaseStore.prototype.renew = function (refusedAuth) {
+var self = this, g = this.gate;
+if (!g || !g.requireSession) return Promise.resolve(false);
+if (this._renewing) return this._renewing;
+this._renewing = (async function () {
+var s = g.loadSession && g.loadSession();
+if (refusedAuth && s && !self._stale() && self._h().Authorization === refusedAuth) {
+var ns = await g.refresh(s.refresh_token);
+if (ns) g.saveSession(ns); else g.clearSession();
+}
+await g.requireSession();
+return true;
+})();
+var done = function () { self._renewing = null; };
+this._renewing.then(done, done);
+return this._renewing;
+};
+function offline(notSent) { var e = new Error('remit offline'); e.notSent = !!notSent; return e; }
+SupabaseStore.prototype._send = async function (url, init) {
+init = init || {};
+var self = this, go = async function (h) { try { return await fetch(url, Object.assign({}, init, { headers: h })); } catch (e) { throw offline(false); } };
+var renew = async function (auth) { try { return await self.renew(auth); } catch (e) { throw offline(true); } };
+if (this._stale()) await renew();
+var h = this._h(init.headers), r = await go(h);
+if (r.status === 401 && await renew(h.Authorization)) r = await go(self._h(init.headers));
+return r;
+};
 SupabaseStore.prototype._h = function (extra) { return Object.assign({}, this.gate.authHeaders(), extra || {}); };
 SupabaseStore.prototype._get = async function (path) {
-var r = await fetch(this.REST + path, { headers: this._h() });
+var r = await this._send(this.REST + path);
 if (!r.ok) throw new Error('remit rest ' + r.status);
 return await r.json();
 };
 SupabaseStore.prototype._post = async function (path, body, prefer) {
-var r = await fetch(this.REST + path, { method: 'POST', headers: this._h({ 'Content-Type': 'application/json', 'Prefer': prefer || 'return=representation' }), body: JSON.stringify(body) });
+var r = await this._send(this.REST + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': prefer || 'return=representation' }, body: JSON.stringify(body) });
 if (!r.ok) throw new Error('remit rest ' + r.status);
 var t = await r.text(); return t ? JSON.parse(t) : null;
 };
 SupabaseStore.prototype._patch = async function (path, body, prefer) {
-var r = await fetch(this.REST + path, { method: 'PATCH', headers: this._h({ 'Content-Type': 'application/json', 'Prefer': prefer || 'return=representation' }), body: JSON.stringify(body) });
+var r = await this._send(this.REST + path, { method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': prefer || 'return=representation' }, body: JSON.stringify(body) });
 if (!r.ok) throw new Error('remit rest ' + r.status);
 var t = await r.text(); return t ? JSON.parse(t) : null;
 };
@@ -2443,7 +2556,9 @@ throw Object.assign(new Error('remit: the order was not saved'), { partial: part
 this._emit(); return true;
 };
 SupabaseStore.prototype.updateTransfer = async function (id, patch) { var r = await this._patch('/remit_transfers?id=eq.' + id, this._strip(patch, 'transfers')); this._emit(); return r && r[0]; };
-SupabaseStore.prototype.deleteTransfer = async function (id) { var r = await fetch(this.REST + '/remit_transfers?id=eq.' + id, { method: 'DELETE', headers: this._h() }); this._emit(); return r.ok; };
+SupabaseStore.prototype.deleteTransfer = async function (id) { var r = await this._send(this.REST + '/remit_transfers?id=eq.' + id, { method: 'DELETE' });
+if (!r.ok) throw new Error('remit rest ' + r.status);   // S3: a refused delete never reads as "Payment deleted"
+this._emit(); return true; };
 SupabaseStore.prototype.getTransfers = async function (personId, year, month, currency) {
 var q = '/remit_transfers?select=*'; if (personId != null) q += '&person_id=eq.' + personId; if (year != null) q += '&period_year=eq.' + year; if (month != null) q += '&period_month=eq.' + month; if (currency) q += '&currency=eq.' + currency;
 return this._get(q);
@@ -2452,10 +2567,13 @@ SupabaseStore.prototype.getCommitments = async function () { return this._get('/
 SupabaseStore.prototype.callYnab = async function (action, body) {
 var url = String(this.REST || '').replace(/\/rest\/v1\/?$/, '') + '/functions/v1/remit-ynab';
 try {
-var r = await fetch(url, { method: 'POST', headers: this._h({ 'Content-Type': 'application/json' }), body: JSON.stringify(Object.assign({ action: action }, body || {})) });
+var r = await this._send(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: action }, body || {})) });
 var j = null; try { j = await r.json(); } catch (e) {}
 return { status: r.status, json: j || {} };
-} catch (e) { return { status: 0, json: { ok: false, error: 'network error', retryable: true, ambiguous: true } }; }
+} catch (e) {
+if (e.notSent) return { status: 401, json: { ok: false, error: 'your sign-in could not be renewed', retryable: true } };   // S3: a clean failure
+return { status: 0, json: { ok: false, error: 'network error', retryable: true, ambiguous: true } };
+}
 };
 SupabaseStore.prototype.getYnabSettings = async function () { return this.caps.ynab ? this._get('/remit_ynab_settings?select=*') : []; };
 SupabaseStore.prototype.saveYnabSettings = async function (row) {
@@ -2481,7 +2599,7 @@ if (!rows || !rows.length) return null;
 this._emit(); return rows[0];
 };
 SupabaseStore.prototype.insertOutbox = async function (row) {
-var r = await fetch(this.REST + '/remit_ynab_outbox', { method: 'POST', headers: this._h({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }), body: JSON.stringify(Object.assign({ kind: 'post' }, row)) });
+var r = await this._send(this.REST + '/remit_ynab_outbox', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, body: JSON.stringify(Object.assign({ kind: 'post' }, row)) });
 if (r.status === 409) return null;
 if (!r.ok) throw new Error('remit rest ' + r.status);
 var t = await r.text(), rows = t ? JSON.parse(t) : null;
@@ -2849,7 +2967,7 @@ return '<section class="settled"><div class="zone-hd"><h2>Settled in ' + esc(WHE
 }
 var MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 var XFOCUS = ' tabindex="0" aria-keyshortcuts="Shift+F10"';   // a payment is a focusable row: Enter edits, Shift+F10 = its menu
-var SUB_ORDER = ['recurring', 'extras', 'kid_card', 'untagged', 'adjust', 'credit'];
+var SUB_ORDER = ['recurring', 'extras', 'kid_card', 'untagged', 'open', 'adjust', 'credit'];
 function receiptHTML(ctrl, t, derived) {
 var b = derived || t.breakdown, c = t.currency, u = b.usd_split, kid = (ctrl.store.getPerson(t.person_id) || {}).name || 'Kid';
 var day = t.sent_on ? (+t.sent_on.slice(8, 10)) + ' ' + MON3[+t.sent_on.slice(5, 7) - 1] : 'date unknown';
@@ -3602,6 +3720,13 @@ Remit.ui = Remit.ui || {};
 Remit.ui.mountMonth = mountMonth;
 Remit.ui.esc = esc;
 Remit.ui.toast = toast;
+var _saidAt = 0;
+Remit.ui.saveFailed = function (e) {
+if (Date.now() - _saidAt < 3000) return; _saidAt = Date.now();   // one failed action can reject several writes
+var m = String((e && e.message) || e || '');
+toast(/remit rest 40[13]/.test(m) ? 'Not saved — your sign-in has expired. Refresh the page and try again.' : /remit rest/.test(m) ? 'Not saved — try again in a moment.' : e && e.notSent ? 'Not saved — check your connection and try again.'
+: 'No answer from the server. Check your connection, then check the page before saving again.', { duration: 10000 });
+};
 Remit.ui.symHTML = symHTML;
 Remit.ui.copyNums = copyNums;
 Remit.ui.wireCopy = wireCopy;
@@ -4146,12 +4271,14 @@ var Remit = root.Remit = root.Remit || {};
 var money = Remit.money, fx = Remit.fx;
 var esc = function (s) { return Remit.ui.esc(s); };
 function close(host) { if (host.closed) return; host.closed = true; Remit.ui.unlockScroll(); host.scrim.classList.remove('open'); host.sheet.classList.remove('open'); setTimeout(() => host.wrap.remove(), 240); document.removeEventListener('keydown', host.onKey); }
-function todayISO() { return new Date().toISOString().slice(0, 10); }
+function todayISO() { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+function saveFailed(e) { Remit.ui.saveFailed(e); }
 function defaultCurrency(remaining) {
 var best = null, bestVal = -Infinity;
 Object.keys(remaining || {}).forEach(function (c) { var v = money.cents(remaining[c]); if (v > bestVal) { bestVal = v; best = c; } });
 return best;
 }
+var RATE_OFF = 1.10;
 function refRate(ctrl, c, excludeId) {
 var rr = fx.rateFor(ctrl.store.getRates ? ctrl.store.getRates() : [], c);
 if (rr && Number(rr.rate) > 0) return Number(rr.rate);
@@ -4163,12 +4290,12 @@ function rateOff(ctrl, c, amt, usd, excludeId) {
 if (c === 'USD' || !(Number(amt) > 0) || !(Number(usd) > 0)) return null;
 var rate = Number(amt) / Number(usd), ref = refRate(ctrl, c, excludeId);
 if (!ref) return null;
-return (rate / ref > 3 || ref / rate > 3) ? rate : null;
+return (rate / ref > RATE_OFF || ref / rate > RATE_OFF) ? { rate: rate, ref: ref } : null;
 }
 async function rateGuard(ctrl, btn, c, amt, usd, excludeId) {
 var r = rateOff(ctrl, c, amt, usd, excludeId);
 if (r == null) return true;
-return Remit.ui.confirm(btn, '', { q: 'Rate looks off (' + esc(r.toFixed(2) + ' ' + money.symbol(c) + '/$') + '). Save anyway?', yes: 'Save anyway', label: 'Confirm the rate' });
+return Remit.ui.confirm(btn, '', { q: 'Rate looks off (' + esc(r.rate.toFixed(2) + ' ' + money.symbol(c) + '/$, about ' + r.ref.toFixed(2) + ' expected') + '). Check the amount that arrived and the $. Save anyway?', yes: 'Save anyway', label: 'Confirm the rate' });
 }
 function openTransfer(ctrl, currency, existing) {
 var store = ctrl.store, model = ctrl.model;
@@ -4274,6 +4401,10 @@ if (money.parseAmount($(id).value).ok) Remit.ui.amtError($(id).closest('.f2'), $
 if (id === '#t-amt' && !($(id).value || '').trim() && basisKey) { basisKey = null; if ($('#t-basis')) $('#t-basis').value = ''; }
 redraw();
 }));
+async function addExtra(amount, c) {
+var period = await ctrl.ensurePeriod(), last = (ctrl.model.mine.rows || []).reduce(function (m, r) { return Math.max(m, Number(r.sort_order) || 0); }, 0);
+return store.addItem(period.id, money.extraLine(amount, c, last));
+}
 $('[data-act="cancel"]').addEventListener('click', () => close(host));
 var saving = false;   // row-touch-fit D1 🟡: one save per sheet — a double tap never records the payment twice
 $('[data-act="save"]').addEventListener('click', async () => {
@@ -4299,10 +4430,16 @@ Remit.ui.toast(lockWhy === 'parents' ? 'Already in YNAB — Mark or Barbara can 
 fields = { provider: fields.provider, note: fields.note };
 }
 var amtsChanged = !editing || money.cents(amt) !== money.cents(existing.amount_delivered) || (c !== 'USD' && money.cents(sent || 0) !== money.cents(existing.amount_sent_usd || 0));
+var xtra = null;   // S2: what this edit does to the payment's own Extra line
 if (!locked && logged) {
 fields.currency = existing.currency;
 if (c === 'USD') fields.amount_sent_usd = amt;
-if (amtsChanged) fields.breakdown = money.replanLog(existing.breakdown, amt, c === 'USD' ? amt : (sent || null));
+if (amtsChanged) {
+fields.breakdown = money.replanLog(existing.breakdown, amt, c === 'USD' ? amt : (sent || null));
+var edited = Object.assign({}, existing, fields), m2 = Object.assign({}, model, { transfers: (model.transfers || []).map(function (x) { return x.id === existing.id ? edited : x; }) });
+fields.breakdown = edited.breakdown = money.resplitLog(m2, edited);
+if (money.cents(amt) !== money.cents(existing.amount_delivered)) xtra = money.editExtra(m2, edited, existing.amount_delivered);
+}
 }
 if (!locked && amtsChanged && c !== 'USD') {
 saving = true; var rok = await rateGuard(ctrl, $('[data-act="save"]'), c, amt, sent, editing ? existing.id : null); saving = false;
@@ -4341,15 +4478,22 @@ saving = true;
 try {
 if (editing) await store.updateTransfer(existing.id, fields);
 else await store.createTransfer(fields);
-} catch (e) { saving = false; throw e; }
+} catch (e) { saving = false; saveFailed(e); return; }
 close(host);
 if (ynabEdit && Remit.ui.editYnab) Remit.ui.editYnab(ctrl, Object.assign({}, existing, fields));
 else if (logged && !locked && !inYnab && Remit.ui.requeueYnab) Remit.ui.requeueYnab(ctrl, Object.assign({}, existing, fields));
 Remit.ui.toast(money.fmt(amt, c) + (editing ? ' payment updated.' : ' payment recorded.') +
 (money.cents(extra) ? ' Added an Extra line of ' + money.fmt(extra, c) + '.' : '') +
 (tickIds.length ? ' Ticked ' + tickIds.length + (tickIds.length === 1 ? ' line.' : ' lines.') : ''));
+if (xtra) {   // S2 (Mark 2026-12-31; supersedes D4 "an edit never writes lines" for the app's own Extra line only)
+try {
+if (xtra.add) await addExtra(xtra.add, c);
+else await store.updateItem(xtra.id, xtra.remove ? { deleted_at: new Date().toISOString() } : { amount: xtra.amount });
+Remit.ui.toast(xtra.add ? 'Added an Extra line of ' + money.fmt(xtra.add, c) + '.' : xtra.remove ? 'Removed the Extra line.' : 'The Extra line is now ' + money.fmt(xtra.amount, c) + '.');
+} catch (e) { Remit.ui.toast('Payment updated — its Extra line could not be; change it by hand.'); }
+}
 if (money.cents(extra)) {
-try { var period = await ctrl.ensurePeriod(); var mineMax = (ctrl.model.mine.rows || []).reduce(function (m, r) { return Math.max(m, Number(r.sort_order) || 0); }, 0); await store.addItem(period.id, money.extraLine(extra, c, mineMax)); }
+try { await addExtra(extra, c); }
 catch (e) { Remit.ui.toast('Payment recorded — the ' + money.fmt(extra, c) + ' Extra line could not be added; add it by hand.'); }
 }
 try { for (var i = 0; i < tickIds.length; i++) await store.updateItem(tickIds[i], { status: 'paid' }); }
@@ -4527,7 +4671,7 @@ var fields = { person_id: ctrl.personId, period_year: ctrl.year, period_month: c
 amount_delivered: p.arrived, amount_sent_usd: p.usd != null && c !== 'USD' ? p.usd : (c === 'USD' ? p.arrived : null),
 provider: ($('#t-prov').value || '').trim() || null, note: ($('#t-note').value || '').trim() || null, kind: 'cash', breakdown: breakdown };
 var t;
-try { t = await store.createTransfer(fields); } catch (e) { saving = false; throw e; }
+try { t = await store.createTransfer(fields); } catch (e) { saving = false; saveFailed(e); return; }
 close(host);
 Remit.ui.toast(money.fmt(p.arrived, c) + ' transfer logged.' + (money.cents(p.extra) ? ' Added an Extra line of ' + money.fmt(p.extra, c) + '.' : '') +
 (p.lines.length ? ' Ticked ' + p.lines.length + (p.lines.length === 1 ? ' line.' : ' lines.') : ''));
@@ -5082,7 +5226,14 @@ store = Remit.store.createStore(window.FamilyGate);
 try { await store.load(); }
 catch (e) { mount.innerHTML = '<p style="padding:24px;color:var(--muted)">Couldn’t load your data — try again in a moment.</p>'; return; }
 Remit.ui.mountMonth(mount, store, view);
-if (!fx) offerAddToHomeScreen();
+if (!fx) { keepSignedIn(store); offerAddToHomeScreen(); }
+}
+function keepSignedIn(store) {
+var wake = function () { if (document.visibilityState === 'visible' && store._stale && store._stale()) store.renew().catch(function () {}); };
+document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake);
+window.addEventListener('unhandledrejection', function (e) {
+if (/^remit (rest \d|offline)/.test(String((e.reason && e.reason.message) || ''))) Remit.ui.saveFailed(e.reason);   // ours only
+});
 }
 function landingView() {
 var v = {};
