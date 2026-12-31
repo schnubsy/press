@@ -1618,7 +1618,12 @@ part[k] += cents(it.amount);
 });
 var linesSum = lineIds.reduce(function (a, id) { return a + cents(byId[id].amount); }, 0);
 var due = all ? cents((model.remaining || {})[c] || 0) : linesSum;
-if (all) part.adjust = due - linesSum;   // = − this month's earlier payments in the currency — kept in Living, visible
+if (all && due !== linesSum) {
+var owed = Math.max(0, due), now = { id: '__new', isNew: true, currency: c, amount_delivered: fromCents(owed), breakdown: { kind: 'log', currency: c, scope: 'all', arrived: fromCents(owed), parts: {}, split: lineIds } };
+var got = allocate(model, c, now).__new;
+if (got && !got.empty) { LINE_KEYS.concat(['adjust']).forEach(function (k) { part[k] = got.part[k]; }); part.adjust += got.open + Math.min(0, due); }
+else part.adjust = due - linesSum;
+}
 var credit = input.useCredit ? Math.max(0, Math.min(cents(input.credit || 0), due)) : 0;
 part.credit = credit ? -credit : 0;
 var cashDue = due - credit;
@@ -1689,57 +1694,75 @@ function listed(b) { return Array.isArray(b.split) ? b.split : everything(b) ? n
 function allocate(model, c, t) {
 var rows = [].concat(model.recurring.rows, model.extras.rows, model.mine.rows, [].concat.apply([], (model.custom || []).map(function (x) { return x.rows; })))
 .filter(function (it) { return it && alive(it) && it.currency === c; });
-var pays = (model.transfers || []).filter(function (x) { return x && x.id !== t.id; }).concat([t]).filter(function (x) { return x.currency === c; });
-var byAge = function (x, y) { return ((when(x) || 0) - (when(y) || 0)) || (String(x.id) < String(y.id) ? -1 : 1); };
+var seen = false, pays = (model.transfers || []).map(function (x) { if (x && t && x.id === t.id) { seen = true; return t; } return x; });
+if (t && !seen) pays.push(t);
+pays = pays.filter(function (x) { return x && x.currency === c; });
+var idx = function (x) { return pays.indexOf(x); };
+var order = pays.slice().sort(function (x, y) { return (x === t && t.isNew ? 1 : 0) - (y === t && t.isNew ? 1 : 0) || ((when(x) || 0) - (when(y) || 0)) || (idx(x) - idx(y)); });
 var sum = function (list) { return list.reduce(function (a, it) { return a + cents(it.amount || 0); }, 0); };
-var logs = pays.filter(isLog).sort(byAge).map(function (x) {
+var has = function (list, it) { return list.indexOf(it) !== -1; };
+var idsOf = function (list) { return list.map(function (it) { return it.id; }); };
+var byAge = function (x, y) { return ((when(x) || 0) - (when(y) || 0)) || ((x.sort_order || 0) - (y.sort_order || 0)); };
+var logs = order.filter(isLog).map(function (x) {
 var b = x.breakdown, ids = listed(b), at = when(x), had = b.joined || [];
 var own = rows.filter(function (it) { return ids ? ids.indexOf(it.id) !== -1 : !(isFinite(at) && when(it) > at); });
 return { t: x, b: b, ids: ids, at: at, had: had, own: own, core: own.filter(function (it) { return had.indexOf(it.id) === -1; }) };
 });
-var isListed = function (it) { return logs.some(function (l) { return l.own.indexOf(it) !== -1; }); };
-logs.forEach(function (l) {
-l.fresh = rows.filter(function (it) { return !isListed(it) && ((everything(l.b) && l.ids) || (isFinite(l.at) && when(it) >= l.at)); });
-});
-var whole = logs.some(function (l) { return everything(l.b); });
-var mine = whole ? rows : rows.filter(function (it) { return isListed(it) || logs.some(function (l) { return l.fresh.indexOf(it) !== -1; }); });
-var paid = (whole ? pays : logs.map(function (l) { return l.t; })).reduce(function (a, x) { return a + cents(x.amount_delivered || 0); }, 0);
-var isNew = function (it) { return Number(it.amount) > 0 && logs.some(function (l) { return l.fresh.indexOf(it) !== -1; }); };
-var pool = Math.max(0, paid - sum(mine) + sum(mine.filter(isNew)));
-var left = {}, out = {};   // left: what of a later line no payment has covered yet
+var free = rows.filter(function (it) { return !logs.some(function (l) { return has(l.core, it); }); });
+var pool = !logs.some(function (l) { return everything(l.b); }) ? Infinity
+: Math.max(0, pays.reduce(function (a, x) { return a + cents(x.amount_delivered || 0); }, 0) - sum(rows) + sum(free.filter(function (it) { return Number(it.amount) > 0; })));
+var left = {}, out = {}, done = [];   // left: what of a line no `joined` has covered yet
 rows.forEach(function (it) { left[it.id] = cents(it.amount || 0); });
 logs.forEach(function (l) {
-var b = l.b, part = {}, A = cents(b.arrived), base0 = cents(b.adjust0 != null ? b.adjust0 : (b.parts.adjust || 0));
+var b = l.b, all = everything(b), part = {}, credit = cents(b.parts.credit || 0);
 PART_KEYS.forEach(function (k) { part[k] = 0; });
-part.adjust = base0; part.credit = cents(b.parts.credit || 0);
-var later = l.own.filter(function (it) { return l.core.indexOf(it) === -1; }).concat(l.fresh)
-.sort(function (x, y) { return ((when(x) || 0) - (when(y) || 0)) || ((x.sort_order || 0) - (y.sort_order || 0)); });
-var idsOf = function (list) { return list.map(function (it) { return it.id; }); };
-var res = { part: part, joined: [], own: idsOf(l.core), later: idsOf(later), open: 0, scaled: false,
-short: Math.max(0, sum(l.core) + sum(later) + base0 + part.credit - A), empty: !l.core.length && !later.length };
-out[l.t.id] = res;
-var minus = later.filter(function (it) { return Number(it.amount) < 0 && (l.fresh.indexOf(it) === -1 || left[it.id]); });
-var room = A - sum(l.core) - base0 - part.credit - sum(minus);
-if (room < 0) {   // more asked of it than arrived: the core lines share it, nothing joins
-var w = {}; LINE_KEYS.forEach(function (k) { w[k] = 0; });
-l.core.forEach(function (it) { w[partKey(it)] += cents(it.amount || 0); });
-var base = LINE_KEYS.reduce(function (a, k) { return a + w[k]; }, 0);
+var isNew = function (it) { return (all && l.ids) || (isFinite(l.at) && when(it) >= l.at); };
+var later = l.own.filter(function (it) { return !has(l.core, it); }).sort(byAge).concat(free.filter(function (it) { return !has(l.own, it) && left[it.id] && isNew(it); }).sort(byAge));
+var res = out[l.t.id] = { part: part, joined: [], own: idsOf(l.core), later: idsOf(later), open: 0, short: 0, scaled: false, empty: !l.core.length && !later.length };
+var need = {}, funds = 0;
+LINE_KEYS.forEach(function (k) { need[k] = 0; });
+l.core.forEach(function (it) { need[partKey(it)] += cents(it.amount || 0); });
+if (all) {
+order.slice(0, order.indexOf(l.t)).forEach(function (x) {
+if (!isLog(x) && !(x.kind === 'sent_ahead_credit' && x.breakdown && x.breakdown.for === l.t.id)) funds += cents(x.amount_delivered || 0);
+});
+done.forEach(function (d) {
+LINE_KEYS.forEach(function (k) { need[k] -= d.core[k]; });
+d.took.forEach(function (x) { if (has(l.core, x.it)) need[partKey(x.it)] -= x.amount; });
+funds += d.res.open + d.res.part.adjust;   // spare it still has, less what it already used of the same money
+});
+LINE_KEYS.forEach(function (k) {
+var asked = sum(l.core.filter(function (it) { return partKey(it) === k; }));
+if (need[k] < 0 && asked >= 0) { funds -= need[k]; need[k] = 0; }
+});
+funds = Math.max(0, funds);
+}
+var A = cents(b.arrived) - credit, want = LINE_KEYS.reduce(function (a, k) { return a + need[k]; }, 0);
+part.credit = credit;
+var minus = later.filter(function (it) { return Number(it.amount) < 0 && left[it.id]; });
+var room = A + funds - want - sum(minus), took = [];
+res.short = Math.max(0, sum(later) + want - A - funds);
+var core = {}; LINE_KEYS.forEach(function (k) { core[k] = 0; });
+done.push({ res: res, core: core, took: took });
+if (room < 0) {   // more asked of it than there is: the core lines share it, nothing joins
 res.scaled = true; res.joined = l.had.filter(function (id) { return res.later.indexOf(id) !== -1; });
-if (!(base > 0)) { res.empty = true; return; }
-splitCents(A - base0 - part.credit, LINE_KEYS.map(function (k) { return w[k]; }), base).forEach(function (v, i) { part[LINE_KEYS[i]] = v; });
+if (!(want > 0)) { res.empty = true; return; }
+splitCents(A + funds, LINE_KEYS.map(function (k) { return need[k]; }), want).forEach(function (v, i) { part[LINE_KEYS[i]] = core[LINE_KEYS[i]] = v; });
+part.adjust = -funds;
 return;
 }
-l.core.concat(minus).forEach(function (it) { part[partKey(it)] += cents(it.amount || 0); });
-minus.forEach(function (it) { left[it.id] = 0; res.joined.push(it.id); });
-later.forEach(function (it) {
-if (!(Number(it.amount) > 0)) return;
-var fresh = l.fresh.indexOf(it) !== -1, take = fresh && !pool ? 0 : Math.min(left[it.id], room);   // the page must be over for a new line to join
+LINE_KEYS.forEach(function (k) { part[k] = core[k] = need[k]; });
+minus.concat(later).forEach(function (it, i) {
+var amt = left[it.id], neg = i < minus.length;
+if (!neg && Number(it.amount) < 0) return;
+var fresh = !has(l.own, it), take = neg ? amt : fresh && !pool ? 0 : Math.min(amt, room);
 if (!take && fresh) return;   // no money left for it: it stays To transfer
-part[partKey(it)] += take; room -= take; left[it.id] -= take; if (fresh) pool = Math.max(0, pool - take);
-res.joined.push(it.id);
+if (!neg && has(free, it)) pool = Math.max(0, pool - take);
+part[partKey(it)] += take; left[it.id] -= take; if (!neg) room -= take;
+took.push({ it: it, amount: take }); res.joined.push(it.id);
 });
-var spare = Math.min(room, pool), back = Math.min(room - spare, Math.max(0, -base0));
-pool -= spare; part.adjust += back;
+var back = Math.min(room, funds);   // earlier money it did not need
+part.adjust = back - funds; if (!part.adjust) part.adjust = 0;
 part.open = res.open = room - back;
 });
 return out;
@@ -1760,7 +1783,6 @@ if (same) return b;
 var A = cents(b.arrived), U = c === 'USD' ? A : (b.usd == null || b.usd === '' ? null : cents(b.usd));
 var cat = catOf(r.part), nb = JSON.parse(JSON.stringify(b)), uniq = function (l) { return l.filter(function (id, i) { return l.indexOf(id) === i; }); };
 nb.parts = partsOut(r.part);
-if (b.adjust0 == null && r.part.adjust !== cents(b.parts.adjust || 0)) nb.adjust0 = fromCents(cents(b.parts.adjust || 0));
 nb.cur = { living: fromCents(cat.living), tuition: fromCents(cat.tuition), dad: fromCents(cat.dad) };
 nb.usd_split = (U != null && A > 0) ? usdSplitOf(r.part, cat, U, A) : null;
 nb.split = uniq((listed(b) || r.own.concat(b.lines || [])).concat(r.joined));
@@ -1774,9 +1796,10 @@ var b = t && t.breakdown, r = coverage(model, t); if (!r) return null;
 var d = cents(b.arrived) - cents(oldArrived), c = b.currency || t.currency;
 var mineToo = function (it) { return r.joined.indexOf(it.id) !== -1 || (r.later.indexOf(it.id) !== -1 && when(it) - when(t) < 120000); };
 var line = model.mine.rows.filter(function (it) {
-return alive(it) && it.currency === c && it.description === 'Extra' && it.note === EXTRA_NOTE && mineToo(it);   // THIS payment's — an older one was there before it
+return alive(it) && it.currency === c && ((b.extras || []).indexOf(it.id) !== -1 || it.description === 'Extra' && it.note === EXTRA_NOTE && mineToo(it));   // THIS payment's — an older one was there before it
 }).pop();
-var by = d > 0 ? Math.min(d, r.open) : line && Number(line.amount) > 0 ? -Math.min(-d, r.short, cents(line.amount)) : 0;
+var spare = d > 0 ? Object.values(allocate(model, c, t)).reduce(function (a, x) { return a + x.open; }, 0) : 0;
+var by = d > 0 ? Math.min(d, spare) : line && Number(line.amount) > 0 ? -Math.min(-d, r.short, cents(line.amount)) : 0;
 if (!by) return null;
 if (!line) return { add: fromCents(by) };
 var amt = cents(line.amount) + by;
@@ -2315,6 +2338,16 @@ SupabaseStore.prototype._stale = function () {
 var g = this.gate; if (!g || !g.requireSession || !g.loadSession || !g.isExpired) return false;
 return g.isExpired(g.loadSession());   // no session at all reads as expired
 };
+SupabaseStore.prototype._fresh = async function (s) {
+var g = this.gate, ns = null;
+if (!g.AUTH || !g.sessionFromToken) ns = await g.refresh(s.refresh_token);
+else {
+var r = await fetch(g.AUTH + '/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: g.SUPA_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+if (r.ok) ns = g.sessionFromToken(await r.json());
+else if ([400, 401, 403].indexOf(r.status) === -1) throw new Error('sign-in server ' + r.status);
+}
+if (ns) g.saveSession(ns); else g.clearSession();
+};
 SupabaseStore.prototype.renew = function (refusedAuth) {
 var self = this, g = this.gate;
 if (!g || !g.requireSession) return Promise.resolve(false);
@@ -2322,9 +2355,8 @@ if (this._renewing) return this._renewing;
 this._renewing = (async function () {
 var s = g.loadSession && g.loadSession();
 if (refusedAuth && s && !self._stale() && self._h().Authorization === refusedAuth) {
-var ns = await g.refresh(s.refresh_token);
-if (ns) g.saveSession(ns); else g.clearSession();
-}
+await self._fresh(s);
+} else if (s && self._stale()) await self._fresh(s);
 await g.requireSession();
 return true;
 })();
@@ -4430,13 +4462,13 @@ Remit.ui.toast(lockWhy === 'parents' ? 'Already in YNAB — Mark or Barbara can 
 fields = { provider: fields.provider, note: fields.note };
 }
 var amtsChanged = !editing || money.cents(amt) !== money.cents(existing.amount_delivered) || (c !== 'USD' && money.cents(sent || 0) !== money.cents(existing.amount_sent_usd || 0));
-var xtra = null;   // S2: what this edit does to the payment's own Extra line
+var m2 = null, edited = null, xtra = null;   // S2: what this edit does to the payment's own Extra line
 if (!locked && logged) {
 fields.currency = existing.currency;
 if (c === 'USD') fields.amount_sent_usd = amt;
 if (amtsChanged) {
 fields.breakdown = money.replanLog(existing.breakdown, amt, c === 'USD' ? amt : (sent || null));
-var edited = Object.assign({}, existing, fields), m2 = Object.assign({}, model, { transfers: (model.transfers || []).map(function (x) { return x.id === existing.id ? edited : x; }) });
+edited = Object.assign({}, existing, fields); m2 = Object.assign({}, model, { transfers: (model.transfers || []).map(function (x) { return x.id === existing.id ? edited : x; }) });
 fields.breakdown = edited.breakdown = money.resplitLog(m2, edited);
 if (money.cents(amt) !== money.cents(existing.amount_delivered)) xtra = money.editExtra(m2, edited, existing.amount_delivered);
 }
@@ -4475,23 +4507,39 @@ saving = false;
 if (!ok) return;   // cancel ⇒ nothing saved, the sheet stays open
 }
 saving = true;
+var held = Object.assign({}, ctrl, { outbox: Object.assign({}, ctrl.outbox) });
 try {
 if (editing) await store.updateTransfer(existing.id, fields);
 else await store.createTransfer(fields);
 } catch (e) { saving = false; saveFailed(e); return; }
 close(host);
-if (ynabEdit && Remit.ui.editYnab) Remit.ui.editYnab(ctrl, Object.assign({}, existing, fields));
-else if (logged && !locked && !inYnab && Remit.ui.requeueYnab) Remit.ui.requeueYnab(ctrl, Object.assign({}, existing, fields));
 Remit.ui.toast(money.fmt(amt, c) + (editing ? ' payment updated.' : ' payment recorded.') +
 (money.cents(extra) ? ' Added an Extra line of ' + money.fmt(extra, c) + '.' : '') +
 (tickIds.length ? ' Ticked ' + tickIds.length + (tickIds.length === 1 ? ' line.' : ' lines.') : ''));
+var saved = Object.assign({}, existing, fields);
 if (xtra) {   // S2 (Mark 2026-12-31; supersedes D4 "an edit never writes lines" for the app's own Extra line only)
 try {
-if (xtra.add) await addExtra(xtra.add, c);
-else await store.updateItem(xtra.id, xtra.remove ? { deleted_at: new Date().toISOString() } : { amount: xtra.amount });
+var row = xtra.add ? await addExtra(xtra.add, c) : await store.updateItem(xtra.id, xtra.remove ? { deleted_at: new Date().toISOString() } : { amount: xtra.amount });
 Remit.ui.toast(xtra.add ? 'Added an Extra line of ' + money.fmt(xtra.add, c) + '.' : xtra.remove ? 'Removed the Extra line.' : 'The Extra line is now ' + money.fmt(xtra.amount, c) + '.');
+if (xtra.add && row) saved.breakdown = fields.breakdown = Object.assign({}, saved.breakdown, { extras: (saved.breakdown.extras || []).concat(row.id) });
+model = Object.assign({}, model, { mine: Object.assign({}, model.mine, { rows: model.mine.rows.filter(function (r) { return r.id !== (row && row.id); }).concat(row && !row.deleted_at ? [row] : []) }) });
 } catch (e) { Remit.ui.toast('Payment updated — its Extra line could not be; change it by hand.'); }
 }
+if (m2) {
+try {
+var now = m2.transfers.map(function (x) { return x.id === existing.id ? saved : x; });
+for (var z = 0; z < now.length; z++) {
+var w = now[z], was = w.id === existing.id ? edited.breakdown : w.breakdown;
+if (w.currency !== c || !w.breakdown) continue;
+var nb = money.resplitLog(Object.assign({}, model, { transfers: now }), w);
+if (w === saved) saved.breakdown = nb;
+now[z] = Object.assign({}, w, { breakdown: nb });
+if (nb !== was) await store.updateTransfer(w.id, { breakdown: nb });
+}
+} catch (e) { saveFailed(e); }
+}
+if (ynabEdit && Remit.ui.editYnab) Remit.ui.editYnab(ctrl, saved);
+else if (logged && !locked && !inYnab && Remit.ui.requeueYnab) Remit.ui.requeueYnab(held, saved);
 if (money.cents(extra)) {
 try { await addExtra(extra, c); }
 catch (e) { Remit.ui.toast('Payment recorded — the ' + money.fmt(extra, c) + ' Extra line could not be added; add it by hand.'); }
@@ -4671,7 +4719,14 @@ var fields = { person_id: ctrl.personId, period_year: ctrl.year, period_month: c
 amount_delivered: p.arrived, amount_sent_usd: p.usd != null && c !== 'USD' ? p.usd : (c === 'USD' ? p.arrived : null),
 provider: ($('#t-prov').value || '').trim() || null, note: ($('#t-note').value || '').trim() || null, kind: 'cash', breakdown: breakdown };
 var t;
-try { t = await store.createTransfer(fields); } catch (e) { saving = false; saveFailed(e); return; }
+try {
+var before = (model.transfers || []).filter(function (x) { return x.currency === c; });
+for (var q = 0; q < before.length; q++) {
+var was = before[q], nb = money.resplitLog(m2, was);
+if (nb && nb !== was.breakdown) await store.updateTransfer(was.id, { breakdown: nb });
+}
+t = await store.createTransfer(fields);
+} catch (e) { saving = false; saveFailed(e); return; }
 close(host);
 Remit.ui.toast(money.fmt(p.arrived, c) + ' transfer logged.' + (money.cents(p.extra) ? ' Added an Extra line of ' + money.fmt(p.extra, c) + '.' : '') +
 (p.lines.length ? ' Ticked ' + p.lines.length + (p.lines.length === 1 ? ' line.' : ' lines.') : ''));
