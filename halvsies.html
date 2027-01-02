@@ -754,11 +754,11 @@ function toCents(v){ let s=String(v).replace(/[^0-9.,-]/g,'');
    hundred-odd amounts per render. Same output, held once.              */
 const NF2=new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const NF0=new Intl.NumberFormat(undefined,{maximumFractionDigits:0});
-function fmt(cents,sym){ const v=Math.abs(cents)/100; return (cents<0?'-':'')+(sym||'$')+NF2.format(v); }
+function fmt(cents,sym){ const v=Math.abs(cents)/100; return (cents<0?'-':'')+esc(sym||'$')+NF2.format(v); }
 /* the rose speaks in whole dollars - at label size the cents are noise, and
    dropping them buys the room the figures need. Display only.          */
 function fmt0(cents,sym){ const v=Math.round(Math.abs(cents)/100);
-  return (cents<0?'-':'')+(sym||'$')+NF0.format(v); }
+  return (cents<0?'-':'')+esc(sym||'$')+NF0.format(v); }
 /* toLocaleDateString builds a formatter every call and costs about a
    hundred times what reusing one does - and the log formats a date for
    every row and every day heading.                                     */
